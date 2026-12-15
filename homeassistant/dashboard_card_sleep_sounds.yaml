@@ -1,0 +1,52 @@
+# بطاقة "أصوات النوم" — بطاقات أساسية فقط، لا تحتاج HACS.
+# في الداشبورد: تعديل > إضافة بطاقة > يدوي (Manual) > الصق هذا كله.
+type: vertical-stack
+title: أصوات النوم — غرفة الطفل
+cards:
+  - type: media-control
+    entity: media_player.baby_room_speaker
+
+  - type: entities
+    show_header_toggle: false
+    entities:
+      - entity: select.baby_room_sleep_sound
+        name: الصوت
+      - entity: select.baby_room_sleep_timer
+        name: مؤقّت النوم
+      - entity: sensor.baby_room_sleep_timer_remaining
+        name: الوقت المتبقي
+      - type: divider
+      - entity: input_boolean.baby_room_adhan_enabled
+      - entity: input_boolean.baby_room_fajr_enabled
+      - entity: input_number.baby_room_adhan_volume
+
+  - type: grid
+    columns: 4
+    square: false
+    cards:
+      - type: button
+        name: تشغيل
+        icon: mdi:play
+        tap_action:
+          action: perform-action
+          perform_action: script.baby_room_play_sleep_sound
+      - type: button
+        name: إيقاف
+        icon: mdi:stop
+        tap_action:
+          action: perform-action
+          perform_action: script.baby_room_stop
+      - type: button
+        name: أذان (تجربة)
+        icon: mdi:mosque
+        tap_action:
+          action: perform-action
+          perform_action: script.baby_room_play_adhan
+          data:
+            media: media-source://mawaqit/adhan-algeria
+      - type: button
+        name: كلام (تجربة)
+        icon: mdi:account-voice
+        tap_action:
+          action: perform-action
+          perform_action: script.baby_room_test_tts

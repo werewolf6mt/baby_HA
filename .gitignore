@@ -1,0 +1,22 @@
+# Build output
+*.apk
+*.aab
+build/
+.gradle/
+android-app/app/build/
+
+# Local machine settings (SDK path) and IDE files
+local.properties
+.idea/
+*.iml
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Signing keys: never commit them
+*.jks
+*.keystore
+keystore.properties
+
+# Copies of the bundled sounds (the app's copies are in android-app/app/src/main/assets/sounds)
+sounds/*.ogg

@@ -1,0 +1,1184 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>غرفة طفلي</title>
+<!--
+  لوحة غرفة طفلي — بنفس ثيم صفحة BABY في داشبورد Home Assistant (وردي/ليلكي فاتح، بطاقات بيضاء دائرية).
+  مصمّمة للهاتف بالعرض (Galaxy J7: 640×360)، وتتكبّر/تتصغّر تلقائياً لتملأ أي شاشة.
+  هذه الصفحة مدمجة داخل تطبيق "غرفة طفلي" (لا تحتاج نسخها إلى Home Assistant).
+  داخل التطبيق: الكيانات (الحرارة، الرطوبة، الضوء، السماعة) واسم الطفل وتاريخ ميلاده تُختار من إعدادات التطبيق،
+  وإظهار/إخفاء العناصر وشاشة التوقف من التطبيق أو من Home Assistant.
+  اختياري: لفتحها في متصفح عادي انسخها إلى /config/www/babyroom/ وافتح http://homeassistant.local:8123/local/babyroom/panel.html
+  (وعندها تُستعمل القيم في CONFIG أدناه).
+  JavaScript قديم (ES5) عمداً ليعمل على WebView القديم.
+-->
+<style>
+  html, body { margin: 0; padding: 0; height: 100%; overflow: hidden; -webkit-user-select: none; user-select: none;
+    font-family: "Baloo Bhaijaan 2", "Noto Sans Arabic", "Roboto", sans-serif; color: #6B2D4A;
+    background: #FFDCE8; background: linear-gradient(180deg, #FFDCE8 0%, #FFF1F6 45%, #F0E2FF 100%); }
+  * { box-sizing: border-box; }
+  #app { display: -webkit-flex; display: flex; -webkit-align-items: flex-start; align-items: flex-start;
+    padding: 8px 8px 0; width: 100%; position: absolute; left: 0; top: 0; }
+  .col { -webkit-flex: 1 1 0; flex: 1 1 0; min-width: 0; margin: 0 4px; }
+  .col.wide { -webkit-flex: 1.25 1 0; flex: 1.25 1 0; }
+  .card { background: rgba(255,255,255,0.82); border: 2px solid rgba(255,255,255,0.95); border-radius: 22px;
+    box-shadow: 0 6px 16px rgba(214,90,140,0.16); padding: 10px 12px; margin-bottom: 8px; }
+  .hide { display: none !important; }
+  .row { display: -webkit-flex; display: flex; -webkit-align-items: center; align-items: center; }
+  .grow { -webkit-flex: 1; flex: 1; min-width: 0; }
+  .b { font-weight: 700; }
+  .ltr { direction: ltr; unicode-bidi: embed; }
+
+  /* بطاقة الطفل */
+  .hero { background: linear-gradient(135deg, #FFB3CB 0%, #FFC9DC 50%, #E3CCFF 100%); position: relative; padding: 12px; }
+  .cry { position: absolute; bottom: 8px; left: 50%; -webkit-transform: translateX(-50%); transform: translateX(-50%);
+         background: #E0457B; color: #fff; font-weight: 700; font-size: 14px; padding: 4px 14px; border-radius: 14px;
+         box-shadow: 0 3px 12px rgba(224,69,123,.45); white-space: nowrap; z-index: 3;
+         -webkit-animation: cryPulse 1.2s ease-in-out infinite; animation: cryPulse 1.2s ease-in-out infinite; }
+  @-webkit-keyframes cryPulse { 50% { opacity: .55; } }
+  @keyframes cryPulse { 50% { opacity: .55; } }
+  .avatar { position: relative; width: 66px; height: 66px; margin-left: 10px; -webkit-flex: none; flex: none;
+    -webkit-animation: float 5s ease-in-out infinite; animation: float 5s ease-in-out infinite; }
+  .avatar .ph { width: 62px; height: 62px; border-radius: 50%; border: 3px solid #fff; background: #FFF0F5; overflow: hidden;
+    text-align: center; line-height: 56px; font-size: 34px; box-shadow: 0 6px 14px rgba(150,50,95,.25); position: relative; }
+  .avatar img { position: absolute; left: 0; top: 0; width: 100%; height: 100%; object-fit: cover; }
+  .bow { position: absolute; top: -9px; right: -4px; font-size: 22px; -webkit-transform: rotate(18deg); transform: rotate(18deg); }
+  .star { position: absolute; -webkit-animation: twinkle 3s ease-in-out infinite; animation: twinkle 3s ease-in-out infinite; }
+  @-webkit-keyframes float { 50% { -webkit-transform: translateY(-5px); } }
+  @keyframes float { 50% { transform: translateY(-5px); } }
+  @-webkit-keyframes twinkle { 50% { opacity: .35; } }
+  @keyframes twinkle { 50% { opacity: .35; } }
+
+  .ico { -webkit-flex: none; flex: none; width: 40px; height: 40px; border-radius: 15px; text-align: center; line-height: 40px;
+    font-size: 22px; margin-left: 9px; }
+  .ico.s { width: 28px; height: 28px; line-height: 28px; font-size: 16px; border-radius: 11px; margin-left: 6px; }
+
+  /* الحرارة والرطوبة */
+  .tiles { display: -webkit-flex; display: flex; margin: 0 -4px; }
+  .tiles .card { -webkit-flex: 1; flex: 1; margin: 0 4px 8px; min-width: 0; }
+  .val { font-size: 24px; font-weight: 700; line-height: 1; }
+  .val small { font-size: 12px; font-weight: 600; }
+  .bar { position: relative; direction: ltr; height: 7px; border-radius: 7px; background: #F9DCE6; margin-top: 8px; }
+  .bar .ok { position: absolute; top: 0; bottom: 0; background: #8FD6AE; border-radius: 7px; }
+  .bar .dot { position: absolute; top: -4px; width: 15px; height: 15px; border-radius: 50%; background: #E0588B;
+    border: 3px solid #fff; box-shadow: 0 2px 5px rgba(120,30,70,.35); margin-left: -7px; }
+
+  /* الساعة */
+  .clock { text-align: center; padding: 8px 10px; }
+  .clock .t { font-size: 44px; font-weight: 700; line-height: 1.05; color: #7A1F47; }
+  .clock .d { font-size: 13px; }
+
+  /* الضوء (داكن كما في الداشبورد) */
+  .light { background: #3B2A5C; border-color: #4A3870; color: #F6EEFF; }
+  .light .bar2 { height: 7px; border-radius: 7px; background: rgba(255,255,255,.15); margin: 8px 0; direction: ltr; }
+  .light .bar2 div { height: 100%; border-radius: 7px; background: #FFD36E; }
+  .chips { display: -webkit-flex; display: flex; margin: 0 -3px; }
+  .chip { -webkit-flex: 1; flex: 1; margin: 0 3px; background: #fff; color: #6B2D4A; border-radius: 13px; text-align: center;
+    padding: 6px 2px; font-size: 11px; font-weight: 700; }
+  .chip .e { display: block; font-size: 16px; line-height: 1.2; }
+  .chip.on { background: #F07EB0; background: linear-gradient(135deg, #F27BA5, #C79BF2); color: #fff; }
+
+  /* أصوات النوم */
+  .snd { display: -webkit-flex; display: flex; -webkit-flex-wrap: wrap; flex-wrap: wrap; margin: 6px -3px 0; }
+  #sounds { max-height: 178px; overflow-y: auto; -webkit-overflow-scrolling: touch; }
+  #sounds::-webkit-scrollbar { width: 4px; }
+  #sounds::-webkit-scrollbar-thumb { background: rgba(199,155,242,.6); border-radius: 4px; }
+  .snd .chip { -webkit-flex: 1 1 30%; flex: 1 1 30%; margin: 3px; padding: 7px 2px; box-shadow: 0 2px 6px rgba(214,90,140,.12); }
+  .status { font-size: 11px; color: #8A4566; }
+  .status .on { color: #1F6B43; font-weight: 700; }
+  .vol { display: -webkit-flex; display: flex; -webkit-align-items: center; align-items: center; margin-top: 6px; }
+  .vbtn { width: 34px; height: 30px; line-height: 30px; text-align: center; background: #fff; border-radius: 11px; font-size: 18px; font-weight: 700; }
+  .vtrack { -webkit-flex: 1; flex: 1; height: 8px; border-radius: 8px; background: #F7D5E2; margin: 0 8px; direction: ltr; overflow: hidden; }
+  .vtrack div { height: 100%; background: linear-gradient(90deg, #C79BF2, #F27BA5); border-radius: 8px; }
+
+  /* الأذان */
+
+  /* النمو */
+  /* كيانات إضافية */
+  .xg { display: -webkit-flex; display: flex; -webkit-flex-wrap: wrap; flex-wrap: wrap; margin: 6px -3px 0; }
+  .xg .chip { -webkit-flex: 1 1 40%; flex: 1 1 40%; margin: 3px; padding: 6px 4px; min-width: 0; box-shadow: 0 2px 6px rgba(214,90,140,.12); }
+  .xg .xn { font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .xg .xv { font-size: 14px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .xg .chip.tapped { opacity: .55; }
+  .growth { background: linear-gradient(135deg, #FFF6FA 0%, #F3E6FF 100%); }
+  .prog { height: 10px; border-radius: 10px; background: #F7D5E2; margin-top: 8px; overflow: hidden; }
+  .prog div { height: 100%; border-radius: 10px; background: linear-gradient(90deg, #C79BF2, #F27BA5); }
+  .skill { font-size: 12px; margin-top: 4px; }
+
+  .muted { font-size: 12px; line-height: 1.45; }
+  .conn { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #ccc; margin-right: 5px; vertical-align: middle; }
+  .conn.ok { background: #3EC46D; } .conn.bad { background: #E0533D; }
+  .tapable:active { -webkit-transform: scale(.96); transform: scale(.96); }
+
+  /* ltr (English) */
+  html[dir=ltr] .ico { margin-left: 0; margin-right: 9px; }
+  html[dir=ltr] .ico.s { margin-left: 0; margin-right: 6px; }
+  html[dir=ltr] .avatar { margin-left: 0; margin-right: 10px; }
+  html[dir=ltr] .conn { margin-right: 0; margin-left: 5px; }
+  html[dir=ltr] #volTxt { margin-right: 0 !important; margin-left: 6px; }
+
+  /* ======================= شاشات التوقف ======================= */
+  #saver { position: fixed; left: 0; top: 0; right: 0; bottom: 0; display: none; overflow: hidden; z-index: 5; }
+  .sv { position: absolute; left: 0; top: 0; right: 0; bottom: 0; display: none; overflow: hidden; }
+  .sv.on { display: block; }
+  .box { position: absolute; text-align: center; -webkit-transition: left 3s, top 3s; transition: left 3s, top 3s; }
+  .sTime { font-weight: 700; line-height: 1; direction: ltr; }
+  .sDate { font-size: 18px; margin-top: 6px; }
+  .sPills span { display: inline-block; border-radius: 16px; padding: 4px 12px; margin: 10px 4px 0; font-size: 18px; font-weight: 700; direction: ltr; }
+
+  /* 1) وجه طفل متحرك */
+  .sv-baby { background: #FFDCE8; background: linear-gradient(160deg, #FFD3E2 0%, #FFF0F6 50%, #EBDDFF 100%); color: #6B2D4A; }
+  .sv-baby .sTime { font-size: 96px; color: #7A1F47; }
+  .sv-baby .sPills span { background: rgba(255,255,255,.75); }
+  .babyWrap { position: relative; width: 150px; height: 130px; margin: 0 auto 4px; }
+  .face { position: absolute; left: 50%; top: 10px; width: 110px; height: 110px; margin-left: -55px; border-radius: 50%;
+    background: #FFF0F5; border: 5px solid #fff; box-shadow: 0 10px 24px rgba(150,50,95,.25); text-align: center;
+    font-size: 72px; line-height: 102px; -webkit-animation: rock 3.2s ease-in-out infinite; animation: rock 3.2s ease-in-out infinite; }
+  .face .em { display: inline-block; -webkit-animation: peek 6s ease-in-out infinite; animation: peek 6s ease-in-out infinite; }
+  .bow2 { position: absolute; top: -6px; right: 4px; font-size: 40px; line-height: 1; -webkit-transform-origin: 50% 80%; transform-origin: 50% 80%;
+    -webkit-animation: wiggle 1.6s ease-in-out infinite; animation: wiggle 1.6s ease-in-out infinite; }
+  .fx { position: absolute; font-size: 20px; opacity: 0; -webkit-animation: rise 4s ease-in infinite; animation: rise 4s ease-in infinite; }
+
+  /* 2) سماء الليل — داكنة، مريحة للعين ولشاشة AMOLED */
+  .sv-night { background: #000; color: #6E6290; }
+  .sv-night .sTime { font-size: 88px; color: #8C7BB0; }
+  .sv-night .sDate { color: #5E537A; }
+  .sv-night .sPills span { background: rgba(140,123,176,.12); color: #8C7BB0; }
+  .moon { font-size: 54px; display: inline-block; text-shadow: 0 0 24px rgba(255,236,170,.45);
+    -webkit-animation: sway 7s ease-in-out infinite; animation: sway 7s ease-in-out infinite; }
+  .tw { position: absolute; width: 3px; height: 3px; border-radius: 50%; background: #CFC6EE;
+    -webkit-animation: twinkle 3s ease-in-out infinite; animation: twinkle 3s ease-in-out infinite; }
+  .shoot { position: absolute; top: 12%; left: 70%; width: 90px; height: 2px; border-radius: 2px; opacity: 0;
+    background: linear-gradient(90deg, rgba(207,198,238,0), rgba(207,198,238,.8));
+    -webkit-transform: rotate(-25deg); transform: rotate(-25deg); -webkit-animation: shoot 11s linear infinite; animation: shoot 11s linear infinite; }
+
+  /* 3) ساعة كبيرة */
+  .sv-clock { background: #FFF1F6; background: linear-gradient(135deg, #FFE3EE 0%, #FFF6FA 50%, #EFE3FF 100%); color: #6B2D4A; }
+  .sv-clock .sTime { font-size: 150px; color: #7A1F47; letter-spacing: -2px; }
+  .sv-clock .colon { -webkit-animation: blink 2s steps(1) infinite; animation: blink 2s steps(1) infinite; }
+  .sv-clock .sDate { font-size: 22px; font-weight: 700; }
+  .sv-clock .sPills span { background: #fff; box-shadow: 0 3px 10px rgba(214,90,140,.15); }
+
+  /* 4) بالونات */
+  .sv-balloons { background: #DDEFFF; background: linear-gradient(180deg, #D7ECFF 0%, #FFF0F6 70%, #FFE3EE 100%); color: #6B2D4A; }
+  .sv-balloons .box { background: rgba(255,255,255,.78); border-radius: 28px; padding: 14px 26px; box-shadow: 0 10px 26px rgba(120,80,160,.18); }
+  .sv-balloons .sTime { font-size: 80px; color: #7A1F47; }
+  .sv-balloons .sPills span { background: #FFF0F6; }
+  .bl { position: absolute; bottom: -90px; font-size: 46px; -webkit-animation: up 14s linear infinite; animation: up 14s linear infinite; }
+  .bl span { display: inline-block; -webkit-animation: sway 3s ease-in-out infinite; animation: sway 3s ease-in-out infinite; }
+  .cl { position: absolute; font-size: 54px; opacity: .85; -webkit-animation: drift 40s linear infinite; animation: drift 40s linear infinite; }
+
+  /* 5) صورة الطفل */
+  .sv-photo { background: #FFDCE8; background: linear-gradient(160deg, #FFD3E2 0%, #FFF0F6 50%, #EBDDFF 100%); color: #6B2D4A; }
+  .sv-photo .box { display: -webkit-flex; display: flex; -webkit-align-items: center; align-items: center; }
+  .frame { position: relative; width: 190px; height: 190px; margin: 0 22px; -webkit-flex: none; flex: none; }
+  .frame .ring { width: 190px; height: 190px; border-radius: 50%; overflow: hidden; border: 6px solid #fff; background: #FFF0F5;
+    box-shadow: 0 12px 30px rgba(150,50,95,.28); }
+  .frame img { width: 100%; height: 100%; object-fit: cover; -webkit-animation: kb 18s ease-in-out infinite alternate; animation: kb 18s ease-in-out infinite alternate; }
+  .frame .bow2 { top: -10px; right: 8px; font-size: 46px; }
+  .sv-photo .sTime { font-size: 84px; color: #7A1F47; }
+  .sv-photo .pname { font-size: 26px; font-weight: 700; color: #7A1F47; }
+  .sv-photo .sPills span { background: rgba(255,255,255,.75); }
+
+  @-webkit-keyframes rock { 0%,100% { -webkit-transform: rotate(-8deg) translateY(0); } 25% { -webkit-transform: rotate(0) translateY(-8px); }
+    50% { -webkit-transform: rotate(8deg) translateY(0); } 75% { -webkit-transform: rotate(0) translateY(-8px); } }
+  @keyframes rock { 0%,100% { transform: rotate(-8deg) translateY(0); } 25% { transform: rotate(0) translateY(-8px); }
+    50% { transform: rotate(8deg) translateY(0); } 75% { transform: rotate(0) translateY(-8px); } }
+  @-webkit-keyframes wiggle { 0%,100% { -webkit-transform: rotate(10deg); } 50% { -webkit-transform: rotate(28deg) scale(1.08); } }
+  @keyframes wiggle { 0%,100% { transform: rotate(10deg); } 50% { transform: rotate(28deg) scale(1.08); } }
+  @-webkit-keyframes peek { 0%,40%,100% { -webkit-transform: scale(1); } 45% { -webkit-transform: scale(1.18); } 50% { -webkit-transform: scale(.95); } 55% { -webkit-transform: scale(1.06); } }
+  @keyframes peek { 0%,40%,100% { transform: scale(1); } 45% { transform: scale(1.18); } 50% { transform: scale(.95); } 55% { transform: scale(1.06); } }
+  @-webkit-keyframes rise { 0% { opacity: 0; -webkit-transform: translateY(20px) scale(.6); } 20% { opacity: 1; } 100% { opacity: 0; -webkit-transform: translateY(-70px) scale(1.1); } }
+  @keyframes rise { 0% { opacity: 0; transform: translateY(20px) scale(.6); } 20% { opacity: 1; } 100% { opacity: 0; transform: translateY(-70px) scale(1.1); } }
+  @-webkit-keyframes sway { 0%,100% { -webkit-transform: rotate(-8deg); } 50% { -webkit-transform: rotate(8deg); } }
+  @keyframes sway { 0%,100% { transform: rotate(-8deg); } 50% { transform: rotate(8deg); } }
+  @-webkit-keyframes shoot { 0%,88% { opacity: 0; -webkit-transform: rotate(-25deg) translateX(0); }
+    90% { opacity: 1; } 100% { opacity: 0; -webkit-transform: rotate(-25deg) translateX(-320px); } }
+  @keyframes shoot { 0%,88% { opacity: 0; transform: rotate(-25deg) translateX(0); }
+    90% { opacity: 1; } 100% { opacity: 0; transform: rotate(-25deg) translateX(-320px); } }
+  @-webkit-keyframes blink { 50% { opacity: .25; } }
+  @keyframes blink { 50% { opacity: .25; } }
+  @-webkit-keyframes up { 0% { -webkit-transform: translateY(0); } 100% { -webkit-transform: translateY(-140vh); } }
+  @keyframes up { 0% { transform: translateY(0); } 100% { transform: translateY(-140vh); } }
+  @-webkit-keyframes drift { 0% { -webkit-transform: translateX(-30vw); } 100% { -webkit-transform: translateX(130vw); } }
+  @keyframes drift { 0% { transform: translateX(-30vw); } 100% { transform: translateX(130vw); } }
+  @-webkit-keyframes kb { 0% { -webkit-transform: scale(1) translate(0, 0); } 100% { -webkit-transform: scale(1.18) translate(-4%, 3%); } }
+  @keyframes kb { 0% { transform: scale(1) translate(0, 0); } 100% { transform: scale(1.18) translate(-4%, 3%); } }
+  /* ======================= الثيمات (html.th-…) ======================= */
+  html.th-blue, html.th-blue body { color: #24466B; background: #D6EBFF; background: linear-gradient(180deg, #D6EBFF 0%, #EEF7FF 45%, #E3E6FF 100%); }
+  html.th-blue .card { background: rgba(255,255,255,.84); border-color: rgba(255,255,255,.95); box-shadow: 0 6px 16px rgba(70,120,200,.18); }
+  html.th-blue .hero { background: linear-gradient(135deg, #A9D2FF 0%, #C6E2FF 50%, #D6D0FF 100%); }
+  html.th-blue .hero #babyName, html.th-blue .clock .t { color: #1D3F73 !important; }
+  html.th-blue .bar, html.th-blue .vtrack, html.th-blue .prog { background: #D9E8F7; }
+  html.th-blue .bar .dot { background: #3D8BE0; }
+  html.th-blue .chip, html.th-blue .vbtn { background: #fff; color: #24466B; }
+  html.th-blue .chip.on { background: #5AA9F0; background: linear-gradient(135deg, #5AA9F0, #9B9BF2); color: #fff; }
+  html.th-blue .vtrack div, html.th-blue .prog div { background: linear-gradient(90deg, #9B9BF2, #5AA9F0); }
+  html.th-blue .growth { background: linear-gradient(135deg, #F4F9FF 0%, #E6EAFF 100%); }
+  html.th-blue .status { color: #4C6A8C; }
+  html.th-blue .light { background: #22355C; border-color: #2E4675; }
+  html.th-blue .sv-baby, html.th-blue .sv-photo, html.th-blue .sv-clock { background: #CFE6FF; background: linear-gradient(160deg, #CFE6FF 0%, #F0F8FF 50%, #E1E2FF 100%); color: #24466B; }
+  html.th-blue .sv-baby .sTime, html.th-blue .sv-photo .sTime, html.th-blue .sv-clock .sTime, html.th-blue .sv-photo .pname { color: #1D3F73; }
+  html.th-blue .sv-baby .sPills span, html.th-blue .sv-photo .sPills span, html.th-blue .sv-clock .sPills span { background: #fff; }
+  html.th-mint, html.th-mint body { color: #1F5A48; background: #D3F3E6; background: linear-gradient(180deg, #D3F3E6 0%, #EEFBF5 45%, #E6F0FF 100%); }
+  html.th-mint .card { background: rgba(255,255,255,.84); border-color: rgba(255,255,255,.95); box-shadow: 0 6px 16px rgba(40,150,110,.16); }
+  html.th-mint .hero { background: linear-gradient(135deg, #A6E9CF 0%, #C7F2E1 50%, #CFE7FF 100%); }
+  html.th-mint .hero #babyName, html.th-mint .clock .t { color: #17644D !important; }
+  html.th-mint .bar, html.th-mint .vtrack, html.th-mint .prog { background: #D3EFE3; }
+  html.th-mint .bar .dot { background: #24A67C; }
+  html.th-mint .chip, html.th-mint .vbtn { background: #fff; color: #1F5A48; }
+  html.th-mint .chip.on { background: #3FBF95; background: linear-gradient(135deg, #3FBF95, #6BB7E8); color: #fff; }
+  html.th-mint .vtrack div, html.th-mint .prog div { background: linear-gradient(90deg, #6BB7E8, #3FBF95); }
+  html.th-mint .growth { background: linear-gradient(135deg, #F3FCF8 0%, #E3F3FF 100%); }
+  html.th-mint .status { color: #3F7564; }
+  html.th-mint .light { background: #1E4A44; border-color: #2A5E57; }
+  html.th-mint .sv-baby, html.th-mint .sv-photo, html.th-mint .sv-clock { background: #CCF1E2; background: linear-gradient(160deg, #CCF1E2 0%, #F0FBF6 50%, #DCEBFF 100%); color: #1F5A48; }
+  html.th-mint .sv-baby .sTime, html.th-mint .sv-photo .sTime, html.th-mint .sv-clock .sTime, html.th-mint .sv-photo .pname { color: #17644D; }
+  html.th-mint .sv-baby .sPills span, html.th-mint .sv-photo .sPills span, html.th-mint .sv-clock .sPills span { background: #fff; }
+  html.th-peach, html.th-peach body { color: #6B3B22; background: #FFE3CF; background: linear-gradient(180deg, #FFE3CF 0%, #FFF4EA 45%, #FFE9EE 100%); }
+  html.th-peach .card { background: rgba(255,255,255,.84); border-color: rgba(255,255,255,.95); box-shadow: 0 6px 16px rgba(220,120,60,.17); }
+  html.th-peach .hero { background: linear-gradient(135deg, #FFC79E 0%, #FFD9BA 50%, #FFC9D6 100%); }
+  html.th-peach .hero #babyName, html.th-peach .clock .t { color: #8A3F14 !important; }
+  html.th-peach .bar, html.th-peach .vtrack, html.th-peach .prog { background: #FBE0CC; }
+  html.th-peach .bar .dot { background: #E9733A; }
+  html.th-peach .chip, html.th-peach .vbtn { background: #fff; color: #6B3B22; }
+  html.th-peach .chip.on { background: #F59A5B; background: linear-gradient(135deg, #F59A5B, #F27BA5); color: #fff; }
+  html.th-peach .vtrack div, html.th-peach .prog div { background: linear-gradient(90deg, #F27BA5, #F59A5B); }
+  html.th-peach .growth { background: linear-gradient(135deg, #FFF8F2 0%, #FFEAF0 100%); }
+  html.th-peach .status { color: #8A5A3F; }
+  html.th-peach .light { background: #5A2E25; border-color: #713C31; }
+  html.th-peach .sv-baby, html.th-peach .sv-photo, html.th-peach .sv-clock { background: #FFDCC4; background: linear-gradient(160deg, #FFDCC4 0%, #FFF6EE 50%, #FFE4EA 100%); color: #6B3B22; }
+  html.th-peach .sv-baby .sTime, html.th-peach .sv-photo .sTime, html.th-peach .sv-clock .sTime, html.th-peach .sv-photo .pname { color: #8A3F14; }
+  html.th-peach .sv-baby .sPills span, html.th-peach .sv-photo .sPills span, html.th-peach .sv-clock .sPills span { background: #fff; }
+  html.th-dark, html.th-dark body { color: #E9E0FF; background: #14101F; background: linear-gradient(180deg, #14101F 0%, #1B1530 45%, #211A38 100%); }
+  html.th-dark .card { background: rgba(42,33,66,.92); border-color: rgba(255,255,255,.08); box-shadow: 0 6px 16px rgba(0,0,0,.35); }
+  html.th-dark .hero { background: linear-gradient(135deg, #5B3A82 0%, #6B3F7E 50%, #3E3577 100%); }
+  html.th-dark .hero #babyName, html.th-dark .clock .t { color: #F3D7FF !important; }
+  html.th-dark .bar, html.th-dark .vtrack, html.th-dark .prog { background: #3A3058; }
+  html.th-dark .bar .dot { background: #E48BD0; }
+  html.th-dark .chip, html.th-dark .vbtn { background: #3A3058; color: #E9E0FF; }
+  html.th-dark .chip.on { background: #B76BE0; background: linear-gradient(135deg, #B76BE0, #7B7BEA); color: #fff; }
+  html.th-dark .vtrack div, html.th-dark .prog div { background: linear-gradient(90deg, #7B7BEA, #B76BE0); }
+  html.th-dark .growth { background: linear-gradient(135deg, #2A2142 0%, #262046 100%); }
+  html.th-dark .status { color: #B9A9D9; }
+  html.th-dark .light { background: #0F0B1A; border-color: #2A2142; }
+  html.th-dark .sv-baby, html.th-dark .sv-photo, html.th-dark .sv-clock { background: #0E0B17; background: linear-gradient(160deg, #0E0B17 0%, #17122A 50%, #1D1636 100%); color: #E9E0FF; }
+  html.th-dark .sv-baby .sTime, html.th-dark .sv-photo .sTime, html.th-dark .sv-clock .sTime, html.th-dark .sv-photo .pname { color: #F3D7FF; }
+  html.th-dark .sv-baby .sPills span, html.th-dark .sv-photo .sPills span, html.th-dark .sv-clock .sPills span { background: #3A3058; }
+  html.th-dark .face, html.th-dark .frame .ring { background: #2A2142; border-color: #3A3058; }
+  html.th-dark .status .on { color: #7EE0A8; }
+  html.th-dark #cfTitle { color: #F3D7FF !important; }
+  html.th-dark .tiles .card .b { color: #E9E0FF !important; }
+  /* وضع الليل (في المتصفح فقط؛ داخل التطبيق يتولاه التطبيق) */
+  #night { position: fixed; left: 0; top: 0; right: 0; bottom: 0; background: #000; display: none; z-index: 6; text-align: center; }
+  #night .t { font-size: 72px; color: #2b2b2b; margin-top: 30vh; direction: ltr; }
+
+  #login { position: fixed; left: 0; top: 0; right: 0; bottom: 0; background: #FFF1F6; display: none; padding: 20px; overflow: auto; z-index: 9; }
+  #login input, #login textarea { width: 100%; font-size: 16px; padding: 9px; margin: 5px 0 10px; border: 2px solid #F7C6D9;
+    border-radius: 12px; direction: ltr; background: #fff; color: #333; }
+  #login .go { display: block; text-align: center; padding: 11px; background: linear-gradient(135deg, #F27BA5, #C79BF2);
+    color: #fff; border-radius: 14px; font-weight: 700; margin-bottom: 14px; }
+  #login .err { color: #C2185B; min-height: 20px; }
+</style>
+</head>
+<body>
+<div id="app">
+  <!-- العمود الأول: سما، راحة الغرفة، الحرارة والرطوبة -->
+  <div class="col wide" id="col1">
+    <div class="card hero" id="el-hero">
+      <span class="star" style="left:8px;top:2px;font-size:15px">⭐</span>
+      <span class="star" style="left:34px;top:18px;font-size:10px;-webkit-animation-delay:1s;animation-delay:1s">✨</span>
+      <span class="star" style="left:8px;bottom:2px;font-size:18px;-webkit-animation-delay:2s;animation-delay:2s">🐻</span>
+      <div class="row">
+        <div class="avatar"><div class="ph">👶<img id="photo" alt=""></div><span class="bow">🎀</span></div>
+        <div class="grow">
+          <div class="b" style="font-size:22px;color:#7A1F47;line-height:1.15" id="babyName"></div>
+          <div class="b" style="font-size:14px" id="age"></div>
+          <div style="font-size:11px" id="love"></div>
+        </div>
+      </div>
+      <div class="cry" id="cryBadge" style="display:none"></div>
+    </div>
+    <div class="card" id="el-comfort">
+      <div class="row">
+        <div class="ico" id="cfIco">😊</div>
+        <div class="grow"><div class="b" style="font-size:15px" id="cfTitle"></div><div class="muted" id="cfText"></div></div>
+      </div>
+    </div>
+    <div class="tiles">
+      <div class="card" id="el-temp"></div>
+      <div class="card" id="el-hum"></div>
+    </div>
+  </div>
+
+  <!-- العمود الثاني: الساعة، الضوء -->
+  <div class="col" id="col2">
+    <div class="card clock" id="el-clock">
+      <div class="t ltr" id="clock">--:--</div>
+      <div class="d" id="date"></div>
+    </div>
+    <div class="card light" id="el-light">
+      <div class="row">
+        <div class="ico s" style="background:rgba(255,255,255,.12)">🌙</div>
+        <div class="grow"><div class="b" style="font-size:14px" data-t="light_title"></div><div style="font-size:11px;color:#FFD36E" id="lightState"></div></div>
+      </div>
+      <div class="bar2"><div id="lightBar" style="width:0%"></div></div>
+      <div class="chips" id="lightChips">
+        <div class="chip tapable" data-l="5"><span class="e">🌙</span><span data-t="l_night"></span></div>
+        <div class="chip tapable" data-l="30"><span class="e">🕯️</span><span data-t="l_calm"></span></div>
+        <div class="chip tapable" data-l="100"><span class="e">🌞</span><span data-t="l_full"></span></div>
+        <div class="chip tapable" data-l="0"><span class="e">⭘</span><span data-t="l_off"></span></div>
+      </div>
+    </div>
+    <div class="card hide" id="el-extras">
+      <div class="row">
+        <div class="ico s" style="background:#E8F0FF">✨</div>
+        <div class="grow b" style="font-size:14px" data-t="extras_title"></div>
+      </div>
+      <div class="xg" id="extras"></div>
+    </div>
+  </div>
+
+  <!-- العمود الثالث: أصوات النوم، النمو -->
+  <div class="col wide" id="col3">
+    <div class="card" id="el-sounds">
+      <div class="row">
+        <div class="ico s" style="background:#EDE0FF">🎵</div>
+        <div class="grow"><div class="b" style="font-size:15px"><span data-t="sounds_title"></span> <span class="conn" id="conn"></span></div>
+          <div class="status" id="sndStatus"></div></div>
+      </div>
+      <div class="snd" id="sounds"></div>
+      <div class="snd">
+        <div class="chip tapable" id="t30"><span class="e">⏲️</span><span data-t="m30"></span></div>
+        <div class="chip tapable" id="t60"><span class="e">⏲️</span><span data-t="m60"></span></div>
+        <div class="chip tapable" id="bStop"><span class="e">⏹️</span><span data-t="stop"></span></div>
+      </div>
+      <div class="vol">
+        <div class="vbtn tapable" id="bDown">−</div>
+        <div class="vtrack"><div id="volBar" style="width:30%"></div></div>
+        <div class="vbtn tapable" id="bUp">+</div>
+        <div class="b ltr" style="font-size:12px;margin-right:6px;min-width:34px" id="volTxt"></div>
+      </div>
+    </div>
+    <div class="card growth" id="el-growth">
+      <div class="row" style="-webkit-justify-content:space-between;justify-content:space-between">
+        <span class="b" style="font-size:14px" id="gNext"></span><span class="b" style="font-size:12px" id="gLeft"></span>
+      </div>
+      <div class="prog"><div id="gBar" style="width:5%"></div></div>
+      <div id="gSkills"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ======================= شاشات التوقف ======================= -->
+<div id="saver">
+  <div class="sv sv-baby" data-s="baby"><div class="box">
+    <div class="babyWrap">
+      <span class="fx" style="left:2px;top:60px">💗</span>
+      <span class="fx" style="left:128px;top:70px;-webkit-animation-delay:1.3s;animation-delay:1.3s">⭐</span>
+      <span class="fx" style="left:18px;top:20px;-webkit-animation-delay:2.6s;animation-delay:2.6s">✨</span>
+      <span class="fx" style="left:120px;top:16px;-webkit-animation-delay:3.4s;animation-delay:3.4s">💕</span>
+      <div class="face"><span class="em">👶</span><span class="bow2">🎀</span></div>
+    </div>
+    <div class="sTime">--:--</div><div class="sDate"></div><div class="sPills"></div>
+  </div></div>
+
+  <div class="sv sv-night" data-s="night"><div id="stars"></div><div class="shoot"></div><div class="box">
+    <div class="moon">🌙</div>
+    <div class="sTime">--:--</div><div class="sDate"></div><div class="sPills"></div>
+  </div></div>
+
+  <div class="sv sv-clock" data-s="clock"><div class="box">
+    <div class="sTime"></div><div class="sDate"></div><div class="sPills"></div>
+  </div></div>
+
+  <div class="sv sv-balloons" data-s="balloons"><div id="sky"></div><div class="box">
+    <div class="sTime">--:--</div><div class="sDate"></div><div class="sPills"></div>
+  </div></div>
+
+  <div class="sv sv-photo" data-s="photo"><div class="box">
+    <div class="frame"><div class="ring"><img id="sPhoto" alt=""></div><span class="bow2">🎀</span></div>
+    <div><div class="pname" id="sName"></div><div class="sTime">--:--</div><div class="sDate"></div><div class="sPills"></div></div>
+  </div></div>
+</div>
+
+<div id="night"><div class="t" id="nClock"></div></div>
+
+<div id="login">
+  <h2 data-t="login_title"></h2>
+  <div data-t="user"></div><input id="lUser" autocapitalize="none" autocorrect="off">
+  <div data-t="pass"></div><input id="lPass" type="password">
+  <div class="go" id="lGo" data-t="go"></div>
+  <div class="err" id="lErr"></div>
+  <div data-t="token"></div><textarea id="lToken" rows="3"></textarea>
+  <div class="go" id="lTokGo" data-t="save_token"></div>
+</div>
+
+<script>
+/* ====================== الإعدادات — عدّل هنا (للمتصفح فقط؛ داخل التطبيق تأتي من التطبيق) ====================== */
+var CONFIG = {
+  lang: "ar",                              // "ar" أو "en" (في المتصفح: ‎?lang=en)
+  theme: "pink",                           // pink | blue | mint | peach | dark (في المتصفح: ‎?theme=blue)
+  babyName: "",
+  birth: "",                               // تاريخ الميلاد "YYYY-MM-DD" (فارغ = لا يظهر العمر)
+  photo: "/local/baby_photo.jpg",          // صورة الطفل (لبطاقته ولشاشة التوقف "صورة الطفل")
+  temp: "sensor.baby_room_temperature",    // حساس الحرارة في غرفة الطفل
+  hum: "sensor.baby_room_humidity",
+  tMin: 20, tMax: 22, hMin: 40, hMax: 60,  // المدى المريح
+  light: "",
+  speaker: "media_player.baby_room_speaker",
+  /* أصوات النوم: داخل التطبيق يشغّلها الهاتف نفسه بلا إنترنت؛ في المتصفح عبر كيانات التطبيق في HA */
+  soundSelect: "select.baby_room_sleep_sound",
+  timerSelect: "select.baby_room_sleep_timer",
+  timerLeft: "sensor.baby_room_sleep_timer_remaining",
+  crying: "binary_sensor.baby_room_crying",
+  show: { clock: true, hero: true, comfort: true, temp: true, hum: true, light: true, sounds: true, growth: false, extras: true },
+  /* كيانات إضافية تُعرض في بطاقة "أجهزة أخرى": [{ id: "switch.fan", name: "المروحة" }, …] (الاسم اختياري) */
+  extras: [],
+  /* style: baby | night | clock | balloons | photo | random */
+  screensaver: { enabled: true, minutes: 2, style: "baby" },
+  night: { start: "19:30", end: "07:00" },   // للمتصفح فقط
+  volumeStep: 0.05
+};
+/* ================================================================= */
+
+var STORE = "babyroom_panel_auth";
+var CLIENT_ID = location.protocol + "//" + location.host + "/";
+var WS_URL = (location.protocol === "https:" ? "wss://" : "ws://") + location.host + "/api/websocket";
+var APP = window.RoomApp || null;
+
+var states = {};
+var ws = null, msgId = 1, connected = false, retryMs = 2000;
+var lastTouch = Date.now(), saverOn = false;
+
+function $(id) { return document.getElementById(id); }
+function pad(n) { return n < 10 ? "0" + n : "" + n; }
+function hhmm(d) { return pad(d.getHours()) + ":" + pad(d.getMinutes()); }
+function tap(el, fn) { el.addEventListener("click", function (e) { e.stopPropagation(); fn(e); }); }
+function num(id) {
+  var s = states[id]; if (!s) return null;
+  var v = parseFloat(s.s); if (isNaN(v)) return null;
+  if ((s.a.unit_of_measurement || "") === "°F") v = (v - 32) / 1.8;
+  return v;
+}
+function esc(t) { return String(t).replace(/[&<>"]/g, function (c) { return "&#" + c.charCodeAt(0) + ";"; }); }
+
+/* ---------------------------- auth ---------------------------- */
+function loadAuth() {
+  try { return JSON.parse(APP ? APP.getAuth() : localStorage.getItem(STORE)) || null; } catch (e) { return null; }
+}
+function saveAuth(a) { if (APP) APP.saveAuth(JSON.stringify(a)); else localStorage.setItem(STORE, JSON.stringify(a)); }
+function clearAuth() {
+  if (APP) { APP.logout(); return; }
+  localStorage.removeItem(STORE); $("login").style.display = "block";
+}
+function xhr(method, url, body, isForm, cb) {
+  var r = new XMLHttpRequest();
+  r.open(method, url, true);
+  r.setRequestHeader("Content-Type", isForm ? "application/x-www-form-urlencoded" : "application/json");
+  r.onreadystatechange = function () {
+    if (r.readyState !== 4) return;
+    var data = null; try { data = JSON.parse(r.responseText); } catch (e) {}
+    cb(r.status, data);
+  };
+  r.send(body);
+}
+function form(o) { var p = []; for (var k in o) p.push(encodeURIComponent(k) + "=" + encodeURIComponent(o[k])); return p.join("&"); }
+function tokenFromResponse(d) {
+  return { access_token: d.access_token, refresh_token: d.refresh_token || (loadAuth() || {}).refresh_token,
+           expires: Date.now() + (d.expires_in || 1800) * 1000, llt: false };
+}
+function login(user, pass) {
+  $("lErr").textContent = "…";
+  xhr("POST", "/auth/login_flow", JSON.stringify({ client_id: CLIENT_ID, handler: ["homeassistant", null], redirect_uri: CLIENT_ID }), false,
+    function (st, d) {
+      if (st !== 200 || !d || !d.flow_id) { $("lErr").textContent = t("err_start") + " (" + st + ")"; return; }
+      xhr("POST", "/auth/login_flow/" + d.flow_id, JSON.stringify({ client_id: CLIENT_ID, username: user, password: pass }), false,
+        function (st2, d2) {
+          if (!d2 || d2.type !== "create_entry") { $("lErr").textContent = t("err_cred"); return; }
+          xhr("POST", "/auth/token", form({ grant_type: "authorization_code", code: d2.result, client_id: CLIENT_ID }), true,
+            function (st3, d3) {
+              if (st3 !== 200 || !d3) { $("lErr").textContent = t("err_token") + " (" + st3 + ")"; return; }
+              saveAuth(tokenFromResponse(d3)); $("lPass").value = ""; $("login").style.display = "none"; connect();
+            });
+        });
+    });
+}
+function withFreshToken(cb) {
+  var a = loadAuth();
+  if (!a) { if (APP) APP.logout(); else $("login").style.display = "block"; return; }
+  if (a.llt || a.expires - Date.now() > 60000) { cb(a.access_token); return; }
+  xhr("POST", "/auth/token", form({ grant_type: "refresh_token", refresh_token: a.refresh_token, client_id: CLIENT_ID }), true,
+    function (st, d) {
+      if (st === 200 && d && d.access_token) { var n = tokenFromResponse(d); saveAuth(n); cb(n.access_token); }
+      else if (st === 400 || st === 403) { clearAuth(); }
+      else { scheduleRetry(); }
+    });
+}
+
+/* -------------------------- websocket -------------------------- */
+function watchedIds() {
+  var ids = [CONFIG.temp, CONFIG.hum, CONFIG.light, CONFIG.speaker, CONFIG.soundSelect, CONFIG.timerSelect,
+             CONFIG.timerLeft, CONFIG.crying];
+  for (var i = 0; i < CONFIG.extras.length; i++) ids.push(CONFIG.extras[i].id);
+  return ids.filter(function (x) { return !!x; });
+}
+function scheduleRetry() { setConn(false); setTimeout(connect, retryMs); retryMs = Math.min(retryMs * 2, 60000); }
+function connect() {
+  if (ws) { try { ws.onclose = null; ws.close(); } catch (e) {} ws = null; }
+  withFreshToken(function (token) {
+    try { ws = new WebSocket(WS_URL); } catch (e) { scheduleRetry(); return; }
+    ws.onmessage = function (ev) {
+      var m = JSON.parse(ev.data);
+      if (m.type === "auth_required") ws.send(JSON.stringify({ type: "auth", access_token: token }));
+      else if (m.type === "auth_invalid") {
+        var a = loadAuth();
+        if (a && a.llt) clearAuth(); else if (a) { a.expires = 0; saveAuth(a); }
+        ws.onclose = null; ws.close(); scheduleRetry();
+      } else if (m.type === "auth_ok") {
+        retryMs = 2000; setConn(true);
+        ws.send(JSON.stringify({ id: msgId++, type: "subscribe_entities", entity_ids: watchedIds() }));
+      } else if (m.type === "event" && m.event) applyCompressed(m.event);
+    };
+    ws.onclose = function () { ws = null; scheduleRetry(); };
+  });
+}
+function applyCompressed(e) {
+  var id, k;
+  if (e.a) for (id in e.a) states[id] = { s: e.a[id].s, a: e.a[id].a || {} };
+  if (e.c) for (id in e.c) {
+    var st = states[id]; if (!st) continue;
+    var ch = e.c[id];
+    if (ch["+"]) {
+      if (ch["+"].s !== undefined) st.s = ch["+"].s;
+      if (ch["+"].a) for (k in ch["+"].a) st.a[k] = ch["+"].a[k];
+    }
+    if (ch["-"] && ch["-"].a) for (k = 0; k < ch["-"].a.length; k++) delete st.a[ch["-"].a[k]];
+  }
+  if (e.r) for (k = 0; k < e.r.length; k++) delete states[e.r[k]];
+  render();
+}
+function call(domain, service, data) {
+  if (!ws || !connected) return;
+  ws.send(JSON.stringify({ id: msgId++, type: "call_service", domain: domain, service: service, service_data: data || {} }));
+}
+function setConn(ok) { connected = ok; $("conn").className = "conn " + (ok ? "ok" : "bad"); }
+
+
+/* --------------------------- اللغة / language --------------------------- */
+var I18N = {
+  ar: {
+    extras_title: "أجهزة أخرى", x_on: "يعمل", x_off: "مطفأ", x_open: "مفتوح", x_closed: "مغلق", x_motion: "حركة",
+    x_clear: "لا شيء", x_home: "في البيت", x_away: "خارج البيت", x_locked: "مقفل", x_unlocked: "غير مقفل",
+    x_playing: "يعمل", x_paused: "متوقف مؤقتاً", x_idle: "متوقف", x_run: "تشغيل ▶", x_press: "اضغط",
+    cry_now: "😢 يبكي الآن", light_title: "ضوء غرفة طفلي", l_night: "ليلي", l_calm: "هادئ", l_full: "كامل", l_off: "إطفاء",
+    sounds_title: "أصوات النوم", m30: "30 دقيقة", m60: "60 دقيقة", stop: "إيقاف",
+    login_title: "تسجيل دخول لوحة غرفة طفلي", user: "اسم المستخدم", pass: "كلمة المرور", go: "دخول",
+    token: "أو الصق رمز وصول طويل الأمد:", save_token: "حفظ الرمز",
+    err_start: "تعذّر بدء الدخول", err_cred: "اسم المستخدم أو كلمة المرور غير صحيحة", err_token: "تعذّر الحصول على الرمز",
+    err_short: "الرمز قصير جداً",
+    temp: "الحرارة", hum: "الرطوبة", offline: "غير متصل", missing: "غير موجود",
+    ideal: "مثالي", cold: "بارد", warm: "دافئ", dry: "جاف", humid: "رطب",
+    cf_ok: "الغرفة مريحة", cf_mid: "تحتاج تعديلاً بسيطاً", cf_bad: "الغرفة غير مريحة", cf_sensors: "بعض الحساسات غير متصلة",
+    tip_cold: "الجو أبرد من المناسب، ارفع حرارة الغرفة قليلاً.", tip_warm: "الجو أدفأ من المناسب، برّد الغرفة أو خفّف ملابسها.",
+    tip_dry: "الهواء جاف، جرّب مرطّب الهواء.", tip_humid: "الرطوبة مرتفعة، هوِّ الغرفة.", tip_sensors: "بعض الحساسات غير متصلة.",
+    cf_text_ok: "الحرارة والرطوبة ضمن النطاق المناسب.", cf_text_na: "لا يمكن تقييم راحة الغرفة الآن.",
+    pick_light: "اختر الضوء من إعدادات التطبيق", light_on: "مضاء · ", light_off: "مطفأ",
+    spk_off: "السماعة غير متصلة", now: "يعمل الآن: ", stopped: "متوقف",
+    love: "أيام الحب: ", skills: "مهارات قد تظهر حتى عمر "
+  },
+  en: {
+    extras_title: "More devices", x_on: "On", x_off: "Off", x_open: "Open", x_closed: "Closed", x_motion: "Motion",
+    x_clear: "Clear", x_home: "Home", x_away: "Away", x_locked: "Locked", x_unlocked: "Unlocked",
+    x_playing: "Playing", x_paused: "Paused", x_idle: "Stopped", x_run: "Run ▶", x_press: "Press",
+    cry_now: "😢 Crying now", light_title: "Baby's room light", l_night: "Night", l_calm: "Calm", l_full: "Full", l_off: "Off",
+    sounds_title: "Sleep sounds", m30: "30 min", m60: "60 min", stop: "Stop",
+    login_title: "Baby's room panel — sign in", user: "Username", pass: "Password", go: "Sign in",
+    token: "Or paste a long-lived access token:", save_token: "Save token",
+    err_start: "Could not start sign-in", err_cred: "Wrong username or password", err_token: "Could not get a token",
+    err_short: "The token is too short",
+    temp: "Temp.", hum: "Humidity", offline: "Offline", missing: "Not found",
+    ideal: "Ideal", cold: "Cold", warm: "Warm", dry: "Dry", humid: "Humid",
+    cf_ok: "The room is comfortable", cf_mid: "Needs a small change", cf_bad: "The room is not comfortable", cf_sensors: "Some sensors are offline",
+    tip_cold: "It is colder than ideal; warm the room a little.", tip_warm: "It is warmer than ideal; cool the room or use lighter clothes.",
+    tip_dry: "The air is dry; try a humidifier.", tip_humid: "Humidity is high; air the room.", tip_sensors: "Some sensors are offline.",
+    cf_text_ok: "Temperature and humidity are in the right range.", cf_text_na: "Room comfort cannot be checked right now.",
+    pick_light: "Pick the light in the app settings", light_on: "On · ", light_off: "Off",
+    spk_off: "Speaker offline", now: "Now playing: ", stopped: "Stopped",
+    love: "Days of love: ", skills: "Skills that may appear by "
+  }
+};
+function t(k) { var d = I18N[CONFIG.lang] || I18N.ar; return d[k] !== undefined ? d[k] : (I18N.ar[k] || k); }
+function isEn() { return CONFIG.lang === "en"; }
+var THEMES = ["pink", "blue", "mint", "peach", "dark"];
+function applyTheme() {
+  var h = document.documentElement, th = THEMES.indexOf(CONFIG.theme) >= 0 ? CONFIG.theme : "pink";
+  h.className = (h.className || "").replace(/\s*th-\w+/g, "") + (th === "pink" ? "" : " th-" + th);
+}
+function applyLanguage() {
+  var h = document.documentElement;
+  h.setAttribute("lang", isEn() ? "en" : "ar");
+  h.setAttribute("dir", isEn() ? "ltr" : "rtl");
+  var els = document.querySelectorAll("[data-t]");
+  for (var i = 0; i < els.length; i++) els[i].textContent = t(els[i].getAttribute("data-t"));
+}
+
+/* --------------------------- cards --------------------------- */
+function plural(n, one, two, few, many) { return n === 1 ? one : n === 2 ? two : n <= 10 ? n + " " + few : n + " " + many; }
+function enPlural(n, w) { return n + " " + w + (n === 1 ? "" : "s"); }
+function ageInfo() {
+  if (!/^\d{4}-\d{1,2}-\d{1,2}$/.test(CONFIG.birth || "")) return null;   // no birth date yet
+  var p = CONFIG.birth.split("-"), y = +p[0], mo = +p[1], d = +p[2], now = new Date();
+  var months = (now.getFullYear() - y) * 12 + now.getMonth() - (mo - 1);
+  if (now.getDate() < d) months--;
+  months = Math.max(0, months);
+  var from = new Date(y, mo - 1 + months, d), to = new Date(y, mo + months, d);
+  return { months: months, days: Math.max(0, Math.floor((now - from) / 86400000)),
+           total: Math.max(0, Math.floor((now - new Date(y, mo - 1, d)) / 86400000)), from: from, to: to, now: now };
+}
+
+function renderHero() {
+  var a = ageInfo(), parts = [];
+  $("babyName").textContent = babyName();
+  if (!a) { $("age").textContent = ""; $("love").textContent = ""; return; }
+  if (isEn()) {
+    if (a.months) parts.push(enPlural(a.months, "month"));
+    if (a.days || !a.months) parts.push(a.days ? enPlural(a.days, "day") : "first day");
+    $("age").textContent = parts.join(", ");
+  } else {
+    if (a.months) parts.push(plural(a.months, "شهر", "شهران", "أشهر", "شهراً"));
+    if (a.days || !a.months) parts.push(a.days ? plural(a.days, "يوم", "يومان", "أيام", "يوماً") : "اليوم الأول");
+    $("age").textContent = parts.join(" و");
+  }
+  $("babyName").textContent = babyName();
+  $("love").textContent = t("love") + a.total + " 💗";
+}
+
+function renderComfort() {
+  var tv = num(CONFIG.temp), h = num(CONFIG.hum), tips = [], level = 0;
+  function check(v, min, max, slack, low, high) {
+    if (v === null || (v >= min && v <= max)) return;
+    level = Math.max(level, v < min - slack || v > max + slack ? 2 : 1);
+    tips.push(t(v < min ? low : high));
+  }
+  check(tv, CONFIG.tMin, CONFIG.tMax, 2, "tip_cold", "tip_warm");
+  check(h, CONFIG.hMin, CONFIG.hMax, 10, "tip_dry", "tip_humid");
+  var missing = tv === null || h === null;
+  var view = [["😊", "cf_ok", "#DDF5E6", "#1F6B43"], ["🙂", "cf_mid", "#FFF0CC", "#7A5200"],
+              ["😟", "cf_bad", "#FFD9DE", "#9B1C38"]][level];
+  if (missing && level === 0) view = ["🔌", "cf_sensors", "#EFE7F5", "#5B3B78"];
+  else if (missing) tips.push(t("tip_sensors"));
+  $("cfIco").textContent = view[0]; $("cfIco").style.background = view[2];
+  $("cfTitle").textContent = t(view[1]); $("cfTitle").style.color = view[3];
+  $("cfText").textContent = tips.length ? tips.join(" ") : missing ? t("cf_text_na") : t("cf_text_ok");
+}
+
+function tileHtml(kind, id, emoji, tint) {
+  var s = states[id], off = !s || s.s === "unavailable" || s.s === "unknown";
+  var head = '<div class="row"><span class="ico s" style="background:' + tint + '">' + emoji + '</span><span class="b" style="font-size:12px">' + t(kind) + "</span></div>";
+  if (off) return head + '<div class="b" style="font-size:14px;margin-top:10px;color:#8A4566">' + t("offline") + "</div>";
+  var temp = kind === "temp", n = parseFloat(s.s), unit = s.a.unit_of_measurement || "";
+  var v = temp && unit === "°F" ? (n - 32) / 1.8 : n;
+  var min = temp ? CONFIG.tMin : CONFIG.hMin, max = temp ? CONFIG.tMax : CONFIG.hMax, lo = temp ? 14 : 10, hi = temp ? 30 : 90;
+  function pos(x) { return Math.min(100, Math.max(0, (x - lo) / (hi - lo) * 100)); }
+  var note = t(v < min ? (temp ? "cold" : "dry") : v > max ? (temp ? "warm" : "humid") : "ideal");
+  var color = v >= min && v <= max ? "#1F6B43" : "#7A5200";
+  return head +
+    '<div class="row" style="margin-top:6px;-webkit-justify-content:space-between;justify-content:space-between">' +
+      '<span class="val ltr">' + (temp ? Math.round(n * 10) / 10 : Math.round(n)) + "<small>" + esc(unit) + "</small></span>" +
+      '<span class="b" style="font-size:11px;color:' + color + '">' + note + "</span></div>" +
+    '<div class="bar"><div class="ok" style="left:' + pos(min) + "%;width:" + (pos(max) - pos(min)) + '%"></div>' +
+      '<div class="dot" style="left:' + pos(v) + '%"></div></div>';
+}
+
+function renderLight() {
+  var s = states[CONFIG.light];
+  var on = s && s.s === "on", pct = on ? Math.round((s.a.brightness || 255) / 2.55) : 0;
+  $("lightState").textContent = !CONFIG.light ? t("pick_light") : !s ? t("missing") : s.s === "unavailable" ? t("offline")
+    : on ? t("light_on") + pct + "%" : t("light_off");
+  $("lightBar").style.width = pct + "%";
+  var chips = $("lightChips").children;
+  for (var i = 0; i < chips.length; i++) {
+    var l = +chips[i].getAttribute("data-l");
+    var active = l === 0 ? !on : on && Math.abs(pct - l) <= 3;
+    chips[i].className = "chip tapable" + (active ? " on" : "");
+  }
+}
+
+function babyName() { return CONFIG.babyName || (isEn() ? "My baby" : "طفلي"); }
+
+function soundEmoji(o) {
+  if (/مطر|طبيعة|rain|nature|storm/i.test(o)) return "🌧️";
+  if (/تهويد|lullab|music|موسيق/i.test(o)) return "🎶";
+  if (/قرآن|قران|سورة|quran|surah/i.test(o)) return "📖";
+  if (/مروحة|fan/i.test(o)) return "🌀";
+  if (/بحر|موج|ocean|wave|sea/i.test(o)) return "🌊";
+  if (/قلب|heart/i.test(o)) return "💓";
+  if (/شش|shush/i.test(o)) return "💤";
+  if (/وردي|pink/i.test(o)) return "🌸";
+  if (/بني|brown/i.test(o)) return "🌙";
+  if (/ضجيج|noise/i.test(o)) return "〰️";
+  return "🎵";
+}
+
+/* ----------------------- أصوات النوم / sleep sounds -----------------------
+   داخل التطبيق: الهاتف نفسه يشغّل الأصوات (ملفات أو صوت مولَّد) عبر window.RoomApp، بلا إنترنت ولا HA.
+   في المتصفح: عبر كيانات التطبيق في HA (select.…_sleep_sound و select.…_sleep_timer). */
+var LOCAL_SOUNDS = !!(window.RoomApp && window.RoomApp.getSounds);
+var snd = { list: [], playing: null, state: "idle", volume: null, timerEnds: 0 };
+
+function readSounds() {
+  if (LOCAL_SOUNDS) {
+    try {
+      var d = JSON.parse(APP.getSounds() || "{}");
+      if (d.sounds) {
+        snd.list = d.sounds; snd.playing = d.playing; snd.state = d.state; snd.volume = d.volume;
+        snd.timerEnds = d.timerEnds || 0;
+      }
+    } catch (e) {}
+    return;
+  }
+  var sp = states[CONFIG.speaker], sel = states[CONFIG.soundSelect], left = num(CONFIG.timerLeft);
+  snd.list = [];
+  if (sel && sel.a.options) for (var i = 0; i < sel.a.options.length; i++) {
+    snd.list.push({ key: sel.a.options[i], name: sel.a.options[i], icon: soundEmoji(sel.a.options[i]) });
+  }
+  snd.state = !sp || sp.s === "unavailable" ? "off" : sp.s === "playing" ? "playing" : sp.s === "paused" ? "paused" : "idle";
+  snd.playing = (snd.state === "playing" || snd.state === "paused") && sel ? sel.s : null;
+  snd.volume = sp && sp.a.volume_level !== undefined ? sp.a.volume_level : null;
+  snd.timerEnds = left ? Date.now() + left * 60000 : 0;
+}
+/* the app calls this when the sound, the volume or the timer changes */
+window.roomSoundState = function () { renderSounds(); };
+
+/* كاشف البكاء: داخل التطبيق من الهاتف نفسه، وفي المتصفح من binary_sensor في HA */
+function renderCry() {
+  var on = false;
+  if (window.RoomApp && window.RoomApp.getCry) {
+    try { on = !!JSON.parse(APP.getCry() || "{}").crying; } catch (e) {}
+  } else {
+    var c = states[CONFIG.crying]; on = !!c && c.s === "on";
+  }
+  $("cryBadge").textContent = t("cry_now");
+  $("cryBadge").style.display = on ? "" : "none";
+}
+window.roomCryState = function () { renderCry(); };
+
+function soundPlay(key) {
+  var playingIt = key === snd.playing && snd.state === "playing";
+  if (LOCAL_SOUNDS) { if (playingIt) APP.stopSound(); else APP.playSound(key); return; }
+  if (playingIt) call("media_player", "media_stop", { entity_id: CONFIG.speaker });
+  else call("select", "select_option", { entity_id: CONFIG.soundSelect, option: key });
+}
+function soundTimer(m) {
+  if (LOCAL_SOUNDS) APP.setSleepTimer(m);
+  else call("select", "select_option", { entity_id: CONFIG.timerSelect, option: m + " min" });
+}
+function soundStop() {
+  if (LOCAL_SOUNDS) APP.stopSound();
+  else call("media_player", "media_stop", { entity_id: CONFIG.speaker });
+}
+function changeVolume(delta) {
+  var v = snd.volume === null ? 0.3 : snd.volume;
+  v = Math.max(0, Math.min(1, Math.round((v + delta) * 100) / 100));
+  if (LOCAL_SOUNDS) APP.setVolume(v);
+  else call("media_player", "volume_set", { entity_id: CONFIG.speaker, volume_level: v });
+}
+
+function renderSounds() {
+  readSounds();
+  var html = "", cur = null;
+  for (var i = 0; i < snd.list.length; i++) {
+    var o = snd.list[i], on = o.key === snd.playing && snd.state === "playing";
+    if (o.key === snd.playing) cur = o;
+    html += '<div class="chip tapable' + (on ? " on" : "") + '" data-o="' + i + '"><span class="e">' +
+            esc(o.icon || soundEmoji(o.name)) + "</span>" + esc(o.name) + "</div>";
+  }
+  if ($("sounds").innerHTML !== html) $("sounds").innerHTML = html;
+  var status;
+  if (snd.state === "off") status = t("spk_off");
+  else if (snd.state === "playing" || snd.state === "paused") {
+    status = '<span class="on">● ' + t("now") + esc(cur ? cur.name : "") + "</span>";
+    var left = snd.timerEnds ? Math.ceil((snd.timerEnds - Date.now()) / 60000) : 0;
+    if (left > 0) status += isEn() ? " · stops in " + left + " min" : " · يتوقف بعد " + left + " د";
+  } else status = t("stopped");
+  $("sndStatus").innerHTML = status;
+  $("conn").style.display = LOCAL_SOUNDS ? "none" : "";
+  var vol = snd.volume;
+  $("volBar").style.width = (vol === null ? 0 : Math.round(vol * 100)) + "%";
+  $("volTxt").textContent = vol === null ? "" : Math.round(vol * 100) + "%";
+}
+
+var STAGES = {
+  ar: [
+    { m: 2, label: "شهرين", list: ["يبتسم عند الحديث معه", "يرفع رأسه وهو على بطنه", "يصدر أصواتاً غير البكاء"] },
+    { m: 4, label: "4 أشهر", list: ["يثبّت رأسه دون دعم", "يضحك ضحكات خفيفة", "يمسك لعبة توضع في يده"] },
+    { m: 6, label: "6 أشهر", list: ["يتقلّب من البطن إلى الظهر", "يمدّ يده لأخذ لعبة", "يميّز الوجوه المألوفة"] },
+    { m: 9, label: "9 أشهر", list: ["يجلس دون دعم", "ينظر عند مناداته باسمه", "يكرّر أصواتاً مثل ماماما"] },
+    { m: 12, label: "سنة", list: ["يشدّ نفسه ليقف", "يلوّح بيده للوداع", "يبحث عن لعبة أخفيتها"] }
+  ],
+  en: [
+    { m: 2, label: "2 months", list: ["Smiles when you talk to them", "Lifts their head on the tummy", "Makes sounds other than crying"] },
+    { m: 4, label: "4 months", list: ["Holds their head steady", "Laughs softly", "Holds a toy put in their hand"] },
+    { m: 6, label: "6 months", list: ["Rolls from tummy to back", "Reaches for a toy", "Knows familiar faces"] },
+    { m: 9, label: "9 months", list: ["Sits without support", "Looks when you call their name", "Babbles like mamama"] },
+    { m: 12, label: "1 year", list: ["Pulls up to stand", "Waves bye-bye", "Looks for a hidden toy"] }
+  ]
+};
+
+function renderGrowth() {
+  var a = ageInfo();
+  if (!a) { $("gNext").textContent = ""; $("gLeft").textContent = ""; $("gBar").style.width = "0%"; $("gSkills").innerHTML = ""; return; }
+  var pct = Math.min(100, Math.max(4, Math.round((a.now - a.from) / (a.to - a.from) * 100)));
+  var left = Math.max(1, Math.ceil((a.to - a.now) / 86400000));
+  var next = a.months + 1;
+  if (isEn()) {
+    $("gNext").textContent = "🎂 " + (next === 1 ? "First month" : next === 12 ? "First birthday" : "Turning " + next + " months");
+    $("gLeft").textContent = left === 1 ? "tomorrow" : "in " + left + " days";
+  } else {
+    $("gNext").textContent = "🎂 " + (next === 1 ? "الشهر الأول" : next === 12 ? "عيد الميلاد الأول" : "إتمام الشهر " + next);
+    $("gLeft").textContent = left === 1 ? "غداً" : left === 2 ? "بعد يومين" : "بعد " + left + (left <= 10 ? " أيام" : " يوماً");
+  }
+  $("gBar").style.width = pct + "%";
+  var stages = STAGES[isEn() ? "en" : "ar"], st = null, i;
+  for (i = 0; i < stages.length; i++) if (stages[i].m > a.months) { st = stages[i]; break; }
+  var html = "";
+  if (st) {
+    html = '<div class="b" style="font-size:12px;margin-top:8px">' + t("skills") + st.label + "</div>";
+    for (i = 0; i < st.list.length; i++) html += '<div class="skill">' + ["🌸", "🐞", "🌈"][i] + " " + st.list[i] + "</div>";
+  }
+  $("gSkills").innerHTML = html;
+}
+
+/* ----------------------- كيانات إضافية / extra entities ----------------------- */
+var X_ICONS = { switch: "🔌", light: "💡", fan: "🌀", input_boolean: "🔘", automation: "⚙️", script: "▶️", scene: "🎬",
+  button: "👆", input_button: "👆", cover: "🏠", lock: "🔒", media_player: "🎵", climate: "🌡️", person: "👤",
+  device_tracker: "📍", weather: "⛅", input_number: "🔢", number: "🔢", input_select: "📋", select: "📋",
+  binary_sensor: "🔘", sensor: "📈", vacuum: "🤖", water_heater: "♨️", humidifier: "💧", alarm_control_panel: "🛡️" };
+var X_CLASS_ICONS = { temperature: "🌡️", humidity: "💧", battery: "🔋", power: "⚡", energy: "⚡", voltage: "⚡", current: "⚡",
+  illuminance: "☀️", pm25: "🌫️", pm10: "🌫️", carbon_dioxide: "🌫️", door: "🚪", garage_door: "🚪", window: "🚪", opening: "🚪",
+  motion: "🏃", occupancy: "👤", presence: "👤", moisture: "💧", smoke: "🔥", gas: "🔥", sound: "🔊", connectivity: "📶" };
+/* tap action per domain: [domain, service]; none = only shows the state (locks and alarms on purpose) */
+var X_ACTIONS = { switch: "toggle", light: "toggle", fan: "toggle", input_boolean: "toggle", automation: "toggle",
+  cover: "toggle", humidifier: "toggle", script: "turn_on", scene: "turn_on", button: "press", input_button: "press",
+  media_player: "media_play_pause" };
+
+function xDomain(id) { return id.split(".")[0]; }
+function xValue(id) {
+  var s = states[id], dom = xDomain(id);
+  if (dom === "script" || dom === "scene") return t("x_run");
+  if (dom === "button" || dom === "input_button") return t("x_press");
+  if (!s || s.s === "unavailable" || s.s === "unknown") return t("offline");
+  var dc = s.a.device_class || "", v = s.s, n = parseFloat(v), unit = s.a.unit_of_measurement || "";
+  if (dom === "binary_sensor") {
+    if (/door|window|opening|garage/.test(dc)) return t(v === "on" ? "x_open" : "x_closed");
+    if (/motion|occupancy|presence/.test(dc)) return t(v === "on" ? "x_motion" : "x_clear");
+    return t(v === "on" ? "x_on" : "x_off");
+  }
+  if (dom === "climate" || dom === "water_heater") {
+    var ct = s.a.current_temperature;
+    return (ct !== undefined && ct !== null ? Math.round(ct * 10) / 10 + "° · " : "") + (v === "off" ? t("x_off") : v);
+  }
+  if (dom === "weather") return (s.a.temperature !== undefined ? Math.round(s.a.temperature) + "° " : "") + v.replace(/_|-/g, " ");
+  if (dom === "person" || dom === "device_tracker") return v === "home" ? t("x_home") : v === "not_home" ? t("x_away") : v;
+  if (dom === "lock") return t(v === "locked" ? "x_locked" : v === "unlocked" ? "x_unlocked" : "offline");
+  if (dom === "cover") return v === "open" || v === "opening" ? t("x_open") : v === "closed" || v === "closing" ? t("x_closed") : v;
+  if (dom === "media_player") return v === "playing" ? t("x_playing") : v === "paused" ? t("x_paused") : v === "off" ? t("x_off") : t("x_idle");
+  if (v === "on" || v === "off") return t(v === "on" ? "x_on" : "x_off");
+  if (!isNaN(n) && /^-?[\d.]+$/.test(v)) return (Math.abs(n) >= 100 ? Math.round(n) : Math.round(n * 10) / 10) + (unit ? " " + unit : "");
+  return v + (unit ? " " + unit : "");
+}
+function xOn(id) {
+  var s = states[id]; if (!s) return false;
+  return s.s === "on" || s.s === "open" || s.s === "playing" || s.s === "home" || s.s === "heat" || s.s === "cool" || s.s === "heat_cool";
+}
+function renderExtras() {
+  var list = CONFIG.extras || [], h = "";
+  for (var i = 0; i < list.length; i++) {
+    var id = list[i].id, s = states[id], dom = xDomain(id);
+    var name = list[i].name || (s && s.a.friendly_name) || id;
+    var icon = (s && X_CLASS_ICONS[s.a.device_class]) || X_ICONS[dom] || "🔹";
+    h += '<div class="chip' + (X_ACTIONS[dom] ? " tapable" : "") + (xOn(id) && dom !== "binary_sensor" && dom !== "person" ? " on" : "") +
+         '" data-x="' + i + '"><span class="e">' + icon + '</span><div class="xn">' + esc(name) + '</div><div class="xv' + (/^-?\d/.test(xValue(id)) ? " ltr" : "") + '">' +
+         esc(xValue(id)) + "</div></div>";
+  }
+  $("extras").innerHTML = h;
+}
+function extrasTap(e) {
+  var el = e.target; while (el && el.getAttribute && el.getAttribute("data-x") === null) el = el.parentNode;
+  if (!el || !el.getAttribute) return;
+  var it = CONFIG.extras[+el.getAttribute("data-x")]; if (!it) return;
+  var dom = xDomain(it.id), svc = X_ACTIONS[dom]; if (!svc) return;
+  call(dom, svc, { entity_id: it.id });
+  el.className += " tapped";
+  setTimeout(function () { el.className = el.className.replace(/\s*tapped/g, ""); }, 600);
+}
+
+var DAYS = { ar: ["الأحد", "الإثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت"],
+             en: ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"] };
+var MONTHS = { ar: ["جانفي", "فيفري", "مارس", "أفريل", "ماي", "جوان", "جويلية", "أوت", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر"],
+               en: ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"] };
+function dateText(d) {
+  var L = isEn() ? "en" : "ar";
+  var s = isEn() ? DAYS.en[d.getDay()] + ", " + MONTHS.en[d.getMonth()] + " " + d.getDate()
+                 : DAYS.ar[d.getDay()] + " " + d.getDate() + " " + MONTHS.ar[d.getMonth()];
+  try {
+    s += " · " + new Intl.DateTimeFormat(L === "en" ? "en-u-ca-islamic-umalqura" : "ar-u-ca-islamic-umalqura-nu-latn",
+      { day: "numeric", month: "long" }).format(d);
+  } catch (e) {}
+  return s;
+}
+
+function renderClock() {
+  var d = new Date(), tm = hhmm(d), dt = dateText(d), i;
+  $("clock").textContent = tm; $("nClock").textContent = tm;
+  $("date").textContent = dt;
+  var t0 = num(CONFIG.temp), h0 = num(CONFIG.hum), pills = "";
+  if (t0 !== null) pills += "<span>🌡️ " + Math.round(t0 * 10) / 10 + "°</span>";
+  if (h0 !== null) pills += "<span>💧 " + Math.round(h0) + "%</span>";
+  var times = document.querySelectorAll("#saver .sTime"), dates = document.querySelectorAll("#saver .sDate"),
+      pl = document.querySelectorAll("#saver .sPills");
+  for (i = 0; i < times.length; i++) {
+    /* the big-clock style blinks its colon */
+    times[i].innerHTML = times[i].parentNode.parentNode.getAttribute("data-s") === "clock"
+      ? pad(d.getHours()) + '<span class="colon">:</span>' + pad(d.getMinutes()) : tm;
+  }
+  for (i = 0; i < dates.length; i++) dates[i].textContent = dt;
+  for (i = 0; i < pl.length; i++) pl[i].innerHTML = pills;
+  $("sName").textContent = babyName();
+  updateBrowserNight(d);
+}
+
+/* --------------------- visibility (layout) --------------------- */
+var ELEMENTS = ["clock", "hero", "comfort", "temp", "hum", "light", "sounds", "growth", "extras"];
+function isShown(k) { return CONFIG.show[k] !== false && (k !== "extras" || (CONFIG.extras && CONFIG.extras.length > 0)); }
+
+function applyVisibility() {
+  for (var i = 0; i < ELEMENTS.length; i++) {
+    var el = $("el-" + ELEMENTS[i]);
+    if (!el) continue;
+    if (isShown(ELEMENTS[i])) el.className = el.className.replace(/\s*hide/g, "");
+    else if (el.className.indexOf("hide") < 0) el.className += " hide";
+  }
+  var cols = { col1: ["hero", "comfort", "temp", "hum"], col2: ["clock", "light", "extras"], col3: ["sounds", "growth"] };
+  for (var c in cols) {
+    var any = false;
+    for (var j = 0; j < cols[c].length; j++) if (isShown(cols[c][j])) any = true;
+    $(c).style.display = any ? "" : "none";
+  }
+  fitToScreen();
+}
+
+/* يكبّر أو يصغّر اللوحة لتملأ الشاشة بلا تمرير */
+var fitTimer = null;
+function fitToScreen() {
+  clearTimeout(fitTimer);
+  fitTimer = setTimeout(function () {
+    var app = $("app"), W = window.innerWidth, H = window.innerHeight;
+    app.style.webkitTransform = app.style.transform = "none";
+    /* The height depends on the width (text wraps), so search for the largest scale whose
+       scaled height still fits: lo always fits, hi does not. */
+    function fits(sc) { app.style.width = (W / sc) + "px"; return app.offsetHeight * sc <= H; }
+    var lo = 0.5, hi = 1.8, s;
+    if (fits(hi)) lo = hi;
+    else for (var i = 0; i < 12; i++) { var mid = (lo + hi) / 2; if (fits(mid)) lo = mid; else hi = mid; }
+    s = lo;
+    app.style.width = (W / s) + "px";
+    var tr = "scale(" + s + ")";
+    app.style.webkitTransformOrigin = app.style.transformOrigin = "0 0";
+    app.style.webkitTransform = tr; app.style.transform = tr;
+  }, 60);
+}
+
+/* ------------------------ شاشات التوقف / screensavers ------------------------ */
+var SAVERS = ["baby", "night", "clock", "balloons", "photo"];
+var photoOk = false, saverStyle = "", decorDone = false;
+
+function decorate() {
+  if (decorDone) return;
+  decorDone = true;
+  var h = "", i;
+  for (i = 0; i < 40; i++) {
+    h += '<span class="tw" style="left:' + (Math.random() * 100).toFixed(1) + "%;top:" + (Math.random() * 100).toFixed(1) +
+         "%;-webkit-animation-delay:" + (Math.random() * 3).toFixed(1) + "s;animation-delay:" + (Math.random() * 3).toFixed(1) +
+         "s;opacity:" + (0.3 + Math.random() * 0.6).toFixed(2) + (i % 7 === 0 ? ";width:4px;height:4px" : "") + '"></span>';
+  }
+  $("stars").innerHTML = h;
+  h = "";
+  for (i = 0; i < 9; i++) {
+    var dur = 11 + Math.random() * 8, delay = -Math.random() * dur;
+    h += '<div class="bl" style="left:' + (4 + i * 10.5 + Math.random() * 4).toFixed(1) + "%;-webkit-animation-duration:" + dur.toFixed(1) +
+         "s;animation-duration:" + dur.toFixed(1) + "s;-webkit-animation-delay:" + delay.toFixed(1) + "s;animation-delay:" + delay.toFixed(1) +
+         "s;-webkit-filter:hue-rotate(" + (i * 40) + "deg);filter:hue-rotate(" + (i * 40) + 'deg)"><span>🎈</span></div>';
+  }
+  h += '<div class="cl" style="top:8%;-webkit-animation-delay:-8s;animation-delay:-8s">☁️</div>' +
+       '<div class="cl" style="top:30%;font-size:40px;-webkit-animation-duration:55s;animation-duration:55s;-webkit-animation-delay:-30s;animation-delay:-30s">☁️</div>';
+  $("sky").innerHTML = h;
+}
+
+function pickStyle() {
+  var want = CONFIG.screensaver.style || "baby";
+  if (want === "random") {
+    var pool = [];
+    for (var i = 0; i < SAVERS.length; i++) if (SAVERS[i] !== saverStyle && (SAVERS[i] !== "photo" || photoOk)) pool.push(SAVERS[i]);
+    want = pool[Math.floor(Math.random() * pool.length)];
+  }
+  if (want === "photo" && !photoOk) want = "baby";
+  if (SAVERS.indexOf(want) < 0) want = "baby";
+  return want;
+}
+
+function setSaverStyle(style) {
+  saverStyle = style;
+  var svs = document.querySelectorAll("#saver .sv");
+  for (var i = 0; i < svs.length; i++) {
+    var n = svs[i].getAttribute("data-s");
+    svs[i].className = "sv sv-" + n + (n === style ? " on" : "");
+  }
+  renderClock();
+  moveSaver();
+}
+
+function showSaver(on) {
+  if (on === saverOn) return;
+  saverOn = on;
+  if (on) { decorate(); $("saver").style.display = "block"; setSaverStyle(pickStyle()); }
+  else $("saver").style.display = "none";
+  if (APP && APP.setScreensaver) APP.setScreensaver(on);
+}
+function moveSaver() {
+  var sv = document.querySelector("#saver .sv.on");
+  if (!sv) return;
+  var box = sv.querySelector(".box"), W = window.innerWidth, H = window.innerHeight;
+  var bw = box.offsetWidth || 300, bh = box.offsetHeight || 200;
+  box.style.left = Math.max(0, Math.random() * (W - bw)) + "px";
+  box.style.top = Math.max(0, Math.random() * (H - bh)) + "px";
+}
+function userActive() {
+  lastTouch = Date.now();
+  if (saverOn) showSaver(false);
+}
+/* يستدعيه التطبيق عند حمل الهاتف أو تحريكه */
+window.roomWake = function () { userActive(); };
+/* معاينة شاشة توقف الآن (من التطبيق أو HA) */
+window.roomShowSaver = function () { lastTouch = 0; if (saverOn) setSaverStyle(pickStyle()); else showSaver(true); };
+
+/* يستدعيه التطبيق عند تغيير العناصر أو شاشة التوقف من Home Assistant أو من الهاتف */
+window.roomApplyLayout = function (json) {
+  try {
+    var c = typeof json === "string" ? JSON.parse(json) : json;
+    if (c.show) for (var k in c.show) CONFIG.show[k] = !!c.show[k];
+    if (c.theme && c.theme !== CONFIG.theme) { CONFIG.theme = c.theme; applyTheme(); }
+    if (c.screensaver) {
+      if (c.screensaver.enabled !== undefined) CONFIG.screensaver.enabled = !!c.screensaver.enabled;
+      if (c.screensaver.minutes) CONFIG.screensaver.minutes = +c.screensaver.minutes;
+      if (c.screensaver.style && c.screensaver.style !== CONFIG.screensaver.style) {
+        CONFIG.screensaver.style = c.screensaver.style;
+        if (saverOn) setSaverStyle(pickStyle());   // change it live
+      }
+    }
+  } catch (e) {}
+  if (!CONFIG.screensaver.enabled) showSaver(false);
+  applyVisibility();
+  render();
+};
+
+/* ----------------- night mode (browser only) ----------------- */
+function minutes(s) { var p = s.split(":"); return parseInt(p[0], 10) * 60 + parseInt(p[1], 10); }
+function updateBrowserNight(d) {
+  if (APP) return;
+  var m = d.getHours() * 60 + d.getMinutes(), a = minutes(CONFIG.night.start), b = minutes(CONFIG.night.end);
+  var night = (a > b ? (m >= a || m < b) : (m >= a && m < b)) && Date.now() - lastTouch > 30000;
+  $("night").style.display = night ? "block" : "none";
+}
+
+/* --------------------------- render --------------------------- */
+function render() {
+  renderHero(); renderComfort();
+  $("el-temp").innerHTML = tileHtml("temp", CONFIG.temp, "🌡️", "#FFE0EA");
+  $("el-hum").innerHTML = tileHtml("hum", CONFIG.hum, "💧", "#DDEFFF");
+  renderLight(); renderSounds(); renderGrowth(); renderExtras(); renderClock(); renderCry();
+  /* content height changed (new data, other language) → fit the screen again */
+  var h = $("app").offsetHeight;
+  if (h !== lastAppH) { lastAppH = h; fitToScreen(); }
+}
+var lastAppH = 0;
+
+
+function init() {
+  if (APP && APP.getConfig) {
+    try {
+      var c = JSON.parse(APP.getConfig());
+      for (var k in c) if (c[k] !== "" && c[k] !== null && c[k] !== undefined) CONFIG[k] = c[k];
+    } catch (e) {}
+  }
+  var q = /[?&]lang=(ar|en)/.exec(location.search);
+  if (q && !APP) CONFIG.lang = q[1];
+  var qt = /[?&]theme=(\w+)/.exec(location.search);
+  if (qt && !APP) CONFIG.theme = qt[1];
+  applyLanguage();
+  applyTheme();
+  if (APP && APP.getLayout) { try { window.roomApplyLayout(APP.getLayout()); } catch (e) {} }
+
+  var img = $("photo"), sImg = $("sPhoto");
+  img.onerror = function () { img.style.display = "none"; };
+  sImg.onload = function () { photoOk = true; };
+  sImg.onerror = function () { photoOk = false; };
+  img.src = CONFIG.photo;
+  sImg.src = CONFIG.photo;
+
+  tap($("sounds"), function (e) {
+    var el = e.target; while (el && el.getAttribute && el.getAttribute("data-o") === null) el = el.parentNode;
+    if (!el || !el.getAttribute) return;
+    var o = snd.list[+el.getAttribute("data-o")]; if (!o) return;
+    soundPlay(o.key);
+  });
+  tap($("extras"), extrasTap);
+  tap($("t30"), function () { soundTimer(30); });
+  tap($("t60"), function () { soundTimer(60); });
+  tap($("bStop"), function () { soundStop(); });
+  tap($("bUp"), function () { changeVolume(CONFIG.volumeStep); });
+  tap($("bDown"), function () { changeVolume(-CONFIG.volumeStep); });
+  tap($("lightChips"), function (e) {
+    var el = e.target; while (el && el.getAttribute && el.getAttribute("data-l") === null) el = el.parentNode;
+    if (!el || !el.getAttribute) return;
+    if (!CONFIG.light) return;
+    var l = +el.getAttribute("data-l");
+    if (l === 0) call("light", "turn_off", { entity_id: CONFIG.light });
+    else call("light", "turn_on", { entity_id: CONFIG.light, brightness_pct: l });
+  });
+  /* 5 ضغطات على الساعة = إعدادات التطبيق (أو تسجيل خروج في المتصفح) */
+  var taps = 0, tapTimer = null;
+  tap($("el-clock"), function () {
+    taps++; clearTimeout(tapTimer); tapTimer = setTimeout(function () { taps = 0; }, 1500);
+    if (taps >= 5) { taps = 0; if (APP && APP.openSettings) APP.openSettings(); else { localStorage.removeItem(STORE); location.reload(); } }
+  });
+  tap($("lGo"), function () { login($("lUser").value.trim(), $("lPass").value); });
+  tap($("lTokGo"), function () {
+    var tk = $("lToken").value.replace(/\s+/g, "");
+    if (tk.length < 20) { $("lErr").textContent = t("err_short"); return; }
+    saveAuth({ access_token: tk, llt: true, expires: 0 }); $("lToken").value = ""; $("login").style.display = "none"; connect();
+  });
+
+  $("saver").addEventListener("click", function (e) { e.stopPropagation(); userActive(); });
+  $("night").addEventListener("click", function (e) { e.stopPropagation(); userActive(); renderClock(); });
+  document.addEventListener("touchstart", userActive, true);
+  document.addEventListener("mousedown", userActive, true);
+  window.addEventListener("resize", fitToScreen);
+
+  applyVisibility();
+  render();
+  setInterval(renderClock, 15000);
+  if (LOCAL_SOUNDS) setInterval(renderSounds, 20000);   /* the timer's minutes; changes come from roomSoundState() */
+  setInterval(function () { if (saverOn) moveSaver(); }, 60000);
+  setInterval(function () {
+    if (CONFIG.screensaver.enabled && !saverOn && Date.now() - lastTouch > CONFIG.screensaver.minutes * 60000) showSaver(true);
+  }, 5000);
+  connect();
+}
+init();
+</script>
+</body>
+</html>

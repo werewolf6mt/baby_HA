@@ -1,0 +1,299 @@
+package com.babyroom.panel;
+
+import android.content.Context;
+import android.content.SharedPreferences;
+
+import java.net.URL;
+import java.util.Locale;
+
+/** App settings and the Home Assistant login stored on this phone only. */
+final class Prefs {
+    private Prefs() {}
+
+    static final String DEFAULT_URL = "http://homeassistant.local:8123";
+    /** Empty page = the panel built into the app (assets/panel.html). */
+    static final String DEFAULT_PAGE = "";
+    static final String OLD_PAGE = "/local/babyroom/panel.html";
+    static final String DEFAULT_NAME = "Baby Room";
+    static final int API_PORT = 6053;
+
+    private static SharedPreferences sp(Context c) {
+        return c.getApplicationContext().getSharedPreferences("babyroom", Context.MODE_PRIVATE);
+    }
+
+    static String baseUrl(Context c) { return sp(c).getString("base_url", DEFAULT_URL); }
+    static String page(Context c) { return sp(c).getString("page", DEFAULT_PAGE); }
+    static String deviceName(Context c) { return sp(c).getString("device_name", DEFAULT_NAME); }
+    static String auth(Context c) { return sp(c).getString("auth", ""); }
+    static boolean loggedIn(Context c) { return auth(c).length() > 0; }
+
+    static void saveSettings(Context c, String baseUrl, String page, String name) {
+        sp(c).edit().putString("base_url", baseUrl).putString("page", page).putString("device_name", name).apply();
+    }
+
+    static void setAuth(Context c, String json) { sp(c).edit().putString("auth", json == null ? "" : json).apply(); }
+
+    static float brightness(Context c) { return sp(c).getFloat("brightness", 30f); }
+    static void setBrightness(Context c, float v) { sp(c).edit().putFloat("brightness", v).apply(); }
+    static boolean night(Context c) { return sp(c).getBoolean("night", false); }
+    static void setNight(Context c, boolean v) { sp(c).edit().putBoolean("night", v).apply(); }
+    static float volume(Context c) { return sp(c).getFloat("volume", 0.3f); }
+    static void setVolume(Context c, float v) { sp(c).edit().putFloat("volume", v).apply(); }
+
+    /** The last sleep sound played (a Sounds key); the play button and the timer start it again. */
+    static String lastSound(Context c) { return sp(c).getString("sound_last", Sounds.GEN + "white"); }
+    static void setLastSound(Context c, String key) { sp(c).edit().putString("sound_last", key).apply(); }
+
+    /** Options of the "Sleep Timer" select in Home Assistant; minutes in TIMER_MINUTES. */
+    static final String[] TIMER_OPTIONS = {"Off", "15 min", "30 min", "45 min", "60 min", "90 min", "120 min"};
+    static final int[] TIMER_MINUTES = {0, 15, 30, 45, 60, 90, 120};
+
+    // ------------------------------------------------------------------ what the panel shows
+    /** Panel elements (ids match "el-<key>" in panel.html) and their Arabic labels. */
+    static final String[] ELEMENTS = {"clock", "hero", "comfort", "temp", "hum", "light", "sounds", "growth", "extras"};
+    static final String[] ELEMENT_NAMES_AR = {"الساعة والتاريخ", "بطاقة الطفل (العمر)", "راحة الغرفة", "الحرارة",
+            "الرطوبة", "ضوء الغرفة", "أصوات النوم", "نمو الطفل", "كيانات إضافية"};
+    static final String[] ELEMENT_NAMES_EN = {"Show Clock", "Show Baby Card", "Show Room Comfort", "Show Temperature",
+            "Show Humidity", "Show Light", "Show Sleep Sounds", "Show Baby Growth", "Show Extra Entities"};
+
+    static boolean shown(Context c, String key) { return sp(c).getBoolean("show_" + key, !"growth".equals(key)); }
+    static void setShown(Context c, String key, boolean v) { sp(c).edit().putBoolean("show_" + key, v).apply(); }
+
+    static boolean saver(Context c) { return sp(c).getBoolean("saver", true); }
+    static void setSaver(Context c, boolean v) { sp(c).edit().putBoolean("saver", v).apply(); }
+    static float saverMinutes(Context c) { return sp(c).getFloat("saver_min", 2f); }
+    static void setSaverMinutes(Context c, float v) { sp(c).edit().putFloat("saver_min", v).apply(); }
+    static boolean wakeOnPickup(Context c) { return sp(c).getBoolean("pickup", true); }
+    static void setWakeOnPickup(Context c, boolean v) { sp(c).edit().putBoolean("pickup", v).apply(); }
+
+    // ------------------------------------------------------------------ cry detector (off until the user turns it on)
+    static boolean cryOn(Context c) { return sp(c).getBoolean("cry_on", false); }
+    static void setCryOn(Context c, boolean v) { sp(c).edit().putBoolean("cry_on", v).apply(); }
+    static int crySensitivity(Context c) { return sp(c).getInt("cry_sens", 5); }
+    static void setCrySensitivity(Context c, int v) { sp(c).edit().putInt("cry_sens", Math.max(1, Math.min(10, v))).apply(); }
+    static boolean autoSoothe(Context c) { return sp(c).getBoolean("cry_soothe", false); }
+    static void setAutoSoothe(Context c, boolean v) { sp(c).edit().putBoolean("cry_soothe", v).apply(); }
+
+    // ------------------------------------------------------------------ language
+    /** "ar" or "en". The first default follows the phone's language. */
+    static String lang(Context c) {
+        String def = "ar".equals(java.util.Locale.getDefault().getLanguage()) ? "ar" : "en";
+        String v = sp(c).getString("lang", def);
+        enCache = "en".equals(v);
+        return v;
+    }
+    static void setLang(Context c, String v) {
+        sp(c).edit().putString("lang", "en".equals(v) ? "en" : "ar").apply();
+        enCache = "en".equals(v);
+    }
+    /** Last language read, for code without a Context (HaAuth messages). */
+    static volatile boolean enCache;
+    static String trs(String ar, String en) { return enCache ? en : ar; }
+    static boolean en(Context c) { return "en".equals(lang(c)); }
+    /** Picks the text for the app's language. */
+    static String tr(Context c, String ar, String en) { return en(c) ? en : ar; }
+    static final String[] LANG_OPTIONS = {"العربية", "English"};
+
+    // ------------------------------------------------------------------ theme
+    static final String[] THEMES = {"pink", "blue", "mint", "peach", "dark"};
+    static final String[] THEME_NAMES_AR = {"وردي", "أزرق سماوي", "نعناعي", "مشمشي", "ليلي داكن"};
+    /** Also the option names of the Home Assistant select. */
+    static final String[] THEME_NAMES_EN = {"Pink", "Sky Blue", "Mint", "Peach", "Dark"};
+    /** Background, ink and title colours of the native screens, per theme. */
+    private static final int[][] THEME_COLORS = {
+            {0xFFFFF1F6, 0xFF6B2D4A, 0xFF7A1F47, 0xFF8A4566},
+            {0xFFEEF7FF, 0xFF24466B, 0xFF1D3F73, 0xFF4C6A8C},
+            {0xFFEEFBF5, 0xFF1F5A48, 0xFF17644D, 0xFF3F7564},
+            {0xFFFFF4EA, 0xFF6B3B22, 0xFF8A3F14, 0xFF8A5A3F},
+            {0xFF1B1530, 0xFFE9E0FF, 0xFFF3D7FF, 0xFFB9A9D9},
+    };
+    static String theme(Context c) { return sp(c).getString("theme", "pink"); }
+    static void setTheme(Context c, String v) { if (index(THEMES, v) >= 0) sp(c).edit().putString("theme", v).apply(); }
+    static int themeIndex(Context c) { return Math.max(0, index(THEMES, theme(c))); }
+    static String themeName(Context c, int i) { return en(c) ? THEME_NAMES_EN[i] : THEME_NAMES_AR[i]; }
+    /** 0 background, 1 ink, 2 title, 3 muted. */
+    static int color(Context c, int which) { return THEME_COLORS[themeIndex(c)][which]; }
+    static int index(String[] a, String v) {
+        for (int i = 0; i < a.length; i++) if (a[i].equals(v)) return i;
+        return -1;
+    }
+
+    // ------------------------------------------------------------------ ESPHome encryption
+    /** On by default, with a key made on the phone the first time it is needed. */
+    static boolean encryption(Context c) { return sp(c).getBoolean("api_enc", true); }
+    static void setEncryption(Context c, boolean v) { sp(c).edit().putBoolean("api_enc", v).apply(); }
+    static String apiKey(Context c) {
+        String k = sp(c).getString("api_key", "");
+        if (com.babyroom.panel.esphome.Noise.decodeKey(k) == null) {
+            k = com.babyroom.panel.esphome.Noise.newKeyBase64();
+            sp(c).edit().putString("api_key", k).apply();
+        }
+        return k;
+    }
+    static void setApiKey(Context c, String k) { sp(c).edit().putString("api_key", k).apply(); }
+
+    // ------------------------------------------------------------------ web settings page
+    static final int WEB_PORT = 8080;
+    static boolean webEnabled(Context c) { return sp(c).getBoolean("web_on", true); }
+    static void setWebEnabled(Context c, boolean v) { sp(c).edit().putBoolean("web_on", v).apply(); }
+    /** Access code of the web page: 6 digits, made on the phone, changeable. */
+    static String webCode(Context c) {
+        String k = sp(c).getString("web_code", "");
+        if (!k.matches("\\d{6}")) newWebCode(c);
+        return sp(c).getString("web_code", "");
+    }
+    static String newWebCode(Context c) {
+        String k = String.format(java.util.Locale.US, "%06d", new java.security.SecureRandom().nextInt(1000000));
+        sp(c).edit().putString("web_code", k).apply();
+        return k;
+    }
+
+    // ------------------------------------------------------------------ screensaver style
+    static final String[] SAVER_STYLES = {"baby", "night", "clock", "balloons", "photo", "random"};
+    static final String[] SAVER_NAMES_AR = {"وجه طفل متحرك", "سماء الليل", "ساعة كبيرة", "بالونات", "صورة الطفل", "عشوائي (يتغير كل مرة)"};
+    /** Also the option names of the Home Assistant select. */
+    static final String[] SAVER_NAMES_EN = {"Baby Face", "Night Sky", "Big Clock", "Balloons", "Baby Photo", "Random"};
+    static String saverStyle(Context c) { return sp(c).getString("saver_style", "baby"); }
+    static void setSaverStyle(Context c, String v) { sp(c).edit().putString("saver_style", v).apply(); }
+    static int saverIndex(String style) {
+        for (int i = 0; i < SAVER_STYLES.length; i++) if (SAVER_STYLES[i].equals(style)) return i;
+        return 0;
+    }
+    static String saverName(Context c, int i) { return en(c) ? SAVER_NAMES_EN[i] : SAVER_NAMES_AR[i]; }
+    static String elementName(Context c, int i) {
+        return en(c) ? ELEMENT_NAMES_EN[i].replaceFirst("^Show ", "") : ELEMENT_NAMES_AR[i];
+    }
+
+    /** {"show":{...},"screensaver":{"enabled":true,"minutes":2,"style":"baby"}} — read by roomApplyLayout() in panel.html. */
+    static String layoutJson(Context c) {
+        StringBuilder sb = new StringBuilder("{\"show\":{");
+        for (int i = 0; i < ELEMENTS.length; i++) {
+            sb.append(i == 0 ? "" : ",").append('"').append(ELEMENTS[i]).append("\":").append(shown(c, ELEMENTS[i]));
+        }
+        sb.append("},\"theme\":\"").append(theme(c)).append("\",\"screensaver\":{\"enabled\":").append(saver(c)).append(",\"minutes\":")
+                .append(saverMinutes(c)).append(",\"style\":\"").append(saverStyle(c)).append("\"}}");
+        return sb.toString();
+    }
+
+    // ------------------------------------------------------------------ what the panel shows (entity ids)
+    /** Panel roles: key, Arabic label, domain filter, device_class filter (or ""), default id. */
+    static final String[][] ROLES = {
+            {"temp", "حساس الحرارة", "sensor", "temperature", ""},
+            {"hum", "حساس الرطوبة", "sensor", "humidity", ""},
+            {"light", "ضوء غرفة طفلي", "light", "", ""},
+            {"speaker", "السماعة (هذا الهاتف)", "media_player", "", ""},
+    };
+    static final String[] ROLE_NAMES_EN = {"Temperature sensor", "Humidity sensor", "Baby's room light", "Speaker (this phone)"};
+    static String roleName(Context c, int i) { return en(c) ? ROLE_NAMES_EN[i] : ROLES[i][1]; }
+
+    static String entity(Context c, String role) {
+        String def = "";
+        for (String[] r : ROLES) if (r[0].equals(role)) def = r[4];
+        if ("speaker".equals(role)) def = "media_player." + slug(deviceName(c)).replace('-', '_') + "_speaker";
+        return sp(c).getString("ent_" + role, def);
+    }
+    static void setEntity(Context c, String role, String id) { sp(c).edit().putString("ent_" + role, id).apply(); }
+
+    // ------------------------------------------------------------------ extra entities (added by hand)
+    static final int MAX_EXTRAS = 8;
+    static final String ENTITY_ID_RE = "[a-z_]+\\.[a-z0-9_]+";
+
+    /** [{"id":"switch.fan","name":"Fan"}, …] — shown in the panel's "extras" card; name may be "". */
+    static org.json.JSONArray extras(Context c) {
+        try { return new org.json.JSONArray(sp(c).getString("extras", "[]")); }
+        catch (Exception e) { return new org.json.JSONArray(); }
+    }
+
+    /** Checks and saves the list. @return an error message, or null. */
+    static String setExtras(Context c, org.json.JSONArray in) {
+        try {
+            org.json.JSONArray out = new org.json.JSONArray();
+            java.util.HashSet<String> seen = new java.util.HashSet<>();
+            for (int i = 0; i < in.length(); i++) {
+                org.json.JSONObject e = in.getJSONObject(i);
+                String id = e.optString("id", "").trim().toLowerCase(Locale.ROOT);
+                if (id.length() == 0 || !seen.add(id)) continue;
+                if (!id.matches(ENTITY_ID_RE)) return trs("معرّف غير صحيح: ", "Not a valid entity id: ") + id;
+                String name = e.optString("name", "").trim();
+                if (name.length() > 40) name = name.substring(0, 40);
+                out.put(new org.json.JSONObject().put("id", id).put("name", name));
+            }
+            if (out.length() > MAX_EXTRAS) return trs("الحد الأقصى " + MAX_EXTRAS + " كيانات", "At most " + MAX_EXTRAS + " entities");
+            sp(c).edit().putString("extras", out.toString()).apply();
+            return null;
+        } catch (Exception e) {
+            return e.toString();
+        }
+    }
+
+    /** The name on the baby card; empty shows "طفلي" / "My baby". */
+    static String babyName(Context c) {
+        String n = sp(c).getString("baby_name", "").trim();
+        return n.length() == 0 ? tr(c, "طفلي", "My baby") : n;
+    }
+    static String birth(Context c) { return sp(c).getString("birth", ""); }
+    static void setBaby(Context c, String name, String birth) {
+        sp(c).edit().putString("baby_name", name).putString("birth", birth).apply();
+    }
+
+    /** {"temp":..,"hum":..,"light":..,"speaker":..,"babyName":..,"birth":..} — merged into CONFIG in panel.html. */
+    static String configJson(Context c) {
+        try {
+            org.json.JSONObject o = new org.json.JSONObject();
+            for (String[] r : ROLES) o.put(r[0], entity(c, r[0]));
+            o.put("babyName", babyName(c));
+            o.put("birth", birth(c));
+            o.put("lang", lang(c));
+            o.put("extras", extras(c));
+            return o.toString();
+        } catch (Exception e) {
+            return "{}";
+        }
+    }
+
+    static boolean builtInPage(Context c) {
+        String p = page(c).trim();
+        return p.length() == 0 || p.equals(OLD_PAGE);
+    }
+
+    /** The first-run wizard was finished. */
+    static boolean setupDone(Context c) { return sp(c).getBoolean("setup_done", false); }
+    static void setSetupDone(Context c, boolean v) { sp(c).edit().putBoolean("setup_done", v).apply(); }
+    static boolean ready(Context c) { return loggedIn(c) && setupDone(c); }
+
+    // ------------------------------------------------------------------ kiosk (device owner)
+    static boolean kiosk(Context c) { return sp(c).getBoolean("kiosk", true); }
+    static void setKiosk(Context c, boolean v) { sp(c).edit().putBoolean("kiosk", v).apply(); }
+    static String pinHash(Context c) { return sp(c).getString("pin", ""); }
+    static void setPinHash(Context c, String h) { sp(c).edit().putString("pin", h).apply(); }
+    static long tempUnlockUntil(Context c) { return sp(c).getLong("unlock_until", 0); }
+    static void setTempUnlockUntil(Context c, long t) { sp(c).edit().putLong("unlock_until", t).apply(); }
+
+    static String storedMac(Context c) { return sp(c).getString("mac", ""); }
+    static void setStoredMac(Context c, String mac) { sp(c).edit().putString("mac", mac).apply(); }
+
+    /** "http://homeassistant.local:8123/" — the same value the panel page uses as its OAuth client_id. */
+    static String origin(String baseUrl) {
+        try {
+            URL u = new URL(baseUrl.trim());
+            int port = u.getPort();
+            return u.getProtocol() + "://" + u.getHost() + (port == -1 ? "" : ":" + port) + "/";
+        } catch (Exception e) {
+            return baseUrl;
+        }
+    }
+
+    static String pageUrl(Context c) {
+        String o = origin(baseUrl(c));
+        String p = builtInPage(c) ? OLD_PAGE : page(c);
+        if (p.startsWith("http://") || p.startsWith("https://")) return p;
+        return o + (p.startsWith("/") ? p.substring(1) : p);
+    }
+
+    /** "Baby Room" -> "baby-room" (the ESPHome node name; keep it stable once added to HA). */
+    static String slug(String name) {
+        String s = name.toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9]+", "-").replaceAll("^-+|-+$", "");
+        if (s.length() > 31) s = s.substring(0, 31).replaceAll("-+$", "");
+        return s.length() == 0 ? "baby-room" : s;
+    }
+}

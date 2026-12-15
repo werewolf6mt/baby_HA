@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>غرفة طفلي · Baby's Room</title>
+<!-- Web settings page of the "Baby's Room" app. Served by the app itself on the home network. -->
+<style>
+  :root { --bg1: #FFDCE8; --bg2: #FFF1F6; --bg3: #F0E2FF; --ink: #6B2D4A; --title: #7A1F47; --muted: #8A4566;
+    --card: rgba(255,255,255,.86); --line: #F7C6D9; --a1: #F27BA5; --a2: #C79BF2; --chip: #fff; --shadow: rgba(214,90,140,.16); }
+  html.th-blue { --bg1: #D6EBFF; --bg2: #EEF7FF; --bg3: #E3E6FF; --ink: #24466B; --title: #1D3F73; --muted: #4C6A8C; --line: #C5DDF5; --a1: #5AA9F0; --a2: #9B9BF2; --shadow: rgba(70,120,200,.18); }
+  html.th-mint { --bg1: #D3F3E6; --bg2: #EEFBF5; --bg3: #E6F0FF; --ink: #1F5A48; --title: #17644D; --muted: #3F7564; --line: #BFE8D7; --a1: #3FBF95; --a2: #6BB7E8; --shadow: rgba(40,150,110,.16); }
+  html.th-peach { --bg1: #FFE3CF; --bg2: #FFF4EA; --bg3: #FFE9EE; --ink: #6B3B22; --title: #8A3F14; --muted: #8A5A3F; --line: #F8D3BA; --a1: #F59A5B; --a2: #F27BA5; --shadow: rgba(220,120,60,.17); }
+  html.th-dark { --bg1: #14101F; --bg2: #1B1530; --bg3: #211A38; --ink: #E9E0FF; --title: #F3D7FF; --muted: #B9A9D9;
+    --card: rgba(42,33,66,.92); --line: #3A3058; --a1: #B76BE0; --a2: #7B7BEA; --chip: #3A3058; --shadow: rgba(0,0,0,.35); }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: "Segoe UI", "Noto Sans Arabic", Roboto, Tahoma, sans-serif; color: var(--ink); min-height: 100vh;
+    background: var(--bg1); background: linear-gradient(180deg, var(--bg1) 0%, var(--bg2) 45%, var(--bg3) 100%) fixed; }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 18px 16px 40px; }
+  header { display: flex; align-items: center; gap: 14px; margin-bottom: 16px; flex-wrap: wrap; }
+  .face { width: 58px; height: 58px; border-radius: 50%; background: var(--chip); border: 4px solid #fff; box-shadow: 0 6px 16px var(--shadow);
+    text-align: center; line-height: 50px; font-size: 32px; position: relative; flex: none; }
+  .face .bow { position: absolute; top: -10px; right: -6px; font-size: 22px; line-height: 1; }
+  h1 { margin: 0; font-size: 24px; color: var(--title); }
+  .sub { color: var(--muted); font-size: 13px; }
+  .pills { display: flex; gap: 6px; flex-wrap: wrap; margin-inline-start: auto; }
+  .pill { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 4px 10px; font-size: 12px; font-weight: 700; }
+  .pill.ok { color: #1F8A52; } .pill.bad { color: #C2185B; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 14px; }
+  .card { min-width: 0; background: var(--card); border: 2px solid rgba(255,255,255,.6); border-radius: 22px; padding: 14px 16px; box-shadow: 0 6px 16px var(--shadow); }
+  html.th-dark .card { border-color: rgba(255,255,255,.06); }
+  .card h2 { margin: 0 0 10px; font-size: 17px; color: var(--title); display: flex; align-items: center; gap: 8px; }
+  .row { display: flex; align-items: center; gap: 10px; padding: 7px 0; border-top: 1px dashed var(--line); }
+  .row:first-of-type { border-top: 0; }
+  .row .l { flex: 1; min-width: 0; font-size: 14px; }
+  .hint { font-size: 12px; color: var(--muted); line-height: 1.5; margin-top: 6px; }
+  .tg { width: 44px; height: 25px; border-radius: 13px; background: var(--line); position: relative; flex: none; cursor: pointer; transition: background .2s; }
+  .tg:after { content: ""; position: absolute; top: 3px; inset-inline-start: 3px; width: 19px; height: 19px; border-radius: 50%; background: #fff;
+    transition: inset-inline-start .2s; box-shadow: 0 1px 3px rgba(0,0,0,.2); }
+  .tg.on { background: linear-gradient(135deg, var(--a1), var(--a2)); }
+  .tg.on:after { inset-inline-start: 22px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chip { background: var(--chip); border: 2px solid var(--line); border-radius: 16px; padding: 6px 12px; font-size: 13px; font-weight: 700; cursor: pointer; user-select: none; color: var(--ink); }
+  .chip.on { background: linear-gradient(135deg, var(--a1), var(--a2)); color: #fff; border-color: transparent; }
+  .sw { display: inline-block; width: 16px; height: 16px; border-radius: 50%; vertical-align: -3px; margin-inline-end: 6px; border: 2px solid #fff; box-shadow: 0 0 0 1px rgba(0,0,0,.1); }
+  .btn { display: inline-block; border: 0; border-radius: 14px; padding: 9px 16px; font: inherit; font-weight: 700; font-size: 14px; cursor: pointer;
+    background: var(--chip); color: var(--ink); box-shadow: 0 2px 6px var(--shadow); border: 2px solid var(--line); }
+  .btn.main { background: linear-gradient(135deg, var(--a1), var(--a2)); color: #fff; border-color: transparent; }
+  .btn.small { padding: 5px 10px; font-size: 12px; }
+  .btn:disabled { opacity: .5; cursor: default; }
+  input[type=text], input[type=date], input[type=password], input[type=tel] { width: 100%; font: inherit; font-size: 15px; padding: 9px 11px;
+    border: 2px solid var(--line); border-radius: 12px; background: var(--chip); color: var(--ink); }
+  input:focus { outline: none; border-color: var(--a1); }
+  input[type=range] { flex: 1; accent-color: var(--a1); }
+  label.f { display: block; font-size: 13px; color: var(--muted); margin: 8px 0 4px; }
+  .ent { display: flex; align-items: center; gap: 8px; padding: 8px 0; border-top: 1px dashed var(--line); }
+  .ent:first-of-type { border-top: 0; }
+  .ent .id { direction: ltr; font-family: monospace; font-size: 12px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .key { direction: ltr; font-family: monospace; font-size: 14px; background: var(--chip); border: 2px dashed var(--line); border-radius: 12px; padding: 9px 11px;
+    word-break: break-all; user-select: all; }
+  .key.hidden { filter: blur(5px); user-select: none; }
+  .status { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 14px; }
+  .dot { width: 11px; height: 11px; border-radius: 50%; background: #F0B429; flex: none; }
+  .dot.ok { background: #3EC46D; } .dot.off { background: #aaa; } .dot.bad { background: #E0457B; }
+  #toast { position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%) translateY(80px); background: var(--title); color: #fff; padding: 10px 18px;
+    border-radius: 14px; font-weight: 700; transition: transform .25s; z-index: 9; box-shadow: 0 6px 20px rgba(0,0,0,.2); }
+  #toast.on { transform: translateX(-50%) translateY(0); }
+  #toast.err { background: #C2185B; }
+  #login { max-width: 380px; margin: 12vh auto 0; text-align: center; }
+  #login .card { padding: 22px; }
+  #login input { text-align: center; font-size: 26px; letter-spacing: 8px; direction: ltr; margin: 12px 0; }
+  #loginErr { color: #C2185B; min-height: 20px; font-weight: 700; font-size: 14px; }
+  #picker { position: fixed; inset: 0; background: rgba(40,20,40,.4); display: none; z-index: 8; padding: 20px; }
+  #pickBox { background: var(--bg2); max-width: 560px; margin: 0 auto; border-radius: 22px; height: 100%; display: flex; flex-direction: column; padding: 14px; }
+  #pickList { flex: 1; overflow: auto; margin-top: 8px; }
+  .pi { padding: 9px 10px; border-radius: 12px; cursor: pointer; }
+  .pi:hover { background: var(--card); }
+  .pi .a { font-weight: 700; font-size: 14px; }
+  .pi .b { direction: ltr; text-align: start; font-family: monospace; font-size: 12px; color: var(--muted); }
+  .snd { display: flex; align-items: center; gap: 8px; padding: 7px 0; border-top: 1px dashed var(--line); }
+  .snd:first-child { border-top: 0; }
+  .snd .ic { font-size: 20px; width: 28px; text-align: center; }
+  .snd .nm { flex: 1; min-width: 0; font-size: 14px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .snd .sz { font-size: 11px; color: var(--muted); font-weight: 400; }
+  .snd.on .nm { color: var(--a1); }
+  .prog { height: 8px; border-radius: 6px; background: var(--line); overflow: hidden; margin-top: 8px; }
+  .prog div { height: 100%; width: 0; background: linear-gradient(90deg, var(--a1), var(--a2)); transition: width .2s; }
+  .langs { display: flex; gap: 6px; justify-content: center; margin-bottom: 10px; }
+  .hide { display: none !important; }
+  @media (max-width: 520px) { .grid { grid-template-columns: minmax(0, 1fr); } h1 { font-size: 20px; } }
+</style>
+</head>
+<body>
+<div id="login">
+  <div class="langs"><span class="chip" data-l="ar">العربية</span><span class="chip" data-l="en">English</span></div>
+  <div class="card">
+    <div class="face" style="margin:0 auto">👶<span class="bow">🎀</span></div>
+    <h1 style="margin-top:10px" data-i="title"></h1>
+    <div class="sub" data-i="login_sub"></div>
+    <input id="code" type="tel" inputmode="numeric" maxlength="6" autocomplete="off" autofocus>
+    <div id="loginErr"></div>
+    <button class="btn main" id="bLogin" style="width:100%" data-i="login"></button>
+  </div>
+</div>
+
+<div class="wrap hide" id="main">
+  <header>
+    <div class="face">👶<span class="bow">🎀</span></div>
+    <div><h1 data-i="title"></h1><div class="sub" id="devLine"></div></div>
+    <div class="pills" id="pills"></div>
+    <button class="btn small" id="bLogout" data-i="logout"></button>
+  </header>
+
+  <div class="grid">
+    <!-- المظهر -->
+    <div class="card">
+      <h2>🎨 <span data-i="look"></span></h2>
+      <label class="f" data-i="lang"></label>
+      <div class="chips" id="langChips"><span class="chip" data-v="ar">العربية</span><span class="chip" data-v="en">English</span></div>
+      <label class="f" data-i="theme"></label>
+      <div class="chips" id="themes"></div>
+      <div class="hint" data-i="theme_hint"></div>
+    </div>
+
+    <!-- أصوات النوم -->
+    <div class="card">
+      <h2>🎵 <span data-i="sounds"></span></h2>
+      <div class="status"><div class="dot off" id="sndDot"></div><span id="sndTxt"></span></div>
+      <div id="sndList" style="margin-top:6px"></div>
+      <div class="row"><span class="l">🔉 <span data-i="volume"></span> <b id="volTxt"></b></span>
+        <input type="range" id="volume" min="0" max="100" step="5" style="max-width:150px"></div>
+      <label class="f" data-i="timer"></label>
+      <div class="chips" id="timers"></div>
+      <label class="f" style="margin-top:12px;font-weight:700" data-i="add_files"></label>
+      <input type="file" id="files" accept="audio/*,.mp3,.ogg,.m4a,.aac,.wav,.flac" multiple style="display:none">
+      <button class="btn small" id="bUpload" data-i="choose_files"></button>
+      <div class="prog hide" id="upProg"><div id="upBar"></div></div>
+      <div class="hint" id="upTxt"></div>
+      <div class="hint" id="sndHint"></div>
+    </div>
+
+    <!-- كاشف البكاء -->
+    <div class="card">
+      <h2>👂 <span data-i="cry"></span></h2>
+      <div class="status"><div class="dot off" id="cryDot"></div><span id="cryTxt"></span></div>
+      <div class="row"><span class="l" data-i="cry_on"></span><div class="tg" id="tCry"></div></div>
+      <div class="row"><span class="l"><span data-i="cry_sens"></span> <b id="crySensTxt"></b></span>
+        <input type="range" id="crySens" min="1" max="10" step="1" style="max-width:150px"></div>
+      <div class="row"><span class="l" data-i="cry_soothe"></span><div class="tg" id="tSoothe"></div></div>
+      <div class="hint" data-i="cry_hint"></div>
+    </div>
+
+    <!-- شاشة التوقف -->
+    <div class="card">
+      <h2>✨ <span data-i="saver"></span></h2>
+      <div class="row"><span class="l" data-i="saver_on"></span><div class="tg" id="tSaver"></div></div>
+      <div class="row"><span class="l"><span data-i="saver_after"></span> <b id="minTxt"></b></span>
+        <input type="range" id="minutes" min="1" max="30" step="1" style="max-width:150px"></div>
+      <label class="f" data-i="design"></label>
+      <div class="chips" id="styles"></div>
+      <div style="margin-top:10px"><button class="btn" id="bPreview" data-i="preview"></button></div>
+      <div class="hint" data-i="photo_hint"></div>
+    </div>
+
+    <!-- الشاشة -->
+    <div class="card">
+      <h2>🖼️ <span data-i="screen"></span></h2>
+      <div id="elements"></div>
+      <div class="row"><span class="l">🔆 <span data-i="brightness"></span> <b id="brTxt"></b></span>
+        <input type="range" id="brightness" min="0" max="100" step="5" style="max-width:150px"></div>
+      <div class="row"><span class="l">🌙 <span data-i="night"></span></span><div class="tg" id="tNight"></div></div>
+      <div class="row"><span class="l">📱 <span data-i="pickup"></span></span><div class="tg" id="tPickup"></div></div>
+      <div style="margin-top:8px"><button class="btn small" id="bReload" data-i="reload"></button></div>
+    </div>
+
+    <!-- الكيانات -->
+    <div class="card">
+      <h2>🌡️ <span data-i="entities"></span></h2>
+      <div id="ents"></div>
+      <div class="hint" data-i="ent_hint"></div>
+      <label class="f" style="margin-top:14px;font-weight:700" data-i="extras"></label>
+      <div class="hint" style="margin-top:0" data-i="extras_hint"></div>
+      <div id="extras"></div>
+      <div style="margin-top:8px"><button class="btn small" id="bAddExtra" data-i="add_extra"></button></div>
+    </div>
+
+    <!-- الطفل -->
+    <div class="card">
+      <h2>🎀 <span data-i="baby"></span></h2>
+      <label class="f" data-i="baby_name"></label><input type="text" id="bName">
+      <label class="f" data-i="birth"></label><input type="date" id="bDate">
+      <div style="margin-top:10px"><button class="btn main" id="bBaby" data-i="save"></button></div>
+    </div>
+
+    <!-- التشفير -->
+    <div class="card">
+      <h2>🔐 <span data-i="enc"></span></h2>
+      <div class="status"><div class="dot" id="encDot"></div><span id="encTxt"></span></div>
+      <div id="keyBox">
+        <label class="f" data-i="key"></label>
+        <div class="key hidden" id="key"></div>
+        <div class="chips" style="margin-top:8px">
+          <button class="btn small" id="bShowKey" data-i="show_key"></button>
+          <button class="btn small" id="bCopy" data-i="copy"></button>
+          <button class="btn small" id="bNewKey" data-i="new_key"></button>
+        </div>
+      </div>
+      <div class="row" style="margin-top:6px"><span class="l" data-i="enc_on"></span><div class="tg" id="tEnc"></div></div>
+      <div class="hint" id="encHint"></div>
+    </div>
+  </div>
+</div>
+
+<div id="picker"><div id="pickBox">
+  <div style="display:flex;gap:8px;align-items:center"><b id="pickTitle" style="flex:1"></b><button class="btn small" id="pickClose" data-i="close"></button></div>
+  <input type="text" id="pickSearch" style="margin-top:8px">
+  <div style="margin-top:8px;display:flex;gap:6px"><input type="text" id="pickManual" placeholder="sensor.xxx" style="direction:ltr"><button class="btn small" id="pickSet" data-i="use"></button></div>
+  <div id="pickList"></div>
+</div></div>
+
+<div id="toast"></div>
+
+<script>
+var L = {
+  ar: {
+    title: "غرفة طفلي", login_sub: "اكتب رمز الدخول المكوّن من 6 أرقام. تجده في إعدادات التطبيق على الهاتف.", login: "دخول", logout: "خروج",
+    look: "المظهر", lang: "اللغة", theme: "الثيم", theme_hint: "يتغيّر لون اللوحة وشاشات التوقف وهذه الصفحة فوراً. يمكن تغييره من Home Assistant أيضاً (select.…_theme).",
+    saver: "شاشة التوقف", saver_on: "تشغيل شاشة التوقف", saver_after: "تظهر بعد (دقيقة):", design: "التصميم", preview: "👁️ أظهرها الآن على الهاتف",
+    photo_hint: "صورة الطفل تُقرأ من /config/www/baby_photo.jpg في Home Assistant.",
+    screen: "الشاشة", brightness: "الإضاءة", night: "وضع الليل", pickup: "إظهار اللوحة عند حمل الهاتف", reload: "🔄 إعادة تحميل اللوحة",
+    entities: "كيانات اللوحة", ent_hint: "اضغط \"اختيار\" لاختيار الكيان من قائمة Home Assistant، أو اكتب المعرّف.", choose: "اختيار", none: "— لم يُختر —",
+    extras: "✨ كيانات إضافية (بطاقة \"أجهزة أخرى\")", extras_hint: "أي كيان من Home Assistant: مفتاح، ضوء، مروحة، حساس، باب، سكربت… الضغط عليه في اللوحة يشغّله أو يطفئه (الأقفال تُعرض فقط).",
+    add_extra: "➕ إضافة كيان", rename: "اسم", remove: "حذف", up: "▲", no_extras: "لا توجد كيانات إضافية بعد.", name_q: "الاسم على اللوحة (اتركه فارغاً لاستعمال اسم Home Assistant):", add_title: "إضافة كيان للوحة",
+    cry: "كاشف البكاء", cry_on: "تشغيل الكاشف", cry_sens: "الحساسية (أعلى = يلتقط البكاء الخفيف)", cry_soothe: "تهدئة تلقائية: يعمل آخر صوت نوم 30 دقيقة عند البكاء",
+    cry_hint: "الصوت يُحلَّل داخل الهاتف فقط، ولا يُسجَّل ولا يُرسل. إذن الميكروفون يُطلب على شاشة الهاتف. يتوقف الكاشف مؤقتاً أثناء الموسيقى ونبض القلب والأذان، أما الضجيج والمطر والأمواج فلا تؤثر عليه.",
+    cry_crying: "😢 الطفل يبكي الآن", cry_quiet: "هادئ — يستمع", cry_off: "الكاشف متوقف", cry_perm: "ينتظر إذن الميكروفون: وافق عليه على شاشة الهاتف",
+    cry_paused: "متوقف مؤقتاً أثناء تشغيل صوت من الهاتف", cry_blocked: "الميكروفون لا يعطي صوتاً (افتح شاشة اللوحة على الهاتف)", cry_level: " · مستوى الصوت ",
+    sounds: "أصوات النوم", volume: "مستوى الصوت", timer: "مؤقّت النوم (يخفض الصوت تدريجياً ثم يوقفه)", timer_off: "بلا مؤقّت", min: "د",
+    add_files: "إضافة ملفات صوتية من هذا الجهاز", choose_files: "📁 اختر ملفات (mp3، ogg…)", uploading: "جارٍ رفع ", uploaded: "تمت الإضافة ✓",
+    snd_playing: "يعمل الآن: ", snd_paused: "متوقف مؤقتاً: ", snd_idle: "لا يعمل صوت الآن", snd_left: " · يتوقف بعد ", del_q: "حذف هذا الملف من الهاتف؟",
+    gen_note: "صوت يولّده الهاتف", app_note: "مدمج في التطبيق", snd_hint: "كل الأصوات تعمل من الهاتف نفسه بلا إنترنت. الأصوات المولَّدة والمدمجة لا تُحذف. يمكنك أيضاً نسخ الملفات بكابل USB إلى المجلد: ",
+    free: "المساحة الحرة: ",
+    baby: "الطفل", baby_name: "اسم الطفل", birth: "تاريخ الميلاد", save: "حفظ",
+    enc: "تشفير ESPHome", key: "مفتاح التشفير (الصقه في Home Assistant)", show_key: "إظهار", hide_key: "إخفاء", copy: "نسخ", new_key: "مفتاح جديد",
+    enc_on: "تشفير الاتصال مع Home Assistant", enc_yes: "مفعّل", enc_no: "متوقف — الاتصال غير مشفّر",
+    enc_hint_on: "عند إضافة الجهاز في Home Assistant (أو عندما يطلب المفتاح) الصق هذا المفتاح. بعد \"مفتاح جديد\" يطلبه Home Assistant من جديد.",
+    enc_hint_off: "بلا تشفير اترك حقل المفتاح فارغاً في Home Assistant. ننصح بتشغيله.",
+    new_key_q: "سيتوقف اتصال Home Assistant حتى تلصق المفتاح الجديد فيه. متابعة؟", enc_off_q: "إيقاف التشفير؟ سيطلب Home Assistant إعادة الإعداد بلا مفتاح.",
+    close: "إغلاق", use: "استعمال", search: "بحث…", loading: "جارٍ جلب القائمة من Home Assistant…", nothing: "لا توجد كيانات من هذا النوع.", no_light: "— بدون ضوء —",
+    saved: "تم الحفظ ✓", copied: "تم النسخ ✓", wrong: "خطأ", offline: "تعذّر الاتصال بالهاتف",
+    ha_ok: "HA متصل", ha_no: "HA غير متصل", bat: "البطارية", kiosk: "🔒 مقفل"
+  },
+  en: {
+    title: "Baby's Room", login_sub: "Enter the 6-digit access code. You find it in the app settings on the phone.", login: "Sign in", logout: "Sign out",
+    look: "Appearance", lang: "Language", theme: "Theme", theme_hint: "The panel, the screensavers and this page change colour at once. Also from Home Assistant (select.…_theme).",
+    saver: "Screensaver", saver_on: "Use the screensaver", saver_after: "Shows after (min):", design: "Design", preview: "👁️ Show it now on the phone",
+    photo_hint: "The baby photo is read from /config/www/baby_photo.jpg in Home Assistant.",
+    screen: "Screen", brightness: "Brightness", night: "Night mode", pickup: "Show the panel when the phone is picked up", reload: "🔄 Reload the panel",
+    entities: "Panel entities", ent_hint: "Tap \"Choose\" to pick the entity from Home Assistant, or type the id.", choose: "Choose", none: "— not chosen —",
+    extras: "✨ Extra entities (\"More devices\" card)", extras_hint: "Any Home Assistant entity: switch, light, fan, sensor, door, script… Tapping it on the panel turns it on or off (locks are shown only).",
+    add_extra: "➕ Add an entity", rename: "Name", remove: "Remove", up: "▲", no_extras: "No extra entities yet.", name_q: "Name on the panel (leave empty to use the Home Assistant name):", add_title: "Add an entity to the panel",
+    cry: "Cry detector", cry_on: "Turn on the detector", cry_sens: "Sensitivity (higher = also soft crying)", cry_soothe: "Auto soothe: play the last sleep sound for 30 min on crying",
+    cry_hint: "The sound is analysed on the phone only; it is never recorded or sent. The microphone permission is asked on the phone's screen. The detector pauses during music, the heartbeat and the adhan; noise, rain and waves do not affect it.",
+    cry_crying: "😢 The baby is crying", cry_quiet: "Quiet — listening", cry_off: "The detector is off", cry_perm: "Waiting for the microphone permission: allow it on the phone's screen",
+    cry_paused: "Paused while the phone plays a sound", cry_blocked: "The microphone gives no sound (open the panel on the phone)", cry_level: " · sound level ",
+    sounds: "Sleep sounds", volume: "Volume", timer: "Sleep timer (fades out, then stops)", timer_off: "No timer", min: "min",
+    add_files: "Add audio files from this device", choose_files: "📁 Choose files (mp3, ogg…)", uploading: "Uploading ", uploaded: "Added ✓",
+    snd_playing: "Playing: ", snd_paused: "Paused: ", snd_idle: "No sound playing", snd_left: " · stops in ", del_q: "Delete this file from the phone?",
+    gen_note: "made by the phone", app_note: "built into the app", snd_hint: "Every sound plays from the phone itself, with no internet. Generated and built-in sounds cannot be deleted. You can also copy files over USB into the folder: ",
+    free: "Free space: ",
+    baby: "Baby", baby_name: "Baby's name", birth: "Birth date", save: "Save",
+    enc: "ESPHome encryption", key: "Encryption key (paste it in Home Assistant)", show_key: "Show", hide_key: "Hide", copy: "Copy", new_key: "New key",
+    enc_on: "Encrypt the connection to Home Assistant", enc_yes: "On", enc_no: "Off — the connection is not encrypted",
+    enc_hint_on: "When adding the device in Home Assistant (or when it asks for the key), paste this key. After \"New key\" Home Assistant asks for it again.",
+    enc_hint_off: "Without encryption leave the key empty in Home Assistant. Turning it on is recommended.",
+    new_key_q: "Home Assistant disconnects until you paste the new key in it. Continue?", enc_off_q: "Turn encryption off? Home Assistant will ask to set the device up without a key.",
+    close: "Close", use: "Use", search: "Search…", loading: "Getting the list from Home Assistant…", nothing: "No entities of this kind.", no_light: "— No light —",
+    saved: "Saved ✓", copied: "Copied ✓", wrong: "Error", offline: "Cannot reach the phone",
+    ha_ok: "HA connected", ha_no: "HA not connected", bat: "Battery", kiosk: "🔒 Locked"
+  }
+};
+var lang = localStorage.getItem("babyroom_web_lang") || ((navigator.language || "ar").slice(0, 2) === "ar" ? "ar" : "en");
+var S = null, token = sessionStorage.getItem("babyroom_web_token") || "", pickRole = null, pickItems = [], keyShown = false;
+var SW = { pink: ["#F27BA5", "#C79BF2"], blue: ["#5AA9F0", "#9B9BF2"], mint: ["#3FBF95", "#6BB7E8"], peach: ["#F59A5B", "#F27BA5"], dark: ["#2A2142", "#B76BE0"] };
+
+function $(id) { return document.getElementById(id); }
+function t(k) { return (L[lang] || L.ar)[k] || L.ar[k] || k; }
+function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return "&#" + c.charCodeAt(0) + ";"; }); }
+function toast(msg, err) {
+  var el = $("toast"); el.textContent = msg; el.className = "on" + (err ? " err" : "");
+  clearTimeout(toast.t); toast.t = setTimeout(function () { el.className = ""; }, 2200);
+}
+function applyLang() {
+  document.documentElement.lang = lang; document.documentElement.dir = lang === "en" ? "ltr" : "rtl";
+  var els = document.querySelectorAll("[data-i]");
+  for (var i = 0; i < els.length; i++) els[i].textContent = t(els[i].getAttribute("data-i"));
+  $("pickSearch").placeholder = t("search");
+  var lc = document.querySelectorAll("#login .langs .chip");
+  for (i = 0; i < lc.length; i++) lc[i].className = "chip" + (lc[i].getAttribute("data-l") === lang ? " on" : "");
+}
+function applyTheme(th) {
+  var h = document.documentElement;
+  h.className = th && th !== "pink" ? "th-" + th : "";
+}
+
+/* ---------------------------- API ---------------------------- */
+function api(method, path, body, cb) {
+  var x = new XMLHttpRequest();
+  x.open(method, path, true);
+  x.setRequestHeader("Content-Type", "application/json");
+  if (token) x.setRequestHeader("X-Token", token);
+  x.timeout = 15000;
+  x.onload = function () {
+    var d = null; try { d = JSON.parse(x.responseText); } catch (e) {}
+    if (x.status === 401) { showLogin(); return; }
+    cb(d || {});
+  };
+  x.onerror = x.ontimeout = function () { toast(t("offline"), true); };
+  x.send(body ? JSON.stringify(body) : null);
+}
+function set(changes, msg) {
+  api("POST", "/api/set", changes, function (d) {
+    if (d.error) toast(t("wrong") + ": " + d.error, true); else if (msg !== false) toast(msg || t("saved"));
+    if (d.state) render(d.state);
+  });
+}
+function load() { api("GET", "/api/state", null, function (d) { if (d.version) { showMain(); render(d); loadSounds(); } }); }
+
+/* ---------------------------- login ---------------------------- */
+function showLogin() { token = ""; sessionStorage.removeItem("babyroom_web_token"); $("main").className = "wrap hide"; $("login").style.display = ""; applyLang(); }
+function showMain() { $("login").style.display = "none"; $("main").className = "wrap"; }
+function doLogin() {
+  $("loginErr").textContent = "…";
+  api("POST", "/api/login", { code: $("code").value }, function (d) {
+    if (d.token) { token = d.token; sessionStorage.setItem("babyroom_web_token", token); $("code").value = ""; $("loginErr").textContent = ""; load(); }
+    else $("loginErr").textContent = d.error || t("wrong");
+  });
+}
+
+/* ---------------------------- render ---------------------------- */
+function tg(id, on) { $(id).className = "tg" + (on ? " on" : ""); }
+function render(d) {
+  S = d;
+  if (d.lang !== lang) { lang = d.lang; localStorage.setItem("babyroom_web_lang", lang); }
+  applyLang(); applyTheme(d.theme);
+  $("devLine").textContent = d.deviceName + " · " + d.model + " · v" + d.version;
+  var p = '<span class="pill ' + (d.clients > 0 ? "ok" : "bad") + '">● ' + (d.clients > 0 ? t("ha_ok") : t("ha_no")) + "</span>" +
+          '<span class="pill">📶 ' + esc(d.ip) + ":" + d.espPort + "</span>";
+  if (d.battery >= 0) p += '<span class="pill">🔋 ' + d.battery + "%</span>";
+  if (d.kiosk) p += '<span class="pill">' + t("kiosk") + "</span>";
+  $("pills").innerHTML = p;
+  var lc = $("langChips").children;
+  for (var i = 0; i < lc.length; i++) lc[i].className = "chip" + (lc[i].getAttribute("data-v") === d.lang ? " on" : "");
+  var h = "";
+  for (i = 0; i < d.themes.length; i++) {
+    var th = d.themes[i], c = SW[th.key] || ["#ccc", "#eee"];
+    h += '<span class="chip' + (th.key === d.theme ? " on" : "") + '" data-v="' + th.key + '"><span class="sw" style="background:linear-gradient(135deg,' +
+         c[0] + "," + c[1] + ')"></span>' + esc(th.name) + "</span>";
+  }
+  $("themes").innerHTML = h;
+  tg("tSaver", d.saver); $("minutes").value = d.saverMinutes; $("minTxt").textContent = d.saverMinutes;
+  h = "";
+  for (i = 0; i < d.styles.length; i++) h += '<span class="chip' + (d.styles[i].key === d.saverStyle ? " on" : "") + '" data-v="' + d.styles[i].key + '">' + esc(d.styles[i].name) + "</span>";
+  $("styles").innerHTML = h;
+  h = "";
+  for (i = 0; i < d.elements.length; i++) {
+    h += '<div class="row"><span class="l">' + esc(d.elements[i].name) + '</span><div class="tg' + (d.elements[i].on ? " on" : "") + '" data-k="' + d.elements[i].key + '"></div></div>';
+  }
+  $("elements").innerHTML = h;
+  $("brightness").value = d.brightness; $("brTxt").textContent = d.brightness + "%";
+  tg("tNight", d.night); tg("tPickup", d.pickup);
+  renderCry(d.cry);
+  h = "";
+  for (i = 0; i < d.roles.length; i++) {
+    var r = d.roles[i];
+    h += '<div class="ent"><div style="flex:1;min-width:0"><div style="font-weight:700;font-size:14px">' + esc(r.name) + '</div><div class="id">' +
+         esc(r.id || t("none")) + '</div></div><button class="btn small" data-r="' + r.key + '">' + t("choose") + "</button></div>";
+  }
+  $("ents").innerHTML = h;
+  h = "";
+  for (i = 0; i < d.extras.length; i++) {
+    var x = d.extras[i];
+    h += '<div class="ent"><div style="flex:1;min-width:0"><div style="font-weight:700;font-size:14px">' + esc(x.name || x.id) + '</div><div class="id">' +
+         esc(x.id) + '</div></div>' + (i > 0 ? '<button class="btn small" data-xu="' + i + '">' + t("up") + "</button>" : "") +
+         '<button class="btn small" data-xn="' + i + '">' + t("rename") + '</button><button class="btn small" data-xd="' + i + '">' + t("remove") + "</button></div>";
+  }
+  $("extras").innerHTML = h || '<div class="hint">' + t("no_extras") + "</div>";
+  $("bAddExtra").style.display = d.extras.length < d.maxExtras ? "" : "none";
+  if (document.activeElement !== $("bName")) $("bName").value = d.babyName;
+  if (document.activeElement !== $("bDate")) $("bDate").value = fixDate(d.birth);
+  $("encDot").className = "dot " + (d.encryption ? "ok" : "off");
+  $("encTxt").textContent = d.encryption ? t("enc_yes") + " 🔒" : t("enc_no");
+  $("keyBox").style.display = d.encryption ? "" : "none";
+  $("key").textContent = d.key;
+  $("key").className = "key" + (keyShown ? "" : " hidden");
+  $("bShowKey").textContent = keyShown ? t("hide_key") : t("show_key");
+  tg("tEnc", d.encryption);
+  $("encHint").textContent = d.encryption ? t("enc_hint_on") : t("enc_hint_off");
+}
+function fixDate(s) { var p = (s || "").split("-"); return p.length === 3 ? p[0] + "-" + ("0" + p[1]).slice(-2) + "-" + ("0" + p[2]).slice(-2) : ""; }
+function chipVal(e) { var el = e.target; while (el && el.getAttribute && el.getAttribute("data-v") === null) el = el.parentNode; return el && el.getAttribute ? el.getAttribute("data-v") : null; }
+
+/* ---------------------------- cry detector ---------------------------- */
+function renderCry(c) {
+  if (!c) return;
+  tg("tCry", c.on); tg("tSoothe", c.soothe);
+  if (document.activeElement !== $("crySens")) $("crySens").value = c.sensitivity;
+  $("crySensTxt").textContent = c.sensitivity + " / 10";
+  var txt, ok = false;
+  if (!c.on) txt = t("cry_off");
+  else if (!c.permitted) txt = t("cry_perm");
+  else if (c.blocked) txt = t("cry_blocked");
+  else if (c.paused) txt = t("cry_paused");
+  else if (c.crying) txt = t("cry_crying");
+  else { txt = t("cry_quiet"); ok = true; }
+  if (c.on && c.level !== null && c.level !== undefined && !c.paused) txt += t("cry_level") + c.level + " dB";
+  $("cryTxt").textContent = txt;
+  $("cryDot").className = "dot " + (c.crying ? "bad" : ok ? "ok" : "off");
+}
+
+/* ---------------------------- sleep sounds ---------------------------- */
+var SND = null;
+function loadSounds() { api("GET", "/api/sounds", null, renderSounds); }
+function sndCmd(what, body) { api("POST", "/api/sounds/" + what, body || {}, function (d) { if (d.error) toast(d.error, true); renderSounds(d); }); }
+function fmtSize(b) { return b >= 1048576 ? (b / 1048576).toFixed(1) + " MB" : Math.max(1, Math.round(b / 1024)) + " KB"; }
+function renderSounds(d) {
+  if (!d || !d.sounds) return;
+  SND = d;
+  var h = "", cur = null;
+  for (var i = 0; i < d.sounds.length; i++) {
+    var x = d.sounds[i], on = x.key === d.playing && d.state === "playing";
+    if (x.key === d.playing) cur = x;
+    h += '<div class="snd' + (on ? " on" : "") + '"><span class="ic">' + esc(x.icon) + '</span><span class="nm">' + esc(x.name) +
+         ' <span class="sz">· ' + (x.file ? fmtSize(x.size) : x.builtin ? t("app_note") : t("gen_note")) + '</span></span>' +
+         '<button class="btn small' + (on ? " main" : "") + '" data-p="' + i + '">' + (on ? "⏹" : "▶") + "</button>" +
+         (x.file ? '<button class="btn small" data-d="' + i + '">🗑</button>' : "") + "</div>";
+  }
+  $("sndList").innerHTML = h;
+  var txt = d.state === "playing" ? t("snd_playing") : d.state === "paused" ? t("snd_paused") : "";
+  txt = cur && txt ? txt + cur.name : t("snd_idle");
+  if (cur && d.timer && d.timerEnds && d.state !== "idle") txt += t("snd_left") + Math.max(1, Math.ceil((d.timerEnds - Date.now()) / 60000)) + " " + t("min");
+  $("sndTxt").textContent = txt;
+  $("sndDot").className = "dot " + (d.state === "playing" ? "ok" : "off");
+  if (document.activeElement !== $("volume")) { $("volume").value = Math.round((d.volume || 0) * 100); }
+  $("volTxt").textContent = Math.round((d.volume || 0) * 100) + "%";
+  var tm = [0, 15, 30, 45, 60, 90, 120]; h = "";
+  for (i = 0; i < tm.length; i++) {
+    h += '<span class="chip' + ((d.timer || 0) === tm[i] ? " on" : "") + '" data-v="' + tm[i] + '">' + (tm[i] ? tm[i] + " " + t("min") : t("timer_off")) + "</span>";
+  }
+  $("timers").innerHTML = h;
+  $("sndHint").innerHTML = esc(t("snd_hint")) + '<code style="direction:ltr;display:block;text-align:left;word-break:break-all;margin:2px 0">' + esc(d.folder || "") + "</code>" +
+    (d.freeMb !== undefined ? "<br>" + t("free") + (d.freeMb >= 1024 ? (d.freeMb / 1024).toFixed(1) + " GB" : d.freeMb + " MB") : "");
+}
+function uploadFiles(list) {
+  var files = []; for (var i = 0; i < list.length; i++) files.push(list[i]);
+  var n = 0;
+  function next() {
+    if (n >= files.length) { $("upProg").className = "prog hide"; $("files").value = ""; loadSounds(); return; }
+    var f = files[n++], x = new XMLHttpRequest();
+    $("upProg").className = "prog"; $("upBar").style.width = "0%";
+    $("upTxt").textContent = t("uploading") + f.name + " (" + fmtSize(f.size) + ")…";
+    x.open("POST", "/api/sounds/upload?name=" + encodeURIComponent(f.name), true);
+    x.setRequestHeader("X-Token", token);
+    x.setRequestHeader("Content-Type", "application/octet-stream");
+    x.upload.onprogress = function (e) { if (e.lengthComputable) $("upBar").style.width = Math.round(e.loaded / e.total * 100) + "%"; };
+    x.onload = function () {
+      var d = {}; try { d = JSON.parse(x.responseText); } catch (e) {}
+      if (x.status === 401) { showLogin(); return; }
+      if (d.error) { toast(f.name + ": " + d.error, true); $("upTxt").textContent = f.name + ": " + d.error; }
+      else { $("upTxt").textContent = f.name + " — " + t("uploaded"); renderSounds(d); }
+      next();
+    };
+    x.onerror = function () { toast(t("offline"), true); $("upProg").className = "prog hide"; };
+    x.send(f);
+  }
+  next();
+}
+
+/* ---------------------------- picker ---------------------------- */
+function openPicker(role) {
+  pickRole = role; pickItems = [];
+  if (role === "any") { $("pickTitle").textContent = t("add_title"); $("pickManual").value = ""; }
+  for (var i = 0; i < S.roles.length; i++) if (S.roles[i].key === role) { $("pickTitle").textContent = S.roles[i].name; $("pickManual").value = S.roles[i].id; }
+  $("pickSearch").value = ""; $("pickList").innerHTML = '<div class="pi">' + t("loading") + "</div>";
+  $("picker").style.display = "block";
+  api("GET", "/api/entities?role=" + encodeURIComponent(role), null, function (d) {
+    if (d.error) { $("pickList").innerHTML = '<div class="pi" style="color:#C2185B">' + esc(d.error) + "</div>"; return; }
+    pickItems = d.items || []; renderPick();
+  });
+}
+function renderPick() {
+  var q = $("pickSearch").value.toLowerCase(), h = "";
+  if (pickRole === "light") h += '<div class="pi" data-n="-1"><div class="a">' + t("no_light") + "</div></div>";
+  for (var i = 0; i < pickItems.length; i++) {
+    var it = pickItems[i];
+    if (q && (it.id + " " + it.name).toLowerCase().indexOf(q) < 0) continue;
+    h += '<div class="pi" data-n="' + i + '"><div class="a">' + esc(it.name) + ' <span style="font-weight:400;font-size:12px">(' + esc(it.state) + ')</span></div><div class="b">' + esc(it.id) + "</div></div>";
+  }
+  if (!pickItems.length) h += '<div class="pi">' + t("nothing") + "</div>";
+  $("pickList").innerHTML = h;
+}
+function pick(id) {
+  $("picker").style.display = "none";
+  if (pickRole === "any") {
+    if (!id) return;
+    var name = prompt(t("name_q"), "");
+    if (name === null) return;
+    var list = S.extras.slice(); list.push({ id: id, name: name.trim() });
+    set({ extras: list });
+    return;
+  }
+  var e = {}; e[pickRole] = id; set({ ent: e });
+}
+function extrasClick(e) {
+  var el = e.target, list = S.extras.slice(), i;
+  if ((i = el.getAttribute("data-xd")) !== null) list.splice(+i, 1);
+  else if ((i = el.getAttribute("data-xu")) !== null) { i = +i; var tmp = list[i - 1]; list[i - 1] = list[i]; list[i] = tmp; }
+  else if ((i = el.getAttribute("data-xn")) !== null) {
+    var n = prompt(t("name_q"), list[+i].name || ""); if (n === null) return;
+    list[+i] = { id: list[+i].id, name: n.trim() };
+  } else return;
+  set({ extras: list });
+}
+
+/* ---------------------------- events ---------------------------- */
+function on(id, ev, fn) { $(id).addEventListener(ev, fn); }
+on("bLogin", "click", doLogin);
+on("code", "keydown", function (e) { if (e.keyCode === 13) doLogin(); });
+document.querySelector("#login .langs").addEventListener("click", function (e) {
+  var l = e.target.getAttribute("data-l"); if (!l) return; lang = l; localStorage.setItem("babyroom_web_lang", l); applyLang();
+});
+on("bLogout", "click", function () { api("POST", "/api/logout", {}, function () {}); showLogin(); });
+on("langChips", "click", function (e) { var v = chipVal(e); if (v && v !== S.lang) set({ lang: v }); });
+on("themes", "click", function (e) { var v = chipVal(e); if (v && v !== S.theme) { applyTheme(v); set({ theme: v }); } });
+on("styles", "click", function (e) { var v = chipVal(e); if (v) set({ saverStyle: v }); });
+on("tSaver", "click", function () { set({ saver: !S.saver }); });
+on("minutes", "input", function () { $("minTxt").textContent = this.value; });
+on("minutes", "change", function () { set({ saverMinutes: +this.value }); });
+on("bPreview", "click", function () { set({ action: "showSaver" }, "👁️"); });
+on("elements", "click", function (e) { var k = e.target.getAttribute("data-k"); if (!k) return; var s = {}; s[k] = e.target.className.indexOf(" on") < 0; set({ show: s }); });
+on("brightness", "input", function () { $("brTxt").textContent = this.value + "%"; });
+on("brightness", "change", function () { set({ brightness: +this.value }); });
+on("tNight", "click", function () { set({ night: !S.night }); });
+on("tPickup", "click", function () { set({ pickup: !S.pickup }); });
+on("tCry", "click", function () { if (S.cry) set({ cry: { on: !S.cry.on } }); });
+on("tSoothe", "click", function () { if (S.cry) set({ cry: { soothe: !S.cry.soothe } }); });
+on("crySens", "input", function () { $("crySensTxt").textContent = this.value + " / 10"; });
+on("crySens", "change", function () { set({ cry: { sensitivity: +this.value } }); });
+on("bReload", "click", function () { set({ action: "reload" }, "🔄"); });
+on("ents", "click", function (e) { var r = e.target.getAttribute("data-r"); if (r) openPicker(r); });
+on("extras", "click", extrasClick);
+on("sndList", "click", function (e) {
+  var p = e.target.getAttribute("data-p"), d = e.target.getAttribute("data-d");
+  if (p !== null) {
+    var x = SND.sounds[+p];
+    if (x.key === SND.playing && SND.state === "playing") sndCmd("stop"); else sndCmd("play", { key: x.key });
+  } else if (d !== null && confirm(t("del_q") + "\n" + SND.sounds[+d].name)) sndCmd("delete", { key: SND.sounds[+d].key });
+});
+on("timers", "click", function (e) { var v = chipVal(e); if (v !== null) sndCmd("timer", { minutes: +v }); });
+on("volume", "input", function () { $("volTxt").textContent = this.value + "%"; });
+on("volume", "change", function () { sndCmd("volume", { volume: this.value / 100 }); });
+on("bUpload", "click", function () { $("files").click(); });
+on("files", "change", function () { if (this.files.length) uploadFiles(this.files); });
+on("bAddExtra", "click", function () { openPicker("any"); });
+on("pickClose", "click", function () { $("picker").style.display = "none"; });
+on("pickSearch", "input", renderPick);
+on("pickSet", "click", function () { pick($("pickManual").value.replace(/\s+/g, "")); });
+on("pickList", "click", function (e) {
+  var el = e.target; while (el && el.getAttribute && el.getAttribute("data-n") === null) el = el.parentNode;
+  if (!el || !el.getAttribute) return; var n = +el.getAttribute("data-n"); pick(n < 0 ? "" : pickItems[n].id);
+});
+on("bBaby", "click", function () { set({ baby: { name: $("bName").value, birth: $("bDate").value } }); });
+on("bShowKey", "click", function () { keyShown = !keyShown; render(S); });
+on("bCopy", "click", function () {
+  var k = S.key;
+  function done() { toast(t("copied")); }
+  if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(k).then(done);
+  else { var ta = document.createElement("textarea"); ta.value = k; document.body.appendChild(ta); ta.select(); try { document.execCommand("copy"); done(); } catch (e) {} document.body.removeChild(ta); }
+});
+on("bNewKey", "click", function () { if (confirm(t("new_key_q"))) { keyShown = true; set({ newKey: true }); } });
+on("tEnc", "click", function () { if (S.encryption && !confirm(t("enc_off_q"))) return; set({ encryption: !S.encryption }); });
+
+applyLang();
+if (token) load(); else showLogin();
+setInterval(function () { if (token && S && document.visibilityState !== "hidden" && $("picker").style.display !== "block") load(); }, 10000);
+</script>
+</body>
+</html>

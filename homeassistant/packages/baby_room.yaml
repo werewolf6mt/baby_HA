@@ -1,0 +1,297 @@
+# =====================================================================
+#  سماعة غرفة الطفل — حزمة Home Assistant (package)
+#  ضع هذا الملف في:  /config/packages/baby_room.yaml
+#  وتأكد أن configuration.yaml يحتوي على:
+#
+#    homeassistant:
+#      packages: !include_dir_named packages
+#
+#  قبل الاستعمال: استبدل  media_player.baby_room_speaker  باسم الكيان
+#  الحقيقي إن كان مختلفاً (أو أعد تسمية الكيان في HA إلى هذا الاسم — أسهل).
+#  وتأكد من أسماء حساسات MAWAQIT (sensor.fajr_adhan ...) في أدوات المطوّر > الحالات.
+#
+#  أصوات النوم تعمل من الهاتف نفسه (ملفات محلية أو صوت يولّده التطبيق) بلا إنترنت.
+#  اختيار الصوت والمؤقّت من كيانات التطبيق: select.baby_room_sleep_sound و select.baby_room_sleep_timer
+# =====================================================================
+
+input_number:
+  baby_room_adhan_volume:
+    name: مستوى صوت الأذان في غرفة الطفل
+    icon: mdi:volume-medium
+    min: 0
+    max: 1
+    step: 0.05
+    mode: slider
+
+input_boolean:
+  baby_room_adhan_enabled:
+    name: الأذان في غرفة الطفل
+    icon: mdi:mosque
+  baby_room_fajr_enabled:
+    name: أذان الفجر في غرفة الطفل
+    icon: mdi:weather-night
+
+script:
+  # ---------------------------------------------------------------
+  # تشغيل صوت النوم الأخير (الهاتف يتذكّره) أو صوت محدد من القائمة:
+  #   action: script.baby_room_play_sleep_sound   data: { sound: "ضجيج أبيض" }
+  # ---------------------------------------------------------------
+  baby_room_play_sleep_sound:
+    alias: غرفة الطفل - تشغيل صوت النوم
+    icon: mdi:play-circle
+    mode: restart
+    fields:
+      sound:
+        name: الصوت
+        description: اسم صوت من select.baby_room_sleep_sound (اتركه فارغاً لآخر صوت)
+        example: ضجيج أبيض
+        selector:
+          text:
+    sequence:
+      - if:
+          - condition: template
+            value_template: "{{ sound | default('') | length > 0 }}"
+        then:
+          - action: select.select_option
+            target:
+              entity_id: select.baby_room_sleep_sound
+            data:
+              option: "{{ sound }}"
+        else:
+          - action: media_player.media_play
+            target:
+              entity_id: media_player.baby_room_speaker
+
+  baby_room_stop:
+    alias: غرفة الطفل - إيقاف الصوت
+    icon: mdi:stop-circle
+    sequence:
+      - action: media_player.media_stop
+        target:
+          entity_id: media_player.baby_room_speaker
+
+  # ---------------------------------------------------------------
+  # مؤقّت النوم: الهاتف نفسه يخفض الصوت تدريجياً ثم يوقفه (يعمل حتى لو انقطع HA)
+  # ---------------------------------------------------------------
+  baby_room_sleep_timer:
+    alias: غرفة الطفل - مؤقّت النوم
+    icon: mdi:timer-sand
+    fields:
+      minutes:
+        name: الدقائق
+        default: 30
+        selector:
+          select:
+            options: ["15", "30", "45", "60", "90", "120"]
+    sequence:
+      - action: select.select_option
+        target:
+          entity_id: select.baby_room_sleep_timer
+        data:
+          option: "{{ minutes | default(30) }} min"
+
+  # ---------------------------------------------------------------
+  # تشغيل الأذان في غرفة سما، ثم إرجاع مستوى الصوت،
+  # وإعادة صوت النوم إن كان يعمل قبل الأذان.
+  # ---------------------------------------------------------------
+  baby_room_play_adhan:
+    alias: غرفة الطفل - تشغيل الأذان
+    icon: mdi:mosque
+    mode: restart
+    fields:
+      media:
+        name: ملف الأذان
+        description: مسار media-source للأذان
+        example: media-source://mawaqit/adhan-algeria
+        default: media-source://mawaqit/adhan-algeria
+        selector:
+          text:
+    sequence:
+      - variables:
+          speaker: media_player.baby_room_speaker
+      - variables:
+          was_playing: "{{ is_state(speaker, 'playing') }}"
+          old_volume: "{{ state_attr(speaker, 'volume_level') | float(0.3) }}"
+          adhan_media: "{{ media | default('media-source://mawaqit/adhan-algeria') }}"
+      - action: media_player.volume_set
+        target:
+          entity_id: "{{ speaker }}"
+        data:
+          volume_level: "{{ states('input_number.baby_room_adhan_volume') | float(0.4) }}"
+      - action: media_player.play_media
+        target:
+          entity_id: "{{ speaker }}"
+        data:
+          media_content_id: "{{ adhan_media }}"
+          media_content_type: music
+      # انتظر حتى يبدأ التشغيل، ثم حتى ينتهي
+      - wait_template: "{{ is_state(speaker, 'playing') }}"
+        timeout: "00:00:20"
+        continue_on_timeout: true
+      - delay: "00:00:03"
+      - wait_template: "{{ not is_state(speaker, 'playing') }}"
+        timeout: "00:07:00"
+        continue_on_timeout: true
+      - action: media_player.volume_set
+        target:
+          entity_id: "{{ speaker }}"
+        data:
+          volume_level: "{{ old_volume }}"
+      - if:
+          - condition: template
+            value_template: "{{ was_playing }}"
+        then:
+          - delay: "00:00:02"
+          - action: script.baby_room_play_sleep_sound
+
+  # ---------------------------------------------------------------
+  # اختبار TTS بالعربية عبر Piper (يمرّ كملف قصير من HA إلى الهاتف)
+  # ---------------------------------------------------------------
+  baby_room_test_tts:
+    alias: غرفة الطفل - اختبار الكلام (TTS)
+    icon: mdi:account-voice
+    sequence:
+      - action: media_player.volume_set
+        target:
+          entity_id: media_player.baby_room_speaker
+        data:
+          volume_level: 0.3
+      - action: tts.speak
+        target:
+          entity_id: tts.piper
+        data:
+          media_player_entity_id: media_player.baby_room_speaker
+          message: "السلام عليكم، هذه تجربة سماعة غرفة الطفل."
+          cache: true
+
+automation:
+  # ---------------------------------------------------------------
+  # الأذان في غرفة الطفل على مواقيت MAWAQIT
+  # (عدّل أسماء الحساسات إن كانت مختلفة عندك — انسخها من أتمتة الصالة)
+  # ---------------------------------------------------------------
+  - id: baby_room_adhan
+    alias: غرفة الطفل - الأذان
+    mode: single
+    triggers:
+      - trigger: time
+        at: sensor.fajr_adhan
+        id: fajr
+      - trigger: time
+        at: sensor.dhuhr_adhan
+        id: dhuhr
+      - trigger: time
+        at: sensor.asr_adhan
+        id: asr
+      - trigger: time
+        at: sensor.maghrib_adhan
+        id: maghrib
+      - trigger: time
+        at: sensor.isha_adhan
+        id: isha
+    conditions:
+      - condition: state
+        entity_id: input_boolean.baby_room_adhan_enabled
+        state: "on"
+      - condition: template
+        value_template: >
+          {{ trigger.id != 'fajr' or is_state('input_boolean.baby_room_fajr_enabled', 'on') }}
+      - condition: not
+        conditions:
+          - condition: state
+            entity_id: media_player.baby_room_speaker
+            state: unavailable
+    actions:
+      - action: script.baby_room_play_adhan
+        data:
+          media: >
+            {{ 'media-source://mawaqit/adhan-algeria-fajr' if trigger.id == 'fajr'
+               else 'media-source://mawaqit/adhan-algeria' }}
+
+  # ---------------------------------------------------------------
+  # تطبيق "غرفة طفلي" (ESPHome): وضع الليل للشاشة تلقائياً
+  # (switch.baby_room_night_mode يأتي من التطبيق على الهاتف)
+  # ---------------------------------------------------------------
+  - id: baby_room_panel_night_on
+    alias: غرفة الطفل - شاشة الغرفة سوداء ليلاً
+    triggers:
+      - trigger: time
+        at: "19:30:00"
+    actions:
+      - action: switch.turn_on
+        target:
+          entity_id: switch.baby_room_night_mode
+
+  - id: baby_room_panel_night_off
+    alias: غرفة الطفل - شاشة الغرفة نهاراً
+    triggers:
+      - trigger: time
+        at: "07:00:00"
+    actions:
+      - action: switch.turn_off
+        target:
+          entity_id: switch.baby_room_night_mode
+      - action: number.set_value
+        target:
+          entity_id: number.baby_room_screen_brightness
+        data:
+          value: 30
+
+  # ---------------------------------------------------------------
+  # سلامة: تنبيه إن سخنت بطارية الهاتف (الهاتف موصول بالشاحن دائماً)
+  # ---------------------------------------------------------------
+  - id: baby_room_panel_battery_hot
+    alias: غرفة الطفل - تنبيه حرارة بطارية هاتف الغرفة
+    triggers:
+      - trigger: numeric_state
+        entity_id: sensor.baby_room_battery_temperature
+        above: 45
+        for: "00:05:00"
+    actions:
+      - action: persistent_notification.create
+        data:
+          title: "تنبيه: هاتف غرفة الطفل ساخن"
+          message: >
+            حرارة بطارية الهاتف {{ states('sensor.baby_room_battery_temperature') }}°C.
+            افصل الشاحن وافحص البطارية (انتفاخ؟) وأبعد الهاتف عن مصادر الحرارة.
+
+  # ---------------------------------------------------------------
+  # كاشف البكاء: binary_sensor.baby_room_crying يأتي من التطبيق على الهاتف.
+  # شغّل الكاشف أولاً من إعدادات الهاتف أو صفحة الويب أو switch.baby_room_cry_detection.
+  # لإشعار على جوالك: أزل علامة # من سطور notify وضع اسم خدمة جوالك
+  # (تجده في أدوات المطوّر > الإجراءات، ابحث عن notify.mobile_app_).
+  # ---------------------------------------------------------------
+  - id: baby_room_crying_alert
+    alias: غرفة الطفل - تنبيه بكاء الطفل
+    mode: single
+    triggers:
+      - trigger: state
+        entity_id: binary_sensor.baby_room_crying
+        to: "on"
+    actions:
+      - action: persistent_notification.create
+        data:
+          notification_id: baby_room_crying
+          title: "👶 الطفل يبكي"
+          message: "اكتشف هاتف الغرفة بكاءً الساعة {{ now().strftime('%H:%M') }}."
+      # - action: notify.mobile_app_YOUR_PHONE
+      #   data:
+      #     title: "👶 الطفل يبكي"
+      #     message: "اكتشف هاتف الغرفة بكاءً الساعة {{ now().strftime('%H:%M') }}."
+      #     data:
+      #       push:
+      #         interruption-level: time-sensitive
+      #       ttl: 0
+      #       priority: high
+      - delay: "00:02:00"   # لا تنبيه جديد قبل دقيقتين
+
+  - id: baby_room_crying_clear
+    alias: غرفة الطفل - إزالة تنبيه البكاء عند الهدوء
+    triggers:
+      - trigger: state
+        entity_id: binary_sensor.baby_room_crying
+        to: "off"
+        for: "00:01:00"
+    actions:
+      - action: persistent_notification.dismiss
+        data:
+          notification_id: baby_room_crying

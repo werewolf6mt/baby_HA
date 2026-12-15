@@ -1,0 +1,1055 @@
+package com.babyroom.panel;
+
+import android.app.Activity;
+import android.app.AlertDialog;
+import android.content.DialogInterface;
+import android.content.Intent;
+import android.graphics.Color;
+import android.net.Uri;
+import android.net.wifi.WifiManager;
+import android.os.Build;
+import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
+import android.os.PowerManager;
+import android.provider.Settings;
+import android.text.InputType;
+import android.view.Gravity;
+import android.view.View;
+import android.widget.Button;
+import android.widget.CheckBox;
+import android.widget.CompoundButton;
+import android.widget.EditText;
+import android.widget.LinearLayout;
+import android.widget.ScrollView;
+import android.widget.TextView;
+
+import org.json.JSONArray;
+import org.json.JSONObject;
+
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Comparator;
+import java.util.List;
+import java.util.Locale;
+
+/** Settings screen (Arabic or English, as chosen in the app). */
+public class LoginActivity extends Activity {
+    private final Handler h = new Handler(Looper.getMainLooper());
+    private EditText url, user, pass, name, page, babyName, birth;
+    private TextView status, info;
+    private Button go;
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        if (!getIntent().getBooleanExtra("settings", false)) {
+            // Not opened as settings: the first-run wizard (or the panel, once set up) takes over.
+            startActivity(new Intent(this, Prefs.ready(this) ? MainActivity.class : SetupActivity.class));
+            finish();
+            return;
+        }
+        RoomService.start(this);
+        BG = Prefs.color(this, 0);
+        INK = Prefs.color(this, 1);
+        TITLE = Prefs.color(this, 2);
+        MUTED = Prefs.color(this, 3);
+
+        ScrollView sv = new ScrollView(this);
+        sv.setBackgroundColor(BG);
+        LinearLayout l = new LinearLayout(this);
+        l.setOrientation(LinearLayout.VERTICAL);
+        if (Build.VERSION.SDK_INT >= 17) l.setLayoutDirection(Prefs.en(this) ? View.LAYOUT_DIRECTION_LTR : View.LAYOUT_DIRECTION_RTL);
+        int p = dp(18);
+        l.setPadding(p, p, p, p);
+        sv.addView(l);
+
+        TextView title = text(l, tr("غرفة طفلي — الإعدادات", "Baby's Room — Settings"), 24);
+        title.setTextColor(TITLE);
+        info = text(l, "", 14);
+        info.setTextColor(MUTED);
+        languageSettings(l);
+        themeSettings(l);
+
+        url = field(l, tr("عنوان Home Assistant", "Home Assistant address"), Prefs.baseUrl(this), InputType.TYPE_TEXT_VARIATION_URI);
+        user = field(l, tr("اسم المستخدم", "Username"), "", InputType.TYPE_TEXT_VARIATION_NORMAL);
+        pass = field(l, tr("كلمة المرور", "Password"), "", InputType.TYPE_TEXT_VARIATION_PASSWORD);
+        name = field(l, tr("اسم الجهاز في Home Assistant (بالإنجليزية)", "Device name in Home Assistant (English letters)"), Prefs.deviceName(this), InputType.TYPE_TEXT_VARIATION_NORMAL);
+        page = field(l, tr("الصفحة المعروضة (اتركها فارغة = لوحة طفلي المدمجة في التطبيق)", "Page to show (leave empty = the baby's panel built into the app)"),
+                Prefs.builtInPage(this) ? "" : Prefs.page(this), InputType.TYPE_TEXT_VARIATION_URI);
+
+        status = text(l, "", 16);
+        status.setTextColor(Color.rgb(0xC2, 0x18, 0x5B));
+
+        go = button(l, Prefs.loggedIn(this) ? tr("حفظ وفتح اللوحة", "Save and open the panel") : tr("دخول", "Sign in"), new View.OnClickListener() {
+            public void onClick(View v) { submit(); }
+        });
+        if (Prefs.loggedIn(this)) {
+            text(l, tr("اترك كلمة المرور فارغة للإبقاء على الدخول الحالي.", "Leave the password empty to keep the current sign-in."), 13).setTextColor(MUTED);
+            button(l, tr("تسجيل خروج", "Sign out"), new View.OnClickListener() {
+                public void onClick(View v) {
+                    Prefs.setAuth(LoginActivity.this, "");
+                    startActivity(new Intent(LoginActivity.this, SetupActivity.class)
+                            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK));
+                    finish();
+                    status.setText(tr("تم تسجيل الخروج", "Signed out"));
+                    go.setText(tr("دخول", "Sign in"));
+                }
+            });
+        }
+        button(l, tr("إعادة معالج الإعداد", "Run the setup wizard again"), new View.OnClickListener() {
+            public void onClick(View v) { startActivity(new Intent(LoginActivity.this, SetupActivity.class)); finish(); }
+        });
+        entitySettings(l);
+        extrasSettings(l);
+        displaySettings(l);
+        crySettings(l);
+        encryptionSettings(l);
+        webSettings(l);
+        kioskSettings(l);
+
+        button(l, tr("إيقاف تحسين البطارية لهذا التطبيق", "Turn off battery optimization for this app"), new View.OnClickListener() {
+            public void onClick(View v) { askBatteryExemption(); }
+        });
+        if (Compat.needsOverlayPermission()) {
+            button(l, tr("السماح بالظهور فوق التطبيقات (لتفتح اللوحة وحدها بعد التشغيل وعند حمل الهاتف)",
+                    "Allow display over other apps (so the panel opens by itself after a restart and when picked up)"), new View.OnClickListener() {
+                public void onClick(View v) { Compat.requestOverlayPermission(LoginActivity.this); }
+            });
+        }
+        button(l, tr("فتح إعدادات أندرويد", "Open Android settings"), new View.OnClickListener() {
+            public void onClick(View v) {
+                if (Kiosk.active(LoginActivity.this)) { status.setText(tr("الهاتف مقفل: استعمل \"خروج مؤقت إلى أندرويد\" في الأسفل", "The phone is locked: use \"Leave to Android for a while\" below")); return; }
+                startActivity(new Intent(Settings.ACTION_SETTINGS));
+            }
+        });
+
+        setContentView(sv);
+        h.post(refreshInfo);
+        if (Kiosk.needsPin(this)) {
+            sv.setVisibility(View.INVISIBLE);
+            askPin(sv);
+        }
+    }
+
+    /** The settings are behind the secret PIN while the phone is locked to the panel. */
+    private void askPin(final View content) {
+        final EditText e = new EditText(this);
+        e.setInputType(InputType.TYPE_CLASS_NUMBER | InputType.TYPE_NUMBER_VARIATION_PASSWORD);
+        e.setHint(tr("الرقم السري", "PIN"));
+        new AlertDialog.Builder(this)
+                .setTitle(tr("إعدادات غرفة طفلي", "Baby's Room settings"))
+                .setView(e)
+                .setCancelable(false)
+                .setPositiveButton(tr("فتح", "Open"), new DialogInterface.OnClickListener() {
+                    public void onClick(DialogInterface d, int w) {
+                        if (Kiosk.checkPin(LoginActivity.this, e.getText().toString())) {
+                            content.setVisibility(View.VISIBLE);
+                        } else if (Prefs.loggedIn(LoginActivity.this)) {
+                            finish();
+                        } else {
+                            askPin(content);
+                        }
+                    }
+                })
+                .setNegativeButton(tr("رجوع", "Back"), new DialogInterface.OnClickListener() {
+                    public void onClick(DialogInterface d, int w) {
+                        if (Prefs.loggedIn(LoginActivity.this)) finish(); else askPin(content);
+                    }
+                })
+                .show();
+    }
+
+    /** Kiosk (device owner) lock: the panel cannot be left. */
+    private void kioskSettings(LinearLayout l) {
+        TextView t = text(l, tr("وضع القفل (لا يمكن الخروج من التطبيق)", "Lock mode (the app cannot be left)"), 20);
+        t.setTextColor(TITLE);
+        t.setPadding(0, dp(18), 0, dp(4));
+        if (!Kiosk.isOwner(this)) {
+            text(l, tr("غير مفعّل. يُفعَّل مرة واحدة من الحاسوب: فعّل \"تصحيح USB\" في الهاتف، وصِله بالكابل، ثم نفّذ:", "Not on. Turn it on once from a computer: enable \"USB debugging\" on the phone, connect the cable, then run:"), 14)
+                    .setTextColor(MUTED);
+            TextView cmd = text(l, Kiosk.ADB_COMMAND, 13);
+            cmd.setTextIsSelectable(true);
+            if (Build.VERSION.SDK_INT >= 17) cmd.setTextDirection(View.TEXT_DIRECTION_LTR);
+            cmd.setBackgroundColor(Color.WHITE);
+            cmd.setPadding(dp(8), dp(8), dp(8), dp(8));
+            text(l, tr("إن رفض الأمر بسبب وجود حسابات: احذف حساب Google وحساب Samsung مؤقتاً من إعدادات الهاتف، ونفّذه مرة أخرى، ثم أعد الحسابات.", "If the command is refused because of accounts: remove the Google and Samsung accounts from the phone for a moment, run it again, then add the accounts back."), 13)
+                    .setTextColor(MUTED);
+            return;
+        }
+        final boolean hasPin = Prefs.pinHash(this).length() > 0;
+        String state = Kiosk.active(this) ? tr("مفعّل ✓ — الهاتف مقفل على اللوحة", "On ✓ — the phone is locked to the panel")
+                : !hasPin ? tr("اختر رقماً سرياً ليبدأ القفل", "Choose a PIN to start the lock")
+                : !Prefs.kiosk(this) ? tr("متوقف", "Off")
+                : tr("خروج مؤقت حتى ", "Left for a while, until ") + new java.text.SimpleDateFormat("HH:mm", Locale.US).format(new java.util.Date(Prefs.tempUnlockUntil(this)));
+        text(l, tr("التطبيق \"مالك الجهاز\". الحالة: ", "The app is the \"device owner\". State: ") + state, 14).setTextColor(INK);
+        check(l, tr("قفل الهاتف على اللوحة", "Lock the phone to the panel"), Prefs.kiosk(this), new CompoundButton.OnCheckedChangeListener() {
+            public void onCheckedChanged(CompoundButton b, boolean on) {
+                Prefs.setKiosk(LoginActivity.this, on);
+                if (on) Prefs.setTempUnlockUntil(LoginActivity.this, 0);
+                kioskChanged();
+            }
+        });
+        button(l, hasPin ? tr("تغيير الرقم السري", "Change the PIN") : tr("اختيار الرقم السري", "Choose a PIN"), new View.OnClickListener() {
+            public void onClick(View v) { setPin(); }
+        });
+        if (Kiosk.active(this)) {
+            button(l, tr("خروج مؤقت إلى أندرويد (10 دقائق)", "Leave to Android for a while (10 minutes)"), new View.OnClickListener() {
+                public void onClick(View v) {
+                    Kiosk.startTempUnlock(LoginActivity.this);
+                    Kiosk.apply(LoginActivity.this);
+                    startActivity(new Intent(Settings.ACTION_SETTINGS));
+                }
+            });
+        }
+        button(l, tr("إلغاء وضع المالك نهائياً (يرجع الهاتف عادياً)", "Remove device owner for good (the phone becomes normal)"), new View.OnClickListener() {
+            public void onClick(View v) {
+                new AlertDialog.Builder(LoginActivity.this)
+                        .setMessage(tr("سيتوقف القفل، ويمكن حذف التطبيق. لإعادته يلزم أمر الحاسوب مرة أخرى. متابعة؟", "The lock stops and the app can be uninstalled. Turning it back on needs the computer command again. Continue?"))
+                        .setPositiveButton(tr("نعم، ألغِه", "Yes, remove it"), new DialogInterface.OnClickListener() {
+                            public void onClick(DialogInterface d, int w) {
+                                Kiosk.release(LoginActivity.this);
+                                kioskChanged();
+                            }
+                        })
+                        .setNegativeButton(tr("إلغاء", "Cancel"), null)
+                        .show();
+            }
+        });
+        text(l, tr("نسيت الرقم السري؟ أطفئ switch.baby_room_kiosk_lock من Home Assistant، فتُفتح الإعدادات بلا رقم.", "Forgot the PIN? Turn off switch.baby_room_kiosk_lock in Home Assistant; the settings then open without it."), 13)
+                .setTextColor(MUTED);
+    }
+
+    private void setPin() {
+        final EditText a = new EditText(this), b = new EditText(this);
+        for (EditText e : new EditText[]{a, b}) e.setInputType(InputType.TYPE_CLASS_NUMBER | InputType.TYPE_NUMBER_VARIATION_PASSWORD);
+        a.setHint(tr("الرقم السري الجديد (4 إلى 8 أرقام)", "New PIN (4 to 8 digits)"));
+        b.setHint(tr("أعد كتابته", "Type it again"));
+        LinearLayout box = new LinearLayout(this);
+        box.setOrientation(LinearLayout.VERTICAL);
+        box.setPadding(dp(16), dp(8), dp(16), 0);
+        box.addView(a);
+        box.addView(b);
+        new AlertDialog.Builder(this)
+                .setTitle(tr("الرقم السري لإعدادات غرفة طفلي", "PIN for Baby's Room settings"))
+                .setView(box)
+                .setPositiveButton(tr("حفظ", "Save"), new DialogInterface.OnClickListener() {
+                    public void onClick(DialogInterface d, int w) {
+                        String p = a.getText().toString();
+                        if (!p.matches("\\d{4,8}")) { status.setText(tr("الرقم السري من 4 إلى 8 أرقام", "The PIN has 4 to 8 digits")); return; }
+                        if (!p.equals(b.getText().toString())) { status.setText(tr("الرقمان غير متطابقين", "The two PINs differ")); return; }
+                        Prefs.setPinHash(LoginActivity.this, Kiosk.hash(p));
+                        status.setText(tr("تم حفظ الرقم السري ✓", "PIN saved ✓"));
+                        kioskChanged();
+                    }
+                })
+                .setNegativeButton(tr("إلغاء", "Cancel"), null)
+                .show();
+    }
+
+    private void kioskChanged() {
+        Kiosk.apply(this);
+        RoomService s = RoomService.instance;
+        if (s != null) s.publishLayout();
+        recreate();
+    }
+
+    /** Colours of the chosen theme (set in onCreate). */
+    private int BG, INK, TITLE, MUTED;
+
+    /** Entities shown on the panel, chosen from a list fetched from Home Assistant. */
+    private void entitySettings(LinearLayout l) {
+        TextView t = text(l, tr("كيانات اللوحة", "Panel entities"), 20);
+        t.setTextColor(TITLE);
+        t.setPadding(0, dp(18), 0, dp(4));
+        if (!Prefs.loggedIn(this)) {
+            text(l, tr("سجّل الدخول أولاً، ثم افتح الإعدادات لاختيار الكيانات من قائمة Home Assistant.", "Sign in first, then open the settings to pick the entities from Home Assistant."), 13).setTextColor(MUTED);
+        } else {
+            text(l, tr("اضغط على أي زر لاختيار الكيان من قائمة Home Assistant. التغيير يظهر على اللوحة فوراً.", "Tap a button to pick the entity from Home Assistant. The panel changes at once."), 13).setTextColor(MUTED);
+            for (final String[] role : Prefs.ROLES) {
+                text(l, roleLabel(role), 15).setTextColor(MUTED);
+                final Button b = new Button(this);
+                b.setAllCaps(false);
+                showEntity(b, role[0]);
+                b.setOnClickListener(new View.OnClickListener() {
+                    public void onClick(View v) { pickEntity(role, b); }
+                });
+                l.addView(b, new LinearLayout.LayoutParams(-1, -2));
+            }
+        }
+        babyName = field(l, tr("اسم الطفل (يظهر في البطاقة)", "Baby's name (shown on the card)"), Prefs.babyName(this), InputType.TYPE_TEXT_VARIATION_NORMAL);
+        birth = field(l, tr("تاريخ الميلاد (سنة-شهر-يوم، مثل 2025-01-31)", "Birth date (year-month-day, e.g. 2025-01-31)"), Prefs.birth(this), InputType.TYPE_TEXT_VARIATION_NORMAL);
+        text(l, tr("الاسم والتاريخ يُحفظان بزر الحفظ في الأعلى.", "The name and date are saved with the save button at the top."), 13).setTextColor(MUTED);
+    }
+
+    // ------------------------------------------------------------------ extra entities
+    /** Entities added by hand; shown in the panel's "More devices" card. */
+    private void extrasSettings(LinearLayout l) {
+        section(l, tr("كيانات إضافية للوحة", "Extra panel entities"));
+        text(l, tr("أضف أي كيان من Home Assistant (مفتاح، ضوء، مروحة، حساس، باب، سكربت…) فيظهر في بطاقة \"أجهزة أخرى\". "
+                + "الضغط عليه في اللوحة يشغّله أو يطفئه. الأقفال تُعرض فقط. الحد الأقصى " + Prefs.MAX_EXTRAS + ".",
+                "Add any Home Assistant entity (switch, light, fan, sensor, door, script…); it shows in the \"More devices\" card. "
+                + "Tapping it on the panel turns it on or off. Locks are shown only. At most " + Prefs.MAX_EXTRAS + "."), 13).setTextColor(MUTED);
+        final JSONArray ex = Prefs.extras(this);
+        for (int i = 0; i < ex.length(); i++) {
+            final int idx = i;
+            JSONObject e = ex.optJSONObject(i);
+            String name = e.optString("name", "");
+            Button b = new Button(this);
+            b.setAllCaps(false);
+            b.setText((name.length() > 0 ? name + "\n" : "") + e.optString("id"));
+            b.setOnClickListener(new View.OnClickListener() {
+                public void onClick(View v) { editExtra(ex, idx); }
+            });
+            l.addView(b, new LinearLayout.LayoutParams(-1, -2));
+        }
+        if (ex.length() == 0) text(l, tr("لا توجد كيانات إضافية بعد.", "No extra entities yet."), 14);
+        if (!Prefs.loggedIn(this)) return;
+        if (ex.length() < Prefs.MAX_EXTRAS) {
+            button(l, tr("➕ إضافة كيان", "➕ Add an entity"), new View.OnClickListener() {
+                public void onClick(final View v) {
+                    v.setEnabled(false);
+                    status.setText(tr("جارٍ جلب القائمة من Home Assistant…", "Getting the list from Home Assistant…"));
+                    new Thread(new Runnable() {
+                        public void run() {
+                            List<JSONObject> items = null;
+                            String err = null;
+                            try { items = EntityList.any(LoginActivity.this); }
+                            catch (HaAuth.AuthException e) { err = e.getMessage(); }
+                            catch (Exception e) { err = tr("تعذّر الاتصال بـ Home Assistant: ", "Cannot reach Home Assistant: ") + e.getMessage(); }
+                            final List<JSONObject> fItems = items;
+                            final String fErr = err;
+                            h.post(new Runnable() {
+                                public void run() {
+                                    v.setEnabled(true);
+                                    status.setText(fErr == null ? "" : fErr);
+                                    if (fErr == null) pickExtra(ex, fItems);
+                                }
+                            });
+                        }
+                    }).start();
+                }
+            });
+        }
+    }
+
+    /** Searchable list of every entity, plus "type the id". */
+    private void pickExtra(final JSONArray ex, final List<JSONObject> items) {
+        LinearLayout box = new LinearLayout(this);
+        box.setOrientation(LinearLayout.VERTICAL);
+        box.setPadding(dp(12), dp(8), dp(12), 0);
+        final EditText search = new EditText(this);
+        search.setHint(tr("بحث (الاسم أو المعرّف)", "Search (name or id)"));
+        search.setSingleLine(true);
+        box.addView(search);
+        final List<String> labels = new ArrayList<>();
+        final List<String> ids = new ArrayList<>();
+        final android.widget.ArrayAdapter<String> ad = new android.widget.ArrayAdapter<>(this, android.R.layout.simple_list_item_1, labels);
+        final Runnable refill = new Runnable() {
+            public void run() {
+                String q = search.getText().toString().trim().toLowerCase(Locale.ROOT);
+                labels.clear(); ids.clear();
+                labels.add(tr("✎ كتابة المعرّف يدوياً", "✎ Type the entity id")); ids.add("");
+                for (JSONObject it : items) {
+                    String id = it.optString("id"), name = it.optString("name");
+                    if (q.length() > 0 && !(id + " " + name).toLowerCase(Locale.ROOT).contains(q)) continue;
+                    if (labels.size() > 300) break;
+                    labels.add(name + "   (" + it.optString("state") + ")\n" + id);
+                    ids.add(id);
+                }
+                ad.notifyDataSetChanged();
+            }
+        };
+        refill.run();
+        android.widget.ListView lv = new android.widget.ListView(this);
+        lv.setAdapter(ad);
+        box.addView(lv, new LinearLayout.LayoutParams(-1, dp(300)));
+        final AlertDialog dlg = new AlertDialog.Builder(this)
+                .setTitle(tr("إضافة كيان للوحة", "Add an entity to the panel"))
+                .setView(box)
+                .setNegativeButton(tr("إلغاء", "Cancel"), null)
+                .create();
+        search.addTextChangedListener(new android.text.TextWatcher() {
+            public void beforeTextChanged(CharSequence s, int a, int b, int c) {}
+            public void onTextChanged(CharSequence s, int a, int b, int c) {}
+            public void afterTextChanged(android.text.Editable e) { refill.run(); }
+        });
+        lv.setOnItemClickListener(new android.widget.AdapterView.OnItemClickListener() {
+            public void onItemClick(android.widget.AdapterView<?> p, View v, int pos, long id) {
+                dlg.dismiss();
+                if (pos == 0) askExtraId(ex);
+                else askExtraName(ex, -1, ids.get(pos), "");
+            }
+        });
+        dlg.show();
+    }
+
+    private void askExtraId(final JSONArray ex) {
+        final EditText in = new EditText(this);
+        in.setHint("switch.fan");
+        in.setSingleLine(true);
+        in.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);
+        new AlertDialog.Builder(this)
+                .setTitle(tr("معرّف الكيان", "Entity id"))
+                .setView(in)
+                .setPositiveButton(tr("التالي", "Next"), new DialogInterface.OnClickListener() {
+                    public void onClick(DialogInterface d, int w) {
+                        String id = in.getText().toString().trim().toLowerCase(Locale.ROOT);
+                        if (!id.matches(Prefs.ENTITY_ID_RE)) {
+                            status.setText(tr("معرّف غير صحيح: ", "Not a valid entity id: ") + id);
+                            return;
+                        }
+                        askExtraName(ex, -1, id, "");
+                    }
+                })
+                .setNegativeButton(tr("إلغاء", "Cancel"), null)
+                .show();
+    }
+
+    /** Asks for an optional display name, then saves (idx -1 = add). */
+    private void askExtraName(final JSONArray ex, final int idx, final String id, String current) {
+        final EditText in = new EditText(this);
+        in.setText(current);
+        in.setHint(tr("اتركه فارغاً لاستعمال اسم Home Assistant", "Leave empty to use the Home Assistant name"));
+        in.setSingleLine(true);
+        new AlertDialog.Builder(this)
+                .setTitle(tr("الاسم على اللوحة (اختياري)", "Name on the panel (optional)"))
+                .setMessage(id)
+                .setView(in)
+                .setPositiveButton(tr("حفظ", "Save"), new DialogInterface.OnClickListener() {
+                    public void onClick(DialogInterface d, int w) {
+                        try {
+                            JSONObject e = new JSONObject().put("id", id).put("name", in.getText().toString().trim());
+                            if (idx < 0) ex.put(e); else ex.put(idx, e);
+                            saveExtras(ex);
+                        } catch (Exception ignored) {}
+                    }
+                })
+                .setNegativeButton(tr("إلغاء", "Cancel"), null)
+                .show();
+    }
+
+    private void editExtra(final JSONArray ex, final int idx) {
+        final JSONObject e = ex.optJSONObject(idx);
+        String[] opts = idx > 0
+                ? new String[]{tr("تغيير الاسم", "Rename"), tr("حذف من اللوحة", "Remove from the panel"), tr("نقل إلى الأعلى", "Move up")}
+                : new String[]{tr("تغيير الاسم", "Rename"), tr("حذف من اللوحة", "Remove from the panel")};
+        new AlertDialog.Builder(this)
+                .setTitle(e.optString("id"))
+                .setItems(opts, new DialogInterface.OnClickListener() {
+                    public void onClick(DialogInterface d, int which) {
+                        try {
+                            if (which == 0) { askExtraName(ex, idx, e.optString("id"), e.optString("name")); return; }
+                            JSONArray out = new JSONArray();
+                            for (int i = 0; i < ex.length(); i++) {
+                                if (which == 1 && i == idx) continue;
+                                if (which == 2 && i == idx - 1) { out.put(ex.get(idx)); out.put(ex.get(i)); i++; continue; }
+                                out.put(ex.get(i));
+                            }
+                            saveExtras(out);
+                        } catch (Exception ignored) {}
+                    }
+                })
+                .setNegativeButton(tr("إلغاء", "Cancel"), null)
+                .show();
+    }
+
+    private void saveExtras(JSONArray ex) {
+        String err = Prefs.setExtras(this, ex);
+        if (err != null) { status.setText(err); return; }
+        RoomService.Ui u = RoomService.ui;
+        if (u != null) u.reloadPage();
+        RoomService s = RoomService.instance;
+        if (s != null) s.publishLayout();
+        recreate();
+    }
+
+    private void showEntity(Button b, String role) {
+        String id = Prefs.entity(this, role);
+        b.setText(id.length() == 0 ? tr("— لم يُختر بعد —", "— not chosen yet —") : id);
+    }
+
+    private void pickEntity(final String[] role, final Button b) {
+        b.setEnabled(false);
+        b.setText(tr("جارٍ جلب القائمة من Home Assistant…", "Getting the list from Home Assistant…"));
+        new Thread(new Runnable() {
+            public void run() {
+                String err = null;
+                final List<String[]> items = new ArrayList<>();   // {id, label}
+                try {
+                    JSONArray all = HaAuth.states(LoginActivity.this);
+                    List<String[]> loose = new ArrayList<>();
+                    for (int i = 0; i < all.length(); i++) {
+                        JSONObject e = all.getJSONObject(i);
+                        String id = e.getString("entity_id");
+                        if (!id.startsWith(role[2] + ".")) continue;
+                        JSONObject a = e.optJSONObject("attributes");
+                        String fn = a == null ? "" : a.optString("friendly_name", "");
+                        String dc = a == null ? "" : a.optString("device_class", "");
+                        String unit = a == null ? "" : a.optString("unit_of_measurement", "");
+                        String label = (fn.length() > 0 ? fn : id) + "   (" + e.optString("state") + (unit.length() > 0 ? " " + unit : "") + ")\n" + id;
+                        if (role[3].length() == 0 || role[3].equals(dc)) items.add(new String[]{id, label});
+                        else loose.add(new String[]{id, label});
+                    }
+                    if (items.isEmpty()) items.addAll(loose);
+                    Collections.sort(items, new Comparator<String[]>() {
+                        int rank(String id) {
+                            String x = id.toLowerCase(Locale.ROOT);
+                            return x.contains("nursery") || x.contains("baby") || x.contains("bedroom") ? 0 : 1;
+                        }
+                        public int compare(String[] p, String[] q) {
+                            int r = rank(p[0]) - rank(q[0]);
+                            return r != 0 ? r : p[0].compareTo(q[0]);
+                        }
+                    });
+                } catch (HaAuth.AuthException e) {
+                    err = e.getMessage();
+                } catch (Exception e) {
+                    err = tr("تعذّر الاتصال بـ Home Assistant: ", "Cannot reach Home Assistant: ") + e.getMessage();
+                }
+                final String fErr = err;
+                h.post(new Runnable() {
+                    public void run() {
+                        b.setEnabled(true);
+                        showEntity(b, role[0]);
+                        if (fErr != null) { status.setText(fErr); return; }
+                        showPicker(role, b, items);
+                    }
+                });
+            }
+        }).start();
+    }
+
+    private void showPicker(final String[] role, final Button b, final List<String[]> items) {
+        final boolean optional = "light".equals(role[0]);
+        final List<String> labels = new ArrayList<>();
+        labels.add(tr("✎ كتابة المعرّف يدوياً", "✎ Type the entity id"));
+        if (optional) labels.add(tr("— بدون (إخفاء أزرار الضوء) —", "— None (hide the light buttons) —"));
+        for (String[] it : items) labels.add(it[1]);
+        final int skip = optional ? 2 : 1;
+        new AlertDialog.Builder(this)
+                .setTitle(roleLabel(role))
+                .setItems(labels.toArray(new String[0]), new DialogInterface.OnClickListener() {
+                    public void onClick(DialogInterface d, int which) {
+                        if (which == 0) { typeEntity(role, b); return; }
+                        if (optional && which == 1) { chooseEntity(role[0], "", b); return; }
+                        chooseEntity(role[0], items.get(which - skip)[0], b);
+                    }
+                })
+                .setNegativeButton(tr("إلغاء", "Cancel"), null)
+                .show();
+    }
+
+    private void typeEntity(final String[] role, final Button b) {
+        final EditText e = new EditText(this);
+        e.setText(Prefs.entity(this, role[0]));
+        e.setSingleLine(true);
+        e.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_URI);
+        new AlertDialog.Builder(this)
+                .setTitle(roleLabel(role))
+                .setView(e)
+                .setPositiveButton(tr("حفظ", "Save"), new DialogInterface.OnClickListener() {
+                    public void onClick(DialogInterface d, int w) { chooseEntity(role[0], e.getText().toString().trim(), b); }
+                })
+                .setNegativeButton(tr("إلغاء", "Cancel"), null)
+                .show();
+    }
+
+    private void chooseEntity(String role, String id, Button b) {
+        Prefs.setEntity(this, role, id);
+        showEntity(b, role);
+        status.setText(tr("تم الحفظ ✓", "Saved ✓"));
+        RoomService.Ui u = RoomService.ui;
+        if (u != null) u.reloadPage();
+    }
+
+    /** What the panel shows, screensaver and pick-up — applied at once and reported to Home Assistant. */
+    private void displaySettings(LinearLayout l) {
+        TextView t = text(l, tr("ما يظهر على الشاشة", "What the screen shows"), 20);
+        t.setTextColor(TITLE);
+        t.setPadding(0, dp(18), 0, dp(4));
+        text(l, tr("يمكن التحكم بها أيضاً من Home Assistant (مفاتيح Show … في جهاز ESPHome).", "Also controllable from Home Assistant (the Show … switches of the ESPHome device)."), 13).setTextColor(MUTED);
+        for (int i = 0; i < Prefs.ELEMENTS.length; i++) {
+            final String key = Prefs.ELEMENTS[i];
+            check(l, Prefs.elementName(this, i), Prefs.shown(this, key), new CompoundButton.OnCheckedChangeListener() {
+                public void onCheckedChanged(CompoundButton b, boolean on) { Prefs.setShown(LoginActivity.this, key, on); layoutChanged(); }
+            });
+        }
+        t = text(l, tr("شاشة التوقف", "Screensaver"), 20);
+        t.setTextColor(TITLE);
+        t.setPadding(0, dp(18), 0, dp(4));
+        check(l, tr("تشغيل شاشة التوقف (وجه طفل متحرك مع الساعة والحرارة، وإضاءة أخفض)", "Use the screensaver (clock and temperature, with a dimmer screen)"), Prefs.saver(this),
+                new CompoundButton.OnCheckedChangeListener() {
+                    public void onCheckedChanged(CompoundButton b, boolean on) { Prefs.setSaver(LoginActivity.this, on); layoutChanged(); }
+                });
+        saverStyleSettings(l);
+        LinearLayout row = new LinearLayout(this);
+        row.setGravity(Gravity.CENTER_VERTICAL);
+        final TextView mins = new TextView(this);
+        mins.setTextColor(INK);
+        mins.setTextSize(16);
+        mins.setPadding(dp(12), 0, dp(12), 0);
+        final Runnable showMins = new Runnable() {
+            public void run() { mins.setText(tr("تظهر بعد ", "Shows after ") + Math.round(Prefs.saverMinutes(LoginActivity.this)) + tr(" دقيقة بلا لمس", " min without touch")); }
+        };
+        showMins.run();
+        Button minus = new Button(this), plus = new Button(this);
+        minus.setText("−");
+        plus.setText("+");
+        View.OnClickListener step = new View.OnClickListener() {
+            public void onClick(View v) {
+                float m = Prefs.saverMinutes(LoginActivity.this) + (v.getTag() == null ? -1 : 1);
+                Prefs.setSaverMinutes(LoginActivity.this, Math.max(1, Math.min(30, m)));
+                showMins.run();
+                layoutChanged();
+            }
+        };
+        plus.setTag("+");
+        minus.setOnClickListener(step);
+        plus.setOnClickListener(step);
+        row.addView(plus);
+        row.addView(mins);
+        row.addView(minus);
+        l.addView(row);
+        check(l, tr("إظهار اللوحة عند حمل الهاتف أو تحريكه (حتى في وضع الليل)", "Show the panel when the phone is picked up or moved (also at night)"), Prefs.wakeOnPickup(this),
+                new CompoundButton.OnCheckedChangeListener() {
+                    public void onCheckedChanged(CompoundButton b, boolean on) { Prefs.setWakeOnPickup(LoginActivity.this, on); layoutChanged(); }
+                });
+    }
+
+    /** Cry detector: on/off, sensitivity, auto-soothe. */
+    private void crySettings(LinearLayout l) {
+        TextView t = text(l, tr("👂 كاشف البكاء", "👂 Cry detector"), 20);
+        t.setTextColor(TITLE);
+        t.setPadding(0, dp(18), 0, dp(4));
+        text(l, tr("يستمع الهاتف إلى الغرفة ويخبر Home Assistant عندما يبكي الطفل. الصوت يُحلَّل داخل الهاتف فقط، ولا يُسجَّل ولا يُرسل.",
+                "The phone listens to the room and tells Home Assistant when the baby cries. The sound is analysed on the phone only; it is never recorded or sent."), 13).setTextColor(MUTED);
+        check(l, tr("تشغيل كاشف البكاء (يحتاج إذن الميكروفون)", "Turn on the cry detector (needs the microphone permission)"), Prefs.cryOn(this),
+                new CompoundButton.OnCheckedChangeListener() {
+                    public void onCheckedChanged(CompoundButton b, boolean on) {
+                        Prefs.setCryOn(LoginActivity.this, on);
+                        if (on && !CryDetector.permitted(LoginActivity.this) && Build.VERSION.SDK_INT >= 23) {
+                            requestPermissions(new String[]{android.Manifest.permission.RECORD_AUDIO}, 7);
+                        }
+                        cryChanged();
+                    }
+                });
+        LinearLayout row = new LinearLayout(this);
+        row.setGravity(Gravity.CENTER_VERTICAL);
+        final TextView val = new TextView(this);
+        val.setTextSize(16);
+        val.setTextColor(INK);
+        val.setPadding(dp(12), 0, dp(12), 0);
+        final Runnable show = new Runnable() {
+            public void run() {
+                val.setText(tr("الحساسية: ", "Sensitivity: ") + Prefs.crySensitivity(LoginActivity.this)
+                        + tr(" من 10 (أعلى = يلتقط البكاء الخفيف)", " of 10 (higher = also soft crying)"));
+            }
+        };
+        show.run();
+        Button minus = new Button(this), plus = new Button(this);
+        minus.setText("−");
+        plus.setText("+");
+        View.OnClickListener step = new View.OnClickListener() {
+            public void onClick(View v) {
+                Prefs.setCrySensitivity(LoginActivity.this, Prefs.crySensitivity(LoginActivity.this) + (v.getTag() == null ? -1 : 1));
+                show.run();
+                cryChanged();
+            }
+        };
+        plus.setTag("+");
+        minus.setOnClickListener(step);
+        plus.setOnClickListener(step);
+        row.addView(plus);
+        row.addView(val);
+        row.addView(minus);
+        l.addView(row);
+        check(l, tr("تهدئة تلقائية: عند البكاء يعمل آخر صوت نوم لمدة 30 دقيقة (إن لم يكن صوت يعمل)",
+                "Auto soothe: when crying starts, play the last sleep sound for 30 minutes (if nothing is playing)"), Prefs.autoSoothe(this),
+                new CompoundButton.OnCheckedChangeListener() {
+                    public void onCheckedChanged(CompoundButton b, boolean on) { Prefs.setAutoSoothe(LoginActivity.this, on); cryChanged(); }
+                });
+        text(l, tr("يتوقف الكاشف مؤقتاً أثناء تشغيل الموسيقى أو نبض القلب أو الأذان أو الكلام من الهاتف، لأنها تشبه البكاء. أصوات الضجيج والمطر والأمواج لا تؤثر عليه.",
+                "The detector pauses while the phone plays music, the heartbeat, the adhan or speech, because they sound like crying. Noise, rain and wave sounds do not affect it."), 12).setTextColor(MUTED);
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults) {
+        cryChanged();
+        if (!CryDetector.permitted(this)) {
+            status.setText(tr("بدون إذن الميكروفون لا يعمل كاشف البكاء. اسمح به من إعدادات أندرويد > التطبيقات > غرفة طفلي > الأذونات.",
+                    "Without the microphone permission the cry detector cannot work. Allow it in Android settings > Apps > Baby's Room > Permissions."));
+        }
+    }
+
+    private void cryChanged() {
+        RoomService s = RoomService.instance;
+        if (s != null) s.cryConfigChanged();
+    }
+
+    /** Language of the app, the panel and the setup wizard. */
+    private void languageSettings(LinearLayout l) {
+        TextView t = text(l, "اللغة · Language", 20);
+        t.setTextColor(TITLE);
+        t.setPadding(0, dp(12), 0, dp(4));
+        LinearLayout row = new LinearLayout(this);
+        final String[] codes = {"ar", "en"};
+        for (int i = 0; i < 2; i++) {
+            final String code = codes[i];
+            Button b = new Button(this);
+            b.setAllCaps(false);
+            boolean cur = code.equals(Prefs.lang(this));
+            b.setText((cur ? "✓ " : "") + Prefs.LANG_OPTIONS[i]);
+            b.setEnabled(!cur);
+            b.setOnClickListener(new View.OnClickListener() {
+                public void onClick(View v) { setLanguage(code); }
+            });
+            row.addView(b, new LinearLayout.LayoutParams(0, -2, 1));
+        }
+        l.addView(row);
+    }
+
+    private void setLanguage(String code) {
+        Prefs.setLang(this, code);
+        RoomService s = RoomService.instance;
+        if (s != null) { s.publishLayout(); s.updateNotification(); }
+        RoomService.Ui u = RoomService.ui;
+        if (u != null) u.applyLanguage();
+        recreate();
+    }
+
+    /** Colour theme of the panel, screensavers, web page and this screen. */
+    private void themeSettings(LinearLayout l) {
+        section(l, tr("الثيم", "Theme"));
+        final Button b = new Button(this);
+        b.setAllCaps(false);
+        b.setText("🎨 " + Prefs.themeName(this, Prefs.themeIndex(this)) + "  ▾");
+        b.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) {
+                String[] names = new String[Prefs.THEMES.length];
+                for (int i = 0; i < names.length; i++) names[i] = Prefs.themeName(LoginActivity.this, i);
+                new AlertDialog.Builder(LoginActivity.this)
+                        .setTitle(tr("ثيم التطبيق", "App theme"))
+                        .setSingleChoiceItems(names, Prefs.themeIndex(LoginActivity.this), new DialogInterface.OnClickListener() {
+                            public void onClick(DialogInterface d, int which) {
+                                d.dismiss();
+                                RoomService s = RoomService.instance;
+                                if (s != null) s.onSelectCommand(s.themeSel, Prefs.THEME_NAMES_EN[which]);
+                                else Prefs.setTheme(LoginActivity.this, Prefs.THEMES[which]);
+                                h.postDelayed(new Runnable() { public void run() { recreate(); } }, 200);
+                            }
+                        })
+                        .setNegativeButton(tr("إلغاء", "Cancel"), null)
+                        .show();
+            }
+        });
+        l.addView(b, new LinearLayout.LayoutParams(-1, -2));
+    }
+
+    /** ESPHome encryption key: shown here to paste in Home Assistant. */
+    private void encryptionSettings(LinearLayout l) {
+        section(l, tr("تشفير ESPHome", "ESPHome encryption"));
+        final boolean on = Prefs.encryption(this);
+        if (on) {
+            text(l, tr("مفعّل 🔒. عند إضافة الجهاز في Home Assistant (أو عندما يطلب المفتاح) الصق هذا المفتاح:",
+                    "On 🔒. When adding the device in Home Assistant (or when it asks for the key), paste this key:"), 14);
+            TextView k = text(l, Prefs.apiKey(this), 15);
+            k.setTextIsSelectable(true);
+            k.setTypeface(android.graphics.Typeface.MONOSPACE);
+            if (Build.VERSION.SDK_INT >= 17) k.setTextDirection(View.TEXT_DIRECTION_LTR);
+            k.setBackgroundColor(Color.WHITE);
+            k.setTextColor(Color.rgb(0x33, 0x33, 0x33));
+            k.setPadding(dp(8), dp(8), dp(8), dp(8));
+            button(l, tr("نسخ المفتاح", "Copy the key"), new View.OnClickListener() {
+                public void onClick(View v) {
+                    android.content.ClipboardManager cm = (android.content.ClipboardManager) getSystemService(CLIPBOARD_SERVICE);
+                    cm.setPrimaryClip(android.content.ClipData.newPlainText("ESPHome key", Prefs.apiKey(LoginActivity.this)));
+                    status.setText(tr("تم نسخ المفتاح ✓", "Key copied ✓"));
+                }
+            });
+            button(l, tr("إنشاء مفتاح جديد", "Make a new key"), new View.OnClickListener() {
+                public void onClick(View v) {
+                    confirm(tr("سيتوقف اتصال Home Assistant حتى تلصق المفتاح الجديد فيه. متابعة؟",
+                            "Home Assistant disconnects until you paste the new key in it. Continue?"), new Runnable() {
+                        public void run() {
+                            Prefs.setApiKey(LoginActivity.this, com.babyroom.panel.esphome.Noise.newKeyBase64());
+                            encryptionChanged();
+                        }
+                    });
+                }
+            });
+        } else {
+            text(l, tr("متوقف: الاتصال مع Home Assistant غير مشفّر (اترك حقل المفتاح فارغاً فيه).",
+                    "Off: the connection to Home Assistant is not encrypted (leave the key empty there)."), 14);
+        }
+        check(l, tr("تشفير الاتصال مع Home Assistant (موصى به)", "Encrypt the connection to Home Assistant (recommended)"), on,
+                new CompoundButton.OnCheckedChangeListener() {
+                    public void onCheckedChanged(CompoundButton b, boolean v) {
+                        Prefs.setEncryption(LoginActivity.this, v);
+                        encryptionChanged();
+                    }
+                });
+    }
+
+    private void encryptionChanged() {
+        RoomService s = RoomService.instance;
+        if (s != null) s.applyEncryption();
+        recreate();
+    }
+
+    /** Web settings page: address and access code. */
+    private void webSettings(LinearLayout l) {
+        section(l, tr("صفحة الإعدادات على الويب", "Web settings page"));
+        final RoomService s = RoomService.instance;
+        boolean on = Prefs.webEnabled(this);
+        if (on) {
+            int port = s == null || s.webPort() == 0 ? Prefs.WEB_PORT : s.webPort();
+            String ip = AppSettings.wifiIp(this);
+            text(l, tr("افتح من أي جهاز على شبكة البيت:", "Open from any device on the home network:"), 14);
+            TextView u = text(l, "http://" + (ip.length() > 0 ? ip : "<IP>") + ":" + port, 17);
+            u.setTextIsSelectable(true);
+            u.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
+            if (Build.VERSION.SDK_INT >= 17) u.setTextDirection(View.TEXT_DIRECTION_LTR);
+            TextView c = text(l, tr("رمز الدخول: ", "Access code: ") + Prefs.webCode(this), 17);
+            c.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
+            c.setTextColor(TITLE);
+            button(l, tr("رمز دخول جديد", "New access code"), new View.OnClickListener() {
+                public void onClick(View v) {
+                    Prefs.newWebCode(LoginActivity.this);
+                    if (s != null) s.startWeb();   // ends the open web sessions
+                    recreate();
+                }
+            });
+        }
+        check(l, tr("تشغيل صفحة الإعدادات على الويب", "Turn on the web settings page"), on, new CompoundButton.OnCheckedChangeListener() {
+            public void onCheckedChanged(CompoundButton b, boolean v) {
+                Prefs.setWebEnabled(LoginActivity.this, v);
+                if (s != null) s.startWeb();
+                recreate();
+            }
+        });
+    }
+
+    private void section(LinearLayout l, String title) {
+        TextView t = text(l, title, 20);
+        t.setTextColor(TITLE);
+        t.setPadding(0, dp(18), 0, dp(4));
+    }
+
+    private void confirm(String msg, final Runnable yes) {
+        new AlertDialog.Builder(this).setMessage(msg)
+                .setPositiveButton(tr("متابعة", "Continue"), new DialogInterface.OnClickListener() {
+                    public void onClick(DialogInterface d, int w) { yes.run(); }
+                })
+                .setNegativeButton(tr("إلغاء", "Cancel"), null)
+                .show();
+    }
+
+    /** Which screensaver design is shown (also a select in Home Assistant). */
+    private void saverStyleSettings(LinearLayout l) {
+        final Button b = new Button(this);
+        b.setAllCaps(false);
+        final Runnable show = new Runnable() {
+            public void run() {
+                b.setText(tr("التصميم: ", "Design: ") + Prefs.saverName(LoginActivity.this, Prefs.saverIndex(Prefs.saverStyle(LoginActivity.this))) + "  ▾");
+            }
+        };
+        show.run();
+        b.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) {
+                String[] names = new String[Prefs.SAVER_STYLES.length];
+                for (int i = 0; i < names.length; i++) names[i] = Prefs.saverName(LoginActivity.this, i);
+                new AlertDialog.Builder(LoginActivity.this)
+                        .setTitle(tr("تصميم شاشة التوقف", "Screensaver design"))
+                        .setSingleChoiceItems(names, Prefs.saverIndex(Prefs.saverStyle(LoginActivity.this)), new DialogInterface.OnClickListener() {
+                            public void onClick(DialogInterface d, int which) {
+                                Prefs.setSaverStyle(LoginActivity.this, Prefs.SAVER_STYLES[which]);
+                                show.run();
+                                layoutChanged();
+                                d.dismiss();
+                            }
+                        })
+                        .setNegativeButton(tr("إلغاء", "Cancel"), null)
+                        .show();
+            }
+        });
+        l.addView(b, new LinearLayout.LayoutParams(-1, -2));
+        button(l, tr("معاينة شاشة التوقف الآن", "Preview the screensaver now"), new View.OnClickListener() {
+            public void onClick(View v) {
+                startActivity(new Intent(LoginActivity.this, MainActivity.class).putExtra("saver", true)
+                        .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP | Intent.FLAG_ACTIVITY_NEW_TASK));
+                finish();
+            }
+        });
+        text(l, tr("صورة الطفل تُقرأ من /config/www/baby_photo.jpg في Home Assistant؛ إن لم توجد يظهر وجه الطفل.",
+                "The baby photo is read from /config/www/baby_photo.jpg in Home Assistant; without it the baby face is shown."), 13)
+                .setTextColor(MUTED);
+    }
+
+    private String roleLabel(String[] role) {
+        for (int i = 0; i < Prefs.ROLES.length; i++) if (Prefs.ROLES[i] == role) return Prefs.roleName(this, i);
+        return role[1];
+    }
+
+    private String tr(String ar, String en) { return Prefs.tr(this, ar, en); }
+
+    private void layoutChanged() {
+        RoomService s = RoomService.instance;
+        if (s != null) s.publishLayout();
+        RoomService.Ui u = RoomService.ui;
+        if (u != null) u.applyLayout();
+    }
+
+    private CheckBox check(LinearLayout l, String label, boolean on, CompoundButton.OnCheckedChangeListener cl) {
+        CheckBox c = new CheckBox(this);
+        c.setText(label);
+        c.setTextColor(INK);
+        c.setTextSize(16);
+        c.setChecked(on);
+        c.setOnCheckedChangeListener(cl);
+        l.addView(c);
+        return c;
+    }
+
+    private final Runnable refreshInfo = new Runnable() {
+        public void run() {
+            RoomService s = RoomService.instance;
+            String ip = wifiIp();
+            boolean exempt = true;
+            if (Build.VERSION.SDK_INT >= 23) {
+                PowerManager pm = (PowerManager) getSystemService(POWER_SERVICE);
+                exempt = pm.isIgnoringBatteryOptimizations(getPackageName());
+            }
+            info.setText(tr("عنوان الهاتف: ", "Phone address: ") + ip + tr("   منفذ ESPHome: ", "   ESPHome port: ") + (s == null || s.port == 0 ? Prefs.API_PORT : s.port)
+                    + tr("\nاسم الجهاز (ESPHome): ", "\nDevice name (ESPHome): ") + Prefs.slug(Prefs.deviceName(LoginActivity.this))
+                    + tr("\nاتصالات Home Assistant: ", "\nHome Assistant connections: ") + (s == null ? tr("الخدمة متوقفة", "service stopped") : String.valueOf(s.clientCount()))
+                    + tr("\nتحسين البطارية: ", "\nBattery optimization: ") + (exempt ? tr("متوقف ✓", "off ✓") : tr("يعمل ✗ (أوقفه بالزر أدناه)", "on ✗ (turn it off with the button below)"))
+                    + (Compat.needsOverlayPermission() ? tr("\nالظهور فوق التطبيقات: ", "\nDisplay over other apps: ")
+                       + (Compat.canOpenFromBackground(LoginActivity.this) ? tr("مسموح ✓", "allowed ✓") : tr("غير مسموح ✗ (اسمح به بالزر أدناه)", "not allowed ✗ (allow it with the button below)")) : ""));
+            h.postDelayed(this, 3000);
+        }
+    };
+
+    @Override
+    protected void onDestroy() {
+        h.removeCallbacksAndMessages(null);
+        super.onDestroy();
+    }
+
+    private void submit() {
+        final String base = url.getText().toString().trim().replaceAll("/+$", "");
+        final String u = user.getText().toString().trim();
+        final String pw = pass.getText().toString();
+        final String n = name.getText().toString().trim().length() == 0 ? Prefs.DEFAULT_NAME : name.getText().toString().trim();
+        final String pgFinal = page.getText().toString().trim();
+        if (!base.startsWith("http://") && !base.startsWith("https://")) {
+            status.setText(tr("العنوان يجب أن يبدأ بـ http://", "The address must start with http://"));
+            return;
+        }
+        if (babyName != null) {
+            String bd = birth.getText().toString().trim();
+            if (!bd.matches("\\d{4}-\\d{1,2}-\\d{1,2}")) {
+                status.setText(tr("تاريخ الميلاد بهذا الشكل: 2025-01-31", "Write the birth date like this: 2025-01-31"));
+                return;
+            }
+            String bn = babyName.getText().toString().trim();
+            Prefs.setBaby(this, bn, bd);
+        }
+        final boolean nameChanged = !n.equals(Prefs.deviceName(this));
+        final boolean urlChanged = !Prefs.origin(base).equals(Prefs.origin(Prefs.baseUrl(this)));
+
+        if (pw.length() == 0 && Prefs.loggedIn(this) && !urlChanged) {
+            Prefs.saveSettings(this, base, pgFinal, n);
+            done(nameChanged);
+            return;
+        }
+        if (u.length() == 0 || pw.length() == 0) {
+            status.setText(tr("اكتب اسم المستخدم وكلمة المرور", "Enter the username and password"));
+            return;
+        }
+        status.setText(tr("جارٍ تسجيل الدخول…", "Signing in…"));
+        go.setEnabled(false);
+        new Thread(new Runnable() {
+            public void run() {
+                String err = null, auth = null;
+                try { auth = HaAuth.login(base, u, pw); }
+                catch (HaAuth.AuthException e) { err = e.getMessage(); }
+                catch (Exception e) { err = tr("تعذّر الاتصال بـ Home Assistant: ", "Cannot reach Home Assistant: ") + e.getMessage(); }
+                final String fErr = err, fAuth = auth;
+                h.post(new Runnable() {
+                    public void run() {
+                        go.setEnabled(true);
+                        if (fErr != null) { status.setText(fErr); return; }
+                        Prefs.saveSettings(LoginActivity.this, base, pgFinal, n);
+                        Prefs.setAuth(LoginActivity.this, fAuth);
+                        pass.setText("");
+                        done(nameChanged);
+                    }
+                });
+            }
+        }).start();
+    }
+
+    private void done(boolean restartService) {
+        if (restartService) RoomService.restart(this);
+        RoomService.Ui u = RoomService.ui;
+        if (u != null) u.reloadPage();
+        startActivity(new Intent(this, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_NEW_TASK));
+        finish();
+    }
+
+    private void askBatteryExemption() {
+        if (Build.VERSION.SDK_INT < 23) {
+            status.setText(tr("أندرويد 5 لا يحتاج هذا الإعداد", "Android 5 does not need this setting"));
+            return;
+        }
+        try {
+            startActivity(new Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS)
+                    .setData(Uri.parse("package:" + getPackageName())));
+        } catch (Exception e) {
+            startActivity(new Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS));
+        }
+    }
+
+    @SuppressWarnings("deprecation")
+    private String wifiIp() {
+        String ip = Compat.localIp(this);
+        return ip.length() > 0 ? ip : tr("غير متصل بالشبكة", "Not on the network");
+    }
+
+    // ------------------------------------------------------------------ tiny UI helpers
+    private int dp(int v) { return (int) (v * getResources().getDisplayMetrics().density); }
+
+    private TextView text(LinearLayout l, String s, int sp) {
+        TextView t = new TextView(this);
+        t.setText(s);
+        t.setTextSize(sp);
+        t.setTextColor(INK);
+        t.setGravity(Gravity.START);
+        t.setPadding(0, dp(6), 0, dp(6));
+        l.addView(t);
+        return t;
+    }
+
+    private EditText field(LinearLayout l, String label, String value, int variation) {
+        text(l, label, 15).setTextColor(MUTED);
+        EditText e = new EditText(this);
+        e.setText(value);
+        e.setSingleLine(true);
+        e.setTextColor(INK);
+        e.setInputType(InputType.TYPE_CLASS_TEXT | variation);
+        if (Build.VERSION.SDK_INT >= 17) e.setTextDirection(View.TEXT_DIRECTION_LTR);
+        l.addView(e);
+        return e;
+    }
+
+    private Button button(LinearLayout l, String s, View.OnClickListener cl) {
+        Button b = new Button(this);
+        b.setText(s);
+        b.setOnClickListener(cl);
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, -2);
+        lp.topMargin = dp(8);
+        l.addView(b, lp);
+        return b;
+    }
+}

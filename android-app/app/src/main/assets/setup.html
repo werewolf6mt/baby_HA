@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>إعداد غرفة طفلي</title>
+<!--
+  معالج الإعداد بعد أول تثبيت لتطبيق "غرفة طفلي". صفحة داخل التطبيق (assets/setup.html)،
+  تتصل بالتطبيق عبر window.SetupApp (SetupActivity.java). مصمّمة للهاتف بالعرض (640×360).
+  JavaScript قديم (ES5) ليعمل على WebView في أندرويد 6.
+-->
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; -webkit-user-select: none; user-select: none;
+    font-family: "Baloo Bhaijaan 2", "Noto Sans Arabic", "Roboto", sans-serif; color: #6B2D4A;
+    background: #FFDCE8; background: linear-gradient(180deg, #FFDCE8 0%, #FFF1F6 45%, #F0E2FF 100%); }
+  * { box-sizing: border-box; }
+  #wrap { display: -webkit-flex; display: flex; height: 100%; padding: 8px; }
+
+  /* قائمة الخطوات */
+  #steps { width: 150px; -webkit-flex: none; flex: none; padding: 4px 2px; overflow: hidden; }
+  .st { display: -webkit-flex; display: flex; -webkit-align-items: center; align-items: center; padding: 3px 6px; margin-bottom: 2px;
+    border-radius: 12px; font-size: 12px; color: #A0708A; }
+  .st .n { width: 22px; height: 22px; border-radius: 50%; background: rgba(255,255,255,.7); text-align: center; line-height: 22px;
+    font-size: 12px; margin-left: 6px; -webkit-flex: none; flex: none; }
+  .st.on { background: rgba(255,255,255,.85); color: #7A1F47; font-weight: 700; box-shadow: 0 3px 10px rgba(214,90,140,.15); }
+  .st.on .n { background: linear-gradient(135deg, #F27BA5, #C79BF2); color: #fff; }
+  .st.ok .n { background: #8FD6AE; color: #fff; }
+
+  /* البطاقة */
+  #card { -webkit-flex: 1; flex: 1; min-width: 0; margin-right: 8px; background: rgba(255,255,255,.86); border: 2px solid #fff;
+    border-radius: 24px; box-shadow: 0 8px 22px rgba(214,90,140,.16); display: -webkit-flex; display: flex;
+    -webkit-flex-direction: column; flex-direction: column; overflow: hidden; }
+  #body { -webkit-flex: 1; flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 12px 16px 6px; }
+  #foot { -webkit-flex: none; flex: none; display: -webkit-flex; display: flex; padding: 8px 12px; border-top: 1px solid #F7D5E2; }
+  h1 { font-size: 20px; margin: 0 0 4px; color: #7A1F47; }
+  .sub { font-size: 13px; line-height: 1.55; margin: 0 0 8px; color: #8A4566; }
+  .page { display: none; }
+  .page.on { display: block; }
+
+  .btn { display: inline-block; padding: 9px 18px; border-radius: 14px; font-weight: 700; font-size: 14px; text-align: center;
+    background: #fff; color: #6B2D4A; border: 2px solid #F7C6D9; }
+  .btn.main { background: #F07EB0; background: linear-gradient(135deg, #F27BA5, #C79BF2); color: #fff; border-color: transparent; }
+  .btn.dis { opacity: .45; }
+  .btn:active { -webkit-transform: scale(.96); transform: scale(.96); }
+  .grow { -webkit-flex: 1; flex: 1; }
+  .row { display: -webkit-flex; display: flex; -webkit-align-items: center; align-items: center; }
+  .cols { display: -webkit-flex; display: flex; margin: 0 -6px; }
+  .cols > div { -webkit-flex: 1; flex: 1; margin: 0 6px; min-width: 0; }
+
+  label { display: block; font-size: 12px; font-weight: 700; margin: 6px 0 2px; }
+  input[type=text], input[type=url], input[type=password], input[type=date], input[type=tel], input[type=search] {
+    width: 100%; font-size: 15px; padding: 7px 10px; border: 2px solid #F7C6D9; border-radius: 12px; background: #fff;
+    color: #4A2236; font-family: inherit; }
+  input.ltr { direction: ltr; text-align: left; }
+  .msg { font-size: 13px; min-height: 18px; margin-top: 6px; }
+  .msg.err { color: #C2185B; } .msg.good { color: #1F6B43; font-weight: 700; }
+  .hint { font-size: 12px; line-height: 1.55; background: #FFF6FA; border-radius: 12px; padding: 7px 10px; margin-top: 8px; }
+  code, .code { direction: ltr; unicode-bidi: embed; font-family: monospace; background: #fff; border: 1px solid #F7C6D9;
+    border-radius: 8px; padding: 1px 6px; font-size: 12px; }
+  .code { display: block; padding: 7px 9px; margin: 6px 0; text-align: left; word-break: break-all; -webkit-user-select: text; user-select: text; }
+
+  /* الترحيب */
+  .welcome { text-align: center; padding-top: 4px; }
+  .face { display: inline-block; position: relative; width: 96px; height: 96px; border-radius: 50%; background: #FFF0F5;
+    border: 4px solid #fff; box-shadow: 0 8px 20px rgba(150,50,95,.22); font-size: 60px; line-height: 88px;
+    -webkit-animation: rock 3.2s ease-in-out infinite; animation: rock 3.2s ease-in-out infinite; }
+  .face .bow { position: absolute; top: -8px; right: -2px; font-size: 32px; line-height: 1;
+    -webkit-animation: wiggle 1.6s ease-in-out infinite; animation: wiggle 1.6s ease-in-out infinite; }
+  @-webkit-keyframes rock { 0%,100% { -webkit-transform: rotate(-8deg); } 25% { -webkit-transform: translateY(-7px); }
+    50% { -webkit-transform: rotate(8deg); } 75% { -webkit-transform: translateY(-7px); } }
+  @keyframes rock { 0%,100% { transform: rotate(-8deg); } 25% { transform: translateY(-7px); }
+    50% { transform: rotate(8deg); } 75% { transform: translateY(-7px); } }
+  @-webkit-keyframes wiggle { 0%,100% { -webkit-transform: rotate(10deg); } 50% { -webkit-transform: rotate(28deg); } }
+  @keyframes wiggle { 0%,100% { transform: rotate(10deg); } 50% { transform: rotate(28deg); } }
+  .feat { display: inline-block; background: #fff; border-radius: 14px; padding: 5px 10px; margin: 3px; font-size: 12px; font-weight: 700;
+    box-shadow: 0 2px 6px rgba(214,90,140,.12); }
+
+  /* الكيانات */
+  .ent { display: -webkit-flex; display: flex; -webkit-align-items: center; align-items: center; background: #fff; border: 2px solid #F7D5E2;
+    border-radius: 14px; padding: 7px 10px; margin-bottom: 6px; }
+  .ent .ic { font-size: 20px; margin-left: 8px; }
+  .ent .t { font-size: 13px; font-weight: 700; }
+  .ent .v { font-size: 12px; direction: ltr; text-align: right; color: #8A4566; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .ent .v.none { color: #C2185B; }
+  #picker { position: fixed; left: 0; top: 0; right: 0; bottom: 0; background: rgba(90,30,60,.35); display: none; z-index: 5; padding: 14px 40px; }
+  #pickBox { background: #fff; border-radius: 20px; height: 100%; display: -webkit-flex; display: flex; -webkit-flex-direction: column;
+    flex-direction: column; padding: 10px 12px; }
+  #pickList { -webkit-flex: 1; flex: 1; overflow-y: auto; margin-top: 6px; }
+  .pi { padding: 7px 8px; border-bottom: 1px solid #F7E3EC; }
+  .pi .a { font-size: 14px; font-weight: 700; }
+  .pi .b { font-size: 11px; color: #8A4566; direction: ltr; text-align: right; }
+  .pi:active { background: #FFF0F6; }
+
+  /* مفاتيح */
+  .sw { display: -webkit-flex; display: flex; -webkit-align-items: center; align-items: center; padding: 6px 4px; border-bottom: 1px solid #F7E3EC; font-size: 13px; }
+  .tg { width: 42px; height: 24px; border-radius: 12px; background: #E8D3DD; position: relative; -webkit-flex: none; flex: none; margin-right: 8px; }
+  .tg:after { content: ""; position: absolute; top: 3px; right: 3px; width: 18px; height: 18px; border-radius: 50%; background: #fff;
+    -webkit-transition: right .2s; transition: right .2s; }
+  .tg.on { background: linear-gradient(135deg, #F27BA5, #C79BF2); }
+  .tg.on:after { right: 21px; }
+  .grid2 { display: -webkit-flex; display: flex; -webkit-flex-wrap: wrap; flex-wrap: wrap; margin: 0 -6px; }
+  .grid2 .sw { width: 50%; padding: 6px; }
+  .stepper { display: -webkit-flex; display: flex; -webkit-align-items: center; align-items: center; }
+  .stepper .btn { padding: 4px 12px; }
+  .stepper span { min-width: 70px; text-align: center; font-weight: 700; font-size: 13px; }
+
+  .status { display: -webkit-flex; display: flex; -webkit-align-items: center; align-items: center; background: #FFF6FA; border-radius: 14px;
+    padding: 8px 10px; margin-top: 6px; font-size: 13px; }
+  .dot { width: 12px; height: 12px; border-radius: 50%; background: #F0B429; margin-left: 8px; -webkit-flex: none; flex: none;
+    -webkit-animation: pulse 1.4s infinite; animation: pulse 1.4s infinite; }
+  .dot.ok { background: #3EC46D; -webkit-animation: none; animation: none; }
+  .dot.bad { background: #E0533D; -webkit-animation: none; animation: none; }
+  @-webkit-keyframes pulse { 50% { opacity: .3; } }
+  @keyframes pulse { 50% { opacity: .3; } }
+  html[dir=ltr] ol { padding-right: 0; padding-left: 20px; }
+  html[dir=ltr] #card { margin-right: 0; margin-left: 8px; }
+  html[dir=ltr] .ent .ic { margin-left: 0; margin-right: 8px; }
+  html[dir=ltr] .ent .v, html[dir=ltr] .pi .b { text-align: left; }
+  html[dir=ltr] .dot { margin-left: 0; margin-right: 8px; }
+  html[dir=ltr] .tg { margin-right: 0; margin-left: 8px; }
+  .langs { margin: 2px 0 10px; }
+  .langs span, .styles span { display: inline-block; background: #fff; border: 2px solid #F7C6D9; border-radius: 16px; padding: 6px 16px;
+    margin: 3px; font-weight: 700; font-size: 14px; }
+  .langs span.on, .styles span.on { background: linear-gradient(135deg, #F27BA5, #C79BF2); color: #fff; border-color: transparent; }
+  .styles span { font-size: 12px; padding: 5px 11px; }
+  .styles { margin: 4px 0 2px; }
+  ol { margin: 4px 0; padding-right: 20px; font-size: 13px; line-height: 1.6; }
+</style>
+</head>
+<body>
+<div id="wrap">
+  <div id="steps"></div>
+  <div id="card">
+    <div id="body">
+
+      <!-- 0: ترحيب -->
+      <div class="page welcome" data-k="st0" data-e="👋">
+        <div class="langs" id="langs"><span data-l="ar">العربية</span><span data-l="en">English</span></div>
+        <div class="face">👶<span class="bow">🎀</span></div>
+        <h1 style="margin-top:8px" data-i="w_h"></h1>
+        <p class="sub" data-i="w_p"></p>
+        <div>
+          <span class="feat" data-i="f1"></span><span class="feat" data-i="f2"></span>
+          <span class="feat" data-i="f3"></span><span class="feat" data-i="f4"></span>
+          <span class="feat" data-i="f5"></span>
+        </div>
+      </div>
+
+      <!-- 1: Home Assistant -->
+      <div class="page" data-k="st1" data-e="🏠">
+        <h1 data-i="ha_h"></h1>
+        <p class="sub" data-i="ha_p"></p>
+        <div class="cols">
+          <div>
+            <label data-i="l_url"></label><input id="url" type="url" class="ltr" autocapitalize="none" autocorrect="off">
+            <label data-i="l_dev"></label><input id="dev" type="text" class="ltr" autocapitalize="none" autocorrect="off">
+          </div>
+          <div>
+            <label data-i="l_user"></label><input id="user" type="text" class="ltr" autocapitalize="none" autocorrect="off">
+            <label data-i="l_pass"></label><input id="pass" type="password" class="ltr">
+          </div>
+        </div>
+        <div class="row" style="margin-top:8px"><span class="btn main" id="bLogin" data-i="b_login"></span><div class="msg grow" id="loginMsg" style="margin:0 10px"></div></div>
+      </div>
+
+      <!-- 2: الطفل -->
+      <div class="page" data-k="st2" data-e="🎀">
+        <h1 data-i="b_h"></h1>
+        <p class="sub" data-i="b_p"></p>
+        <div class="cols">
+          <div><label data-i="l_bname"></label><input id="bName" type="text"></div>
+          <div><label data-i="l_bdate"></label><input id="bDate" type="date" class="ltr"></div>
+        </div>
+        <div class="msg" id="babyMsg"></div>
+      </div>
+
+      <!-- 3: الكيانات -->
+      <div class="page" data-k="st3" data-e="🌡️">
+        <h1 data-i="e_h"></h1>
+        <p class="sub" data-i="e_p"></p>
+        <div id="ents"></div>
+      </div>
+
+      <!-- 4: الشاشة -->
+      <div class="page" data-k="st4" data-e="🖼️">
+        <h1 data-i="s_h"></h1>
+        <p class="sub" data-i="s_p"></p>
+        <div class="grid2" id="shows"></div>
+        <div class="sw"><span class="grow" data-i="s_saver"></span>
+          <div class="stepper"><span class="btn" id="mPlus">+</span><span id="mVal"></span><span class="btn" id="mMinus">−</span></div>
+          <div class="tg" id="tSaver"></div></div>
+        <div class="styles" id="styles"></div>
+        <div class="sw"><span class="grow" data-i="s_pick"></span><div class="tg" id="tPickup"></div></div>
+      </div>
+
+      <!-- 5: الهاتف -->
+      <div class="page" data-k="st5" data-e="🔋">
+        <h1 data-i="bt_h"></h1>
+        <p class="sub" data-i="bt_p"></p>
+        <div class="status"><div class="dot" id="batDot"></div><span class="grow" id="batTxt"></span><span class="btn main" id="bBat" data-i="b_bat"></span></div>
+        <div class="status" id="ovRow" style="margin-top:8px"><div class="dot" id="ovDot"></div><span class="grow" id="ovTxt"></span><span class="btn main" id="bOv" data-i="b_ov"></span></div>
+        <div class="hint" data-i="bt_hint"></div>
+      </div>
+
+      <!-- 6: إضافة إلى HA -->
+      <div class="page" data-k="st6" data-e="🔌">
+        <h1 data-i="es_h"></h1>
+        <ol>
+          <li data-i="es_1"></li>
+          <li><span data-i="es_2a"></span><b>"…: ESPHome — <span id="slug"></span>"</b><span data-i="es_2b"></span></li>
+          <li><span data-i="es_3"></span> <code id="ip"></code> : <code id="port">6053</code></li>
+        </ol>
+        <div id="encBox">
+          <div style="font-size:13px;margin-top:4px" data-i="es_key"></div>
+          <div class="row"><div class="code grow" id="apiKey" style="margin:4px 0"></div><span class="btn" id="bCopyKey" style="margin:0 6px" data-i="b_copy"></span></div>
+        </div>
+        <div class="status"><div class="dot" id="haDot"></div><span class="grow" id="haTxt"></span></div>
+        <div class="hint" id="webHint"></div>
+      </div>
+
+      <!-- 7: القفل -->
+      <div class="page" data-k="st7" data-e="🔒">
+        <h1 data-i="k_h"></h1>
+        <div id="lockNo">
+          <p class="sub" data-i="k_no"></p>
+          <div class="code" id="adb"></div>
+          <div class="hint" data-i="k_nohint"></div>
+        </div>
+        <div id="lockYes">
+          <p class="sub" data-i="k_yes"></p>
+          <div id="pinForm"><div class="cols">
+            <div><label data-i="l_pin"></label><input id="pin1" type="tel" class="ltr" style="-webkit-text-security:disc"></div>
+            <div><label data-i="l_pin2"></label><input id="pin2" type="tel" class="ltr" style="-webkit-text-security:disc"></div>
+          </div>
+          <div class="row" style="margin-top:8px"><span class="btn main" id="bPin" data-i="b_pin"></span></div></div>
+          <div class="msg" id="pinMsg"></div>
+          <div class="hint" data-i="k_forgot"></div>
+        </div>
+      </div>
+
+      <!-- 8: انتهى -->
+      <div class="page welcome" data-k="st8" data-e="🎉">
+        <div class="face">👶<span class="bow">🎀</span></div>
+        <h1 style="margin-top:8px" data-i="d_h"></h1>
+        <p class="sub" data-i="d_p"></p>
+      </div>
+    </div>
+    <div id="foot">
+      <span class="btn" id="bBack" data-i="b_back"></span>
+      <span class="grow"></span>
+      <span class="btn" id="bSkip" style="margin:0 8px" data-i="b_skip"></span>
+      <span class="btn main" id="bNext"></span>
+    </div>
+  </div>
+</div>
+
+<div id="picker"><div id="pickBox">
+  <div class="row"><b class="grow" id="pickTitle"></b><span class="btn" id="pickClose" data-i="b_close"></span></div>
+  <input id="pickSearch" type="search"  style="margin-top:6px">
+  <div id="pickList"></div>
+</div></div>
+
+<script>
+var APP = window.SetupApp;
+var S = {};              // state from the app
+var step = 0, pages = [], timer = null, pickRole = null, pickItems = [];
+var ROLES = [
+  { key: "temp", t: "r_temp", ic: "🌡️" },
+  { key: "hum", t: "r_hum", ic: "💧" },
+  { key: "light", t: "r_light", ic: "💡" }
+];
+var L = {
+  ar: {
+    st0: "أهلاً", st1: "Home Assistant", st2: "الطفل", st3: "الكيانات", st4: "الشاشة", st5: "البطارية", st6: "ESPHome", st7: "القفل", st8: "جاهز",
+    w_h: "أهلاً! لنجهّز هاتف غرفة طفلي", w_p: "بضع خطوات قصيرة، وتصبح هذه الشاشة لوحة لغرفة طفلي وسماعة لأصوات النوم.",
+    f1: "🌡️ الحرارة والرطوبة", f2: "🎵 أصوات النوم", f3: "💡 ضوء الغرفة", f4: "🔊 سماعة في Home Assistant", f5: "✨ شاشات توقف",
+    ha_h: "الاتصال بـ Home Assistant",
+    ha_p: "استعمل مستخدماً خاصاً بالهاتف (مثلاً <code>baby-panel</code>)، ليس مسؤولاً، وبلا مصادقة ثنائية.",
+    l_url: "عنوان Home Assistant", l_dev: "اسم الجهاز (بالإنجليزية)", l_user: "اسم المستخدم", l_pass: "كلمة المرور", b_login: "دخول",
+    b_h: "بطاقة الطفل", b_p: "يظهر الاسم والعمر وأيام الحب في أعلى اللوحة، ومنهما تُحسب مراحل النمو.",
+    l_bname: "اسم الطفل", l_bdate: "تاريخ الميلاد",
+    e_h: "ماذا تعرض اللوحة؟", e_p: "اضغط على أي سطر لاختيار الكيان من قائمة Home Assistant. ما فيه baby أو nursery أو bedroom يظهر أولاً.",
+    s_h: "الشاشة", s_p: "اختر ما يظهر على اللوحة. يمكنك تغييره لاحقاً من الإعدادات، أو من Home Assistant.",
+    s_saver: "✨ شاشة التوقف بعد مدة بلا لمس — اختر تصميمها:", s_pick: "📱 إظهار اللوحة عند حمل الهاتف أو تحريكه",
+    bt_h: "إبقاء التطبيق يعمل دائماً",
+    bt_p: "أندرويد يوقف التطبيقات في الخلفية لتوفير البطارية، فتنقطع السماعة. أوقف ذلك لهذا التطبيق:",
+    b_bat: "إيقاف تحسين البطارية",
+    bt_hint: "حسب نوع الجهاز أوقف أيضاً توفير الطاقة لهذا التطبيق: <b>سامسونج</b>: الإعدادات &gt; البطارية &gt; حدود استخدام الخلفية: لا تجعله في وضع السكون. " +
+             "<b>شاومي/ريدمي</b>: التشغيل التلقائي ✓ وتوفير البطارية: بلا قيود. <b>هواوي/أونر</b>: تشغيل التطبيقات: إدارة يدوية ✓. <b>أوبو/ريلمي/فيفو</b>: السماح بالتشغيل التلقائي والنشاط في الخلفية.<br>" +
+             "وأبقِ Wi-Fi يعمل أثناء السكون، والجهاز على الشاحن.",
+    es_h: "أضف الهاتف إلى Home Assistant", es_1: "في Home Assistant افتح <b>الإعدادات &gt; الأجهزة والخدمات</b>.",
+    es_2a: "ستظهر بطاقة ", es_2b: ". اضغط <b>إضافة</b>، ثم الصق <b>مفتاح التشفير</b> أدناه عندما يطلبه.",
+    es_key: "🔐 مفتاح التشفير (الاتصال مع Home Assistant مشفّر):", b_copy: "نسخ", copied: "تم النسخ ✓",
+    es_2b_plain: ". اضغط <b>إضافة</b>، واترك مفتاح التشفير <b>فارغاً</b> (التشفير متوقف في الإعدادات).",
+    web: "💻 الإعدادات أيضاً من المتصفح: ", web_code: " — رمز الدخول ",
+    es_3: "إن لم تظهر: <b>إضافة تكامل &gt; ESPHome</b>، بالمضيف والمنفذ:",
+    k_h: "وضع القفل (اختياري)",
+    k_no: "يثبّت اللوحة على الشاشة فلا يمكن الخروج منها، ويعمل التطبيق بعد كل تشغيل. يُفعَّل مرة واحدة من الحاسوب بعد تفعيل \"تصحيح USB\" في خيارات المطوّر:",
+    k_nohint: "إن رُفض الأمر بسبب الحسابات: احذف حساب Google وSamsung مؤقتاً ثم أعده. يمكنك تخطّي هذه الخطوة وتفعيله لاحقاً من الإعدادات.",
+    k_yes: "التطبيق \"مالك الجهاز\" ✓. اختر رقماً سرياً (4 إلى 8 أرقام) لفتح الإعدادات. <b>القفل يبدأ عند حفظ الرقم.</b>",
+    l_pin: "الرقم السري", l_pin2: "أعد كتابته", b_pin: "حفظ الرقم",
+    k_forgot: "نسيت الرقم؟ أطفئ <code>switch.baby_room_kiosk_lock</code> من Home Assistant.",
+    d_h: "كل شيء جاهز 🎉",
+    d_p: "الإعدادات لاحقاً: اضغط مطوّلاً على الزاوية العليا، أو اضغط على الساعة 5 مرات.<br>لا تنسَ نسخ حزمة <code>baby_room.yaml</code> إلى Home Assistant لتعمل أصوات النوم والمؤقّت.",
+    b_back: "السابق", b_skip: "تخطَّ", b_next: "التالي", b_start: "ابدأ", b_open: "افتح لوحة طفلي", b_close: "إغلاق", search: "بحث…",
+    r_temp: "حساس الحرارة", r_hum: "حساس الرطوبة", r_light: "ضوء غرفة طفلي (اختياري)",
+    connected: "متصل ✓ (يمكنك المتابعة، أو الدخول بمستخدم آخر)", bad_url: "العنوان يبدأ بـ http:// مثل http://homeassistant.local:8123",
+    need_login: "اكتب اسم المستخدم وكلمة المرور", connecting: "جارٍ الاتصال…", pick_date: "اختر تاريخ الميلاد",
+    not_chosen: "لم يُختر بعد", choose: "اختيار", loading: "جارٍ جلب القائمة من Home Assistant…",
+    no_light: "— بدون ضوء —", no_light2: "إخفاء أزرار الضوء", none_found: "لا توجد كيانات من هذا النوع.", min: " د",
+    bat_ok: "تحسين البطارية متوقف لهذا التطبيق ✓", bat_bad: "تحسين البطارية يعمل ✗",
+    ov_ok: "مسموح بالظهور فوق التطبيقات ✓", ov_bad: "الظهور فوق التطبيقات غير مسموح ✗ (اللوحة لن تفتح وحدها بعد التشغيل)", b_ov: "السماح",
+    ha_ok: "Home Assistant متصل بالهاتف ✓ — السماعة جاهزة", ha_wait: "بانتظار اتصال Home Assistant… (عنوان الهاتف ",
+    logged: "تم الدخول ✓", login_first: "سجّل الدخول أولاً", pin_len: "من 4 إلى 8 أرقام", pin_diff: "الرقمان غير متطابقين",
+    pin_saved: "الرقم السري محفوظ ✓ — الهاتف مقفل على اللوحة (يُغيَّر من الإعدادات)"
+  },
+  en: {
+    st0: "Hello", st1: "Home Assistant", st2: "Baby", st3: "Entities", st4: "Screen", st5: "Battery", st6: "ESPHome", st7: "Lock", st8: "Ready",
+    w_h: "Hello! Let's set up baby's room phone", w_p: "A few short steps, and this screen becomes a panel for baby's room and a speaker for the sleep sounds.",
+    f1: "🌡️ Temperature & humidity", f2: "🎵 Sleep sounds", f3: "💡 Room light", f4: "🔊 Speaker in Home Assistant", f5: "✨ Screensavers",
+    ha_h: "Connect to Home Assistant",
+    ha_p: "Use a user just for this phone (for example <code>baby-panel</code>): not an administrator, and without two-factor authentication.",
+    l_url: "Home Assistant address", l_dev: "Device name (English letters)", l_user: "Username", l_pass: "Password", b_login: "Sign in",
+    b_h: "Baby card", b_p: "The name, age and days of love show at the top of the panel; the growth stages come from them too.",
+    l_bname: "Baby's name", l_bdate: "Birth date",
+    e_h: "What does the panel show?", e_p: "Tap a row to pick the entity from Home Assistant. Ids with baby, nursery or bedroom come first.",
+    s_h: "Screen", s_p: "Choose what the panel shows. You can change it later in the settings or from Home Assistant.",
+    s_saver: "✨ Screensaver after a while without touch — choose its design:", s_pick: "📱 Show the panel when the phone is picked up or moved",
+    bt_h: "Keep the app running",
+    bt_p: "Android stops background apps to save battery, and the speaker then drops. Turn that off for this app:",
+    b_bat: "Turn off battery optimization",
+    bt_hint: "Depending on the device, also turn off power saving for this app: <b>Samsung</b>: Settings &gt; Battery &gt; Background usage limits: never sleeping. " +
+             "<b>Xiaomi/Redmi</b>: Autostart ✓ and Battery saver: No restrictions. <b>Huawei/Honor</b>: App launch: Manage manually ✓. <b>Oppo/Realme/Vivo</b>: allow auto-launch and background activity.<br>" +
+             "Keep Wi-Fi on during sleep, and the device on the charger.",
+    es_h: "Add the phone to Home Assistant", es_1: "In Home Assistant open <b>Settings &gt; Devices &amp; services</b>.",
+    es_2a: "A card shows up: ", es_2b: ". Tap <b>Add</b>, then paste the <b>encryption key</b> below when it asks.",
+    es_key: "🔐 Encryption key (the connection to Home Assistant is encrypted):", b_copy: "Copy", copied: "Copied ✓",
+    es_2b_plain: ". Tap <b>Add</b> and leave the encryption key <b>empty</b> (encryption is off in the settings).",
+    web: "💻 Settings also from a browser: ", web_code: " — access code ",
+    es_3: "If it does not: <b>Add integration &gt; ESPHome</b>, with host and port:",
+    k_h: "Lock mode (optional)",
+    k_no: "Keeps the panel on the screen so it cannot be left, and the app starts after every boot. Turn it on once from a computer, after enabling \"USB debugging\" in the developer options:",
+    k_nohint: "If the command is refused because of accounts: remove the Google and Samsung accounts for a moment, then add them back. You can skip this step and turn it on later in the settings.",
+    k_yes: "The app is the \"device owner\" ✓. Choose a PIN (4 to 8 digits) to open the settings. <b>The lock starts when the PIN is saved.</b>",
+    l_pin: "PIN", l_pin2: "Type it again", b_pin: "Save PIN",
+    k_forgot: "Forgot the PIN? Turn off <code>switch.baby_room_kiosk_lock</code> in Home Assistant.",
+    d_h: "All set 🎉",
+    d_p: "Settings later: long-press the top corner, or tap the clock 5 times.<br>Remember to copy the <code>baby_room.yaml</code> package to Home Assistant for the sleep sounds and the timer.",
+    b_back: "Back", b_skip: "Skip", b_next: "Next", b_start: "Start", b_open: "Open the baby's panel", b_close: "Close", search: "Search…",
+    r_temp: "Temperature sensor", r_hum: "Humidity sensor", r_light: "Baby's room light (optional)",
+    connected: "Connected ✓ (you can go on, or sign in with another user)", bad_url: "The address starts with http://, like http://homeassistant.local:8123",
+    need_login: "Enter the username and password", connecting: "Connecting…", pick_date: "Choose the birth date",
+    not_chosen: "Not chosen yet", choose: "Choose", loading: "Getting the list from Home Assistant…",
+    no_light: "— No light —", no_light2: "Hide the light buttons", none_found: "No entities of this kind.", min: " min",
+    bat_ok: "Battery optimization is off for this app ✓", bat_bad: "Battery optimization is on ✗",
+    ov_ok: "Display over other apps is allowed ✓", ov_bad: "Display over other apps is not allowed ✗ (the panel will not open by itself after a restart)", b_ov: "Allow",
+    ha_ok: "Home Assistant is connected to the phone ✓ — the speaker is ready", ha_wait: "Waiting for Home Assistant… (phone address ",
+    logged: "Signed in ✓", login_first: "Sign in first", pin_len: "4 to 8 digits", pin_diff: "The two PINs differ",
+    pin_saved: "PIN saved ✓ — the phone is locked to the panel (change it in the settings)"
+  }
+};
+var lang = "ar";
+function t(k) { return (L[lang] && L[lang][k] !== undefined) ? L[lang][k] : L.ar[k]; }
+function applyLang() {
+  document.documentElement.setAttribute("dir", lang === "en" ? "ltr" : "rtl");
+  document.documentElement.setAttribute("lang", lang);
+  var els = document.querySelectorAll("[data-i]");
+  for (var i = 0; i < els.length; i++) els[i].innerHTML = t(els[i].getAttribute("data-i"));
+  $("pickSearch").setAttribute("placeholder", t("search"));
+  var ls = $("langs").children;
+  for (i = 0; i < ls.length; i++) ls[i].className = ls[i].getAttribute("data-l") === lang ? "on" : "";
+}
+
+function $(id) { return document.getElementById(id); }
+function tap(el, fn) { el.addEventListener("click", function (e) { e.stopPropagation(); fn(e); }); }
+function esc(t) { return String(t).replace(/[&<>"]/g, function (c) { return "&#" + c.charCodeAt(0) + ";"; }); }
+function state() { try { S = JSON.parse(APP.getState()); } catch (e) { S = {}; } return S; }
+function msg(id, text, kind) { var m = $(id); m.textContent = text || ""; m.className = "msg " + (kind || ""); }
+
+/* ------------------------------ navigation ------------------------------ */
+function canNext() {
+  if (step === 1) return !!S.loggedIn;
+  return true;
+}
+function skippable() { return step === 6 || step === 7; }
+
+function show(n) {
+  if (step === 2 && n > step && !saveBaby()) return;
+  step = Math.max(0, Math.min(pages.length - 1, n));
+  for (var i = 0; i < pages.length; i++) pages[i].className = pages[i].className.replace(/\s+on\b/g, "") + (i === step ? " on" : "");
+  $("body").scrollTop = 0;
+  state();
+  enter(step);
+  renderSteps();
+  renderFoot();
+}
+function renderSteps() {
+  var h = "";
+  for (var i = 0; i < pages.length; i++) {
+    var cls = "st" + (i === step ? " on" : i < step ? " ok" : "");
+    h += '<div class="' + cls + '"><span class="n">' + (i < step ? "✓" : pages[i].getAttribute("data-e")) + "</span>" +
+         t(pages[i].getAttribute("data-k")) + "</div>";
+  }
+  $("steps").innerHTML = h;
+}
+function renderFoot() {
+  $("bBack").style.visibility = step === 0 ? "hidden" : "visible";
+  $("bSkip").style.display = skippable() ? "" : "none";
+  var last = step === pages.length - 1;
+  $("bNext").textContent = t(step === 0 ? "b_start" : last ? "b_open" : "b_next");
+  $("bNext").className = "btn main" + (canNext() ? "" : " dis");
+}
+window.goBack = function () { if (step > 0) show(step - 1); return step; };
+
+/* each step, when shown */
+function enter(n) {
+  clearInterval(timer); timer = null;
+  if (n === 1) {
+    $("url").value = $("url").value || S.url || "";
+    $("dev").value = $("dev").value || S.deviceName || "";
+    if (S.loggedIn) msg("loginMsg", t("connected"), "good");
+  } else if (n === 2) {
+    $("bName").value = $("bName").value || S.babyName || "";
+    $("bDate").value = $("bDate").value || S.birth || "";
+  } else if (n === 3) {
+    renderEnts();
+  } else if (n === 4) {
+    renderShows();
+  } else if (n === 5) {
+    renderBattery();
+    timer = setInterval(function () { state(); renderBattery(); }, 2000);
+  } else if (n === 6) {
+    $("slug").textContent = S.slug; $("ip").textContent = S.ip; $("port").textContent = S.port || 6053;
+    $("encBox").style.display = S.encryption ? "" : "none";
+    $("apiKey").textContent = S.key || "";
+    document.querySelector('[data-i="es_2b"]').innerHTML = t(S.encryption ? "es_2b" : "es_2b_plain");
+    $("webHint").innerHTML = S.webOn ? t("web") + '<code>' + esc(S.webUrl) + "</code>" + t("web_code") + "<b>" + esc(S.webCode) + "</b>" : "";
+    renderHa();
+    timer = setInterval(function () { state(); renderHa(); }, 2000);
+  } else if (n === 7) {
+    $("adb").textContent = S.adb;
+    $("lockNo").style.display = S.owner ? "none" : "block";
+    $("lockYes").style.display = S.owner ? "block" : "none";
+    $("pinForm").style.display = S.hasPin ? "none" : "block";
+    if (S.hasPin) msg("pinMsg", t("pin_saved"), "good");
+    timer = setInterval(function () {
+      var was = S.owner; state();
+      if (was !== S.owner) enter(7);
+    }, 3000);
+  }
+}
+
+/* ------------------------------ steps ------------------------------ */
+function doLogin() {
+  var url = $("url").value.replace(/\s+/g, "").replace(/\/+$/, "");
+  var user = $("user").value.replace(/^\s+|\s+$/g, ""), pass = $("pass").value, dev = $("dev").value.replace(/^\s+|\s+$/g, "");
+  if (!/^https?:\/\/./.test(url)) { msg("loginMsg", t("bad_url"), "err"); return; }
+  if (!user || !pass) { msg("loginMsg", t("need_login"), "err"); return; }
+  msg("loginMsg", t("connecting"));
+  APP.login(url, user, pass, dev || "Baby Room");
+}
+
+function saveBaby() {
+  var name = $("bName").value.replace(/^\s+|\s+$/g, ""), d = $("bDate").value;
+  if (!/^\d{4}-\d{1,2}-\d{1,2}$/.test(d)) { msg("babyMsg", t("pick_date"), "err"); return false; }
+  var err = APP.saveBaby(name, d);
+  if (err) { msg("babyMsg", err, "err"); return false; }
+  return true;
+}
+
+function renderEnts() {
+  var h = "";
+  for (var i = 0; i < ROLES.length; i++) {
+    var r = ROLES[i], v = (S.ent && S.ent[r.key]) || "";
+    h += '<div class="ent" data-r="' + r.key + '"><span class="ic">' + r.ic + '</span><div class="grow" style="min-width:0">' +
+         '<div class="t">' + t(r.t) + '</div><div class="v' + (v ? "" : " none") + '">' + esc(v || t("not_chosen")) + "</div></div>" +
+         '<span class="btn" style="padding:5px 12px">' + t("choose") + "</span></div>";
+  }
+  $("ents").innerHTML = h;
+}
+
+function openPicker(role) {
+  pickRole = role; pickItems = [];
+  for (var i = 0; i < ROLES.length; i++) if (ROLES[i].key === role) $("pickTitle").textContent = t(ROLES[i].t);
+  $("pickSearch").value = "";
+  $("pickList").innerHTML = '<div class="pi">' + t("loading") + "</div>";
+  $("picker").style.display = "block";
+  APP.loadEntities(role);
+}
+function renderPick() {
+  var q = $("pickSearch").value.toLowerCase(), h = "";
+  if (pickRole === "light") h += '<div class="pi" data-n="-1"><div class="a">' + t("no_light") + '</div><div class="b">' + t("no_light2") + "</div></div>";
+  for (var i = 0; i < pickItems.length; i++) {
+    var it = pickItems[i];
+    if (q && (it.id + " " + it.name).toLowerCase().indexOf(q) < 0) continue;
+    h += '<div class="pi" data-n="' + i + '"><div class="a">' + esc(it.name) + ' <span style="font-weight:400;font-size:12px">(' +
+         esc(it.state) + ")</span></div><div class=\"b\">" + esc(it.id) + "</div></div>";
+  }
+  if (!pickItems.length) h += '<div class="pi">' + t("none_found") + "</div>";
+  $("pickList").innerHTML = h;
+}
+
+function renderShows() {
+  var h = "";
+  for (var i = 0; i < S.elements.length; i++) {
+    var e = S.elements[i];
+    h += '<div class="sw"><span class="grow">' + esc(e.name) + '</span><div class="tg' + (e.on ? " on" : "") + '" data-k="' + e.key + '"></div></div>';
+  }
+  $("shows").innerHTML = h;
+  $("tSaver").className = "tg" + (S.saver ? " on" : "");
+  $("tPickup").className = "tg" + (S.pickup ? " on" : "");
+  $("mVal").textContent = S.saverMinutes + t("min");
+  var st = "";
+  for (var j = 0; j < (S.styles || []).length; j++) {
+    st += '<span data-s="' + S.styles[j].key + '"' + (S.styles[j].key === S.saverStyle ? ' class="on"' : "") + ">" + esc(S.styles[j].name) + "</span>";
+  }
+  $("styles").innerHTML = st;
+  $("styles").style.display = S.saver ? "" : "none";
+}
+
+function renderBattery() {
+  $("batDot").className = "dot" + (S.batteryExempt ? " ok" : " bad");
+  $("batTxt").textContent = S.batteryExempt ? t("bat_ok") : t("bat_bad");
+  $("bBat").style.display = S.batteryExempt ? "none" : "";
+  $("ovRow").style.display = S.overlayNeeded ? "" : "none";
+  $("ovDot").className = "dot" + (S.overlayOk ? " ok" : " bad");
+  $("ovTxt").textContent = S.overlayOk ? t("ov_ok") : t("ov_bad");
+  $("bOv").style.display = S.overlayOk ? "none" : "";
+}
+
+function renderHa() {
+  $("haDot").className = "dot" + (S.clients > 0 ? " ok" : "");
+  $("haTxt").textContent = S.clients > 0 ? t("ha_ok") : t("ha_wait") + S.ip + ")";
+}
+
+/* ------------------------------ callbacks from the app ------------------------------ */
+window.onSetup = function (kind, ok, data) {
+  if (kind === "login") {
+    if (ok) { $("pass").value = ""; state(); msg("loginMsg", t("logged"), "good"); renderFoot(); setTimeout(function () { show(2); }, 600); }
+    else msg("loginMsg", data, "err");
+  } else if (kind === "entities") {
+    if (!ok) { $("pickList").innerHTML = '<div class="pi" style="color:#C2185B">' + esc(data) + "</div>"; return; }
+    try { pickItems = JSON.parse(data); } catch (e) { pickItems = []; }
+    renderPick();
+  }
+};
+
+/* ------------------------------ start ------------------------------ */
+function init() {
+  pages = document.querySelectorAll(".page");
+  state();
+  lang = S.lang === "en" ? "en" : "ar";
+  applyLang();
+  tap($("langs"), function (e) {
+    var l = e.target.getAttribute && e.target.getAttribute("data-l");
+    if (!l || l === lang) return;
+    lang = l;
+    if (APP.setLang) APP.setLang(l);
+    applyLang(); show(step);
+  });
+  tap($("styles"), function (e) {
+    var k = e.target.getAttribute && e.target.getAttribute("data-s");
+    if (!k) return;
+    APP.setSaverStyle(k); state(); renderShows();
+  });
+  tap($("bNext"), function () {
+    if (!canNext()) { if (step === 1) msg("loginMsg", t("login_first"), "err"); return; }
+    if (step === pages.length - 1) { APP.done(); return; }
+    show(step + 1);
+  });
+  tap($("bBack"), function () { show(step - 1); });
+  tap($("bSkip"), function () { show(step + 1); });
+  tap($("bLogin"), doLogin);
+  $("pass").addEventListener("keydown", function (e) { if (e.keyCode === 13) doLogin(); });
+  tap($("ents"), function (e) {
+    var el = e.target; while (el && el.getAttribute && !el.getAttribute("data-r")) el = el.parentNode;
+    if (el && el.getAttribute) openPicker(el.getAttribute("data-r"));
+  });
+  tap($("pickClose"), function () { $("picker").style.display = "none"; });
+  $("pickSearch").addEventListener("input", renderPick);
+  tap($("pickList"), function (e) {
+    var el = e.target; while (el && el.getAttribute && el.getAttribute("data-n") === null) el = el.parentNode;
+    if (!el || !el.getAttribute) return;
+    var i = +el.getAttribute("data-n");
+    APP.setEntity(pickRole, i < 0 ? "" : pickItems[i].id);
+    $("picker").style.display = "none";
+    state(); renderEnts();
+  });
+  tap($("shows"), function (e) {
+    var k = e.target.getAttribute && e.target.getAttribute("data-k");
+    if (!k) return;
+    var on = e.target.className.indexOf(" on") < 0;
+    APP.setShown(k, on); state(); renderShows();
+  });
+  tap($("tSaver"), function () { APP.setSaver(!S.saver); state(); renderShows(); });
+  tap($("tPickup"), function () { APP.setPickup(!S.pickup); state(); renderShows(); });
+  tap($("mPlus"), function () { APP.setSaverMinutes(Math.min(30, S.saverMinutes + 1)); state(); renderShows(); });
+  tap($("mMinus"), function () { APP.setSaverMinutes(Math.max(1, S.saverMinutes - 1)); state(); renderShows(); });
+  tap($("bBat"), function () { APP.batteryExemption(); });
+  tap($("bOv"), function () { if (APP.overlayPermission) APP.overlayPermission(); });
+  tap($("bCopyKey"), function () { if (APP.copyKey) APP.copyKey(); $("bCopyKey").textContent = t("copied"); });
+  tap($("bPin"), function () {
+    var a = $("pin1").value, b = $("pin2").value;
+    if (!/^\d{4,8}$/.test(a)) { msg("pinMsg", t("pin_len"), "err"); return; }
+    if (a !== b) { msg("pinMsg", t("pin_diff"), "err"); return; }
+    var err = APP.setPin(a);
+    if (err) { msg("pinMsg", err, "err"); return; }
+    $("pin1").value = $("pin2").value = "";
+    state(); enter(7);
+  });
+  show(S.startStep || 0);
+}
+init();
+</script>
+</body>
+</html>

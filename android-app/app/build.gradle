@@ -1,0 +1,42 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'com.babyroom.panel'
+    compileSdk 35
+
+    defaultConfig {
+        applicationId 'com.babyroom.panel'
+        minSdk 21          // Android 5.0+ (Galaxy J7 SM-J700H runs 6.0.1)
+        targetSdk 28       // old-device friendly; the app is sideloaded, not published
+        versionCode 7
+        versionName '1.6'
+        buildConfigField 'long', 'BUILD_TIME', System.currentTimeMillis() + 'L'
+    }
+
+    buildFeatures { buildConfig true }
+
+    // The panel page ships inside the app (assets/panel.html), from the same file in homeassistant/www/babyroom/:
+    // nothing has to be copied to Home Assistant.
+    sourceSets {
+        main { assets.srcDirs += ['../../homeassistant/www/babyroom'] }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            signingConfig signingConfigs.debug   // personal sideload build
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
+
+    lint {
+        abortOnError false
+        checkReleaseBuilds false
+    }
+}
