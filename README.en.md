@@ -365,9 +365,12 @@ This project is free and open source. If it helps you and you'd like to support 
 | Network | Coins | Address |
 |---|---|---|
 | **BNB Smart Chain (BEP20)** | BNB, USDT, USDC | `0x7E6D5a3DD2b9c77455a5bAd1fA4b9a62CDf16F62` |
+| **TRON (TRC20)** | USDT | `TJH9WpdpV5Mt38MiNrh5NkX2T2iKz4Rgcf` |
 
-<img src=".github/donate-bsc-qr.jpg" width="200" alt="QR code for the BNB Smart Chain donation address">
+| BNB Smart Chain (BEP20) | TRON (TRC20) |
+|:---:|:---:|
+| <img src=".github/donate-bsc-qr.jpg" width="200" alt="QR code for the BNB Smart Chain donation address"> | <img src=".github/donate-tron-qr.jpg" width="200" alt="QR code for the TRON donation address"> |
 
-⚠️ Send on **BNB Smart Chain (BEP20)** only. Funds sent to this address from another network (such as TRON/TRC20 or Bitcoin) may be lost.
+⚠️ Send each coin only on the network listed next to its address. Funds sent on a different network (for example USDT on BEP20 to the TRON address) may be lost.
 
 Thank you 💛 A star ⭐ on the repo helps too.

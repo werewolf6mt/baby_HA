@@ -347,9 +347,12 @@ adb install -r BabyRoomPanel.apk
 | الشبكة | العملات | العنوان |
 |---|---|---|
 | **BNB Smart Chain (BEP20)** | BNB، USDT، USDC | `0x7E6D5a3DD2b9c77455a5bAd1fA4b9a62CDf16F62` |
+| **TRON (TRC20)** | USDT | `TJH9WpdpV5Mt38MiNrh5NkX2T2iKz4Rgcf` |
 
-<img src=".github/donate-bsc-qr.jpg" width="200" alt="رمز QR لعنوان التبرع على BNB Smart Chain">
+| BNB Smart Chain (BEP20) | TRON (TRC20) |
+|:---:|:---:|
+| <img src=".github/donate-bsc-qr.jpg" width="200" alt="رمز QR لعنوان التبرع على BNB Smart Chain"> | <img src=".github/donate-tron-qr.jpg" width="200" alt="رمز QR لعنوان التبرع على TRON"> |
 
-⚠️ أرسل على شبكة **BNB Smart Chain (BEP20)** فقط. التحويل من شبكة أخرى (مثل TRON/TRC20 أو Bitcoin) إلى هذا العنوان قد يضيع.
+⚠️ أرسل كل عملة على الشبكة المكتوبة بجانب عنوانها فقط. التحويل على شبكة أخرى (مثلاً USDT على BEP20 إلى عنوان TRON) قد يضيع.
 
 شكراً لك 💛 ونجمة ⭐ على المستودع دعم أيضاً.
