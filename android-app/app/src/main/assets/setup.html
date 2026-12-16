@@ -144,6 +144,7 @@
           <span class="feat" data-i="f3"></span><span class="feat" data-i="f4"></span>
           <span class="feat" data-i="f5"></span>
         </div>
+        <div class="hint" id="webHint0" style="margin-top:10px"></div>
       </div>
 
       <!-- 1: Home Assistant -->
@@ -170,6 +171,14 @@
         <div class="cols">
           <div><label data-i="l_bname"></label><input id="bName" type="text"></div>
           <div><label data-i="l_bdate"></label><input id="bDate" type="date" class="ltr"></div>
+        </div>
+        <div id="passBox">
+          <h1 style="font-size:19px;margin-top:14px" data-i="p_h"></h1>
+          <p class="sub" data-i="p_p"></p>
+          <div class="cols">
+            <div><label data-i="l_p1"></label><input id="ap1" type="password" class="ltr" autocomplete="new-password"></div>
+            <div><label data-i="l_p2"></label><input id="ap2" type="password" class="ltr" autocomplete="new-password"></div>
+          </div>
         </div>
         <div class="msg" id="babyMsg"></div>
       </div>
@@ -229,8 +238,8 @@
         <div id="lockYes">
           <p class="sub" data-i="k_yes"></p>
           <div id="pinForm"><div class="cols">
-            <div><label data-i="l_pin"></label><input id="pin1" type="tel" class="ltr" style="-webkit-text-security:disc"></div>
-            <div><label data-i="l_pin2"></label><input id="pin2" type="tel" class="ltr" style="-webkit-text-security:disc"></div>
+            <div><label data-i="l_pin"></label><input id="pin1" type="password" class="ltr"></div>
+            <div><label data-i="l_pin2"></label><input id="pin2" type="password" class="ltr"></div>
           </div>
           <div class="row" style="margin-top:8px"><span class="btn main" id="bPin" data-i="b_pin"></span></div></div>
           <div class="msg" id="pinMsg"></div>
@@ -279,6 +288,10 @@ var L = {
     l_url: "عنوان Home Assistant", l_dev: "اسم الجهاز (بالإنجليزية)", l_user: "اسم المستخدم", l_pass: "كلمة المرور", b_login: "دخول",
     b_h: "بطاقة الطفل", b_p: "يظهر الاسم والعمر وأيام الحب في أعلى اللوحة، ومنهما تُحسب مراحل النمو.",
     l_bname: "اسم الطفل", l_bdate: "تاريخ الميلاد",
+    p_h: "🔑 كلمة سر التطبيق", p_p: "اخترها بنفسك (4 أحرف أو أرقام على الأقل). تحمي إعدادات الهاتف، وتدخل بها إلى صفحة الإعدادات على الويب.",
+    l_p1: "كلمة السر", l_p2: "أعد كتابتها", p_short: "كلمة السر 4 أحرف أو أرقام على الأقل", p_diff: "الكلمتان غير متطابقتين",
+    p_set: "كلمة سر التطبيق محفوظة ✓ (تُغيَّر من الإعدادات)",
+    web0: "💻 صفحة الإعدادات على الويب: ", web0b: " — تدخلها بكلمة سر التطبيق التي تختارها بعد قليل.",
     e_h: "ماذا تعرض اللوحة؟", e_p: "اضغط على أي سطر لاختيار الكيان من قائمة Home Assistant. ما فيه baby أو nursery أو bedroom يظهر أولاً.",
     s_h: "الشاشة", s_p: "اختر ما يظهر على اللوحة. يمكنك تغييره لاحقاً من الإعدادات، أو من Home Assistant.",
     s_saver: "✨ شاشة التوقف بعد مدة بلا لمس — اختر تصميمها:", s_pick: "📱 إظهار اللوحة عند حمل الهاتف أو تحريكه",
@@ -292,16 +305,16 @@ var L = {
     es_2a: "ستظهر بطاقة ", es_2b: ". اضغط <b>إضافة</b>، ثم الصق <b>مفتاح التشفير</b> أدناه عندما يطلبه.",
     es_key: "🔐 مفتاح التشفير (الاتصال مع Home Assistant مشفّر):", b_copy: "نسخ", copied: "تم النسخ ✓",
     es_2b_plain: ". اضغط <b>إضافة</b>، واترك مفتاح التشفير <b>فارغاً</b> (التشفير متوقف في الإعدادات).",
-    web: "💻 الإعدادات أيضاً من المتصفح: ", web_code: " — رمز الدخول ",
+    web: "💻 الإعدادات أيضاً من المتصفح: ", web_code: " — الدخول بكلمة سر التطبيق",
     es_3: "إن لم تظهر: <b>إضافة تكامل &gt; ESPHome</b>، بالمضيف والمنفذ:",
     k_h: "وضع القفل (اختياري)",
     k_no: "يثبّت اللوحة على الشاشة فلا يمكن الخروج منها، ويعمل التطبيق بعد كل تشغيل. يُفعَّل مرة واحدة من الحاسوب بعد تفعيل \"تصحيح USB\" في خيارات المطوّر:",
     k_nohint: "إن رُفض الأمر بسبب الحسابات: احذف حساب Google وSamsung مؤقتاً ثم أعده. يمكنك تخطّي هذه الخطوة وتفعيله لاحقاً من الإعدادات.",
-    k_yes: "التطبيق \"مالك الجهاز\" ✓. اختر رقماً سرياً (4 إلى 8 أرقام) لفتح الإعدادات. <b>القفل يبدأ عند حفظ الرقم.</b>",
-    l_pin: "الرقم السري", l_pin2: "أعد كتابته", b_pin: "حفظ الرقم",
-    k_forgot: "نسيت الرقم؟ أطفئ <code>switch.baby_room_kiosk_lock</code> من Home Assistant.",
+    k_yes: "التطبيق \"مالك الجهاز\" ✓. القفل يستعمل كلمة سر التطبيق لفتح الإعدادات. <b>القفل يبدأ عند حفظها.</b>",
+    l_pin: "كلمة سر التطبيق", l_pin2: "أعد كتابتها", b_pin: "حفظ",
+    k_forgot: "نسيت كلمة السر؟ أطفئ <code>switch.baby_room_kiosk_lock</code> من Home Assistant، فتُفتح الإعدادات مرة واحدة بلا كلمة سر.",
     d_h: "كل شيء جاهز 🎉",
-    d_p: "الإعدادات لاحقاً: اضغط مطوّلاً على الزاوية العليا، أو اضغط على الساعة 5 مرات.<br>لا تنسَ نسخ حزمة <code>baby_room.yaml</code> إلى Home Assistant لتعمل أصوات النوم والمؤقّت.",
+    d_p: "الإعدادات لاحقاً: اضغط مطوّلاً (ثانية) على الزاوية العليا اليسرى، أو اضغط على الساعة 5 مرات، ثم اكتب كلمة سر التطبيق.<br>لا تنسَ نسخ حزمة <code>baby_room.yaml</code> إلى Home Assistant لتعمل أصوات النوم والمؤقّت.",
     b_back: "السابق", b_skip: "تخطَّ", b_next: "التالي", b_start: "ابدأ", b_open: "افتح لوحة طفلي", b_close: "إغلاق", search: "بحث…",
     r_temp: "حساس الحرارة", r_hum: "حساس الرطوبة", r_light: "ضوء غرفة طفلي (اختياري)",
     connected: "متصل ✓ (يمكنك المتابعة، أو الدخول بمستخدم آخر)", bad_url: "العنوان يبدأ بـ http:// مثل http://homeassistant.local:8123",
@@ -311,8 +324,8 @@ var L = {
     bat_ok: "تحسين البطارية متوقف لهذا التطبيق ✓", bat_bad: "تحسين البطارية يعمل ✗",
     ov_ok: "مسموح بالظهور فوق التطبيقات ✓", ov_bad: "الظهور فوق التطبيقات غير مسموح ✗ (اللوحة لن تفتح وحدها بعد التشغيل)", b_ov: "السماح",
     ha_ok: "Home Assistant متصل بالهاتف ✓ — السماعة جاهزة", ha_wait: "بانتظار اتصال Home Assistant… (عنوان الهاتف ",
-    logged: "تم الدخول ✓", login_first: "سجّل الدخول أولاً", pin_len: "من 4 إلى 8 أرقام", pin_diff: "الرقمان غير متطابقين",
-    pin_saved: "الرقم السري محفوظ ✓ — الهاتف مقفل على اللوحة (يُغيَّر من الإعدادات)"
+    logged: "تم الدخول ✓", login_first: "سجّل الدخول أولاً", pin_len: "4 أحرف أو أرقام على الأقل", pin_diff: "الكلمتان غير متطابقتين",
+    pin_saved: "كلمة سر التطبيق محفوظة ✓ — الهاتف مقفل على اللوحة (تُغيَّر من الإعدادات)"
   },
   en: {
     st0: "Hello", st1: "Home Assistant", st2: "Baby", st3: "Entities", st4: "Screen", st5: "Battery", st6: "ESPHome", st7: "Lock", st8: "Ready",
@@ -323,6 +336,10 @@ var L = {
     l_url: "Home Assistant address", l_dev: "Device name (English letters)", l_user: "Username", l_pass: "Password", b_login: "Sign in",
     b_h: "Baby card", b_p: "The name, age and days of love show at the top of the panel; the growth stages come from them too.",
     l_bname: "Baby's name", l_bdate: "Birth date",
+    p_h: "🔑 App password", p_p: "Choose it yourself (at least 4 characters). It protects the phone's settings and signs you in to the web settings page.",
+    l_p1: "Password", l_p2: "Type it again", p_short: "The password needs at least 4 characters", p_diff: "The two passwords differ",
+    p_set: "App password saved ✓ (change it in the settings)",
+    web0: "💻 Web settings page: ", web0b: " — sign in with the app password you choose in a moment.",
     e_h: "What does the panel show?", e_p: "Tap a row to pick the entity from Home Assistant. Ids with baby, nursery or bedroom come first.",
     s_h: "Screen", s_p: "Choose what the panel shows. You can change it later in the settings or from Home Assistant.",
     s_saver: "✨ Screensaver after a while without touch — choose its design:", s_pick: "📱 Show the panel when the phone is picked up or moved",
@@ -336,16 +353,16 @@ var L = {
     es_2a: "A card shows up: ", es_2b: ". Tap <b>Add</b>, then paste the <b>encryption key</b> below when it asks.",
     es_key: "🔐 Encryption key (the connection to Home Assistant is encrypted):", b_copy: "Copy", copied: "Copied ✓",
     es_2b_plain: ". Tap <b>Add</b> and leave the encryption key <b>empty</b> (encryption is off in the settings).",
-    web: "💻 Settings also from a browser: ", web_code: " — access code ",
+    web: "💻 Settings also from a browser: ", web_code: " — sign in with the app password",
     es_3: "If it does not: <b>Add integration &gt; ESPHome</b>, with host and port:",
     k_h: "Lock mode (optional)",
     k_no: "Keeps the panel on the screen so it cannot be left, and the app starts after every boot. Turn it on once from a computer, after enabling \"USB debugging\" in the developer options:",
     k_nohint: "If the command is refused because of accounts: remove the Google and Samsung accounts for a moment, then add them back. You can skip this step and turn it on later in the settings.",
-    k_yes: "The app is the \"device owner\" ✓. Choose a PIN (4 to 8 digits) to open the settings. <b>The lock starts when the PIN is saved.</b>",
-    l_pin: "PIN", l_pin2: "Type it again", b_pin: "Save PIN",
-    k_forgot: "Forgot the PIN? Turn off <code>switch.baby_room_kiosk_lock</code> in Home Assistant.",
+    k_yes: "The app is the \"device owner\" ✓. The lock uses the app password to open the settings. <b>The lock starts when it is saved.</b>",
+    l_pin: "App password", l_pin2: "Type it again", b_pin: "Save",
+    k_forgot: "Forgot the password? Turn off <code>switch.baby_room_kiosk_lock</code> in Home Assistant; the settings then open once without it.",
     d_h: "All set 🎉",
-    d_p: "Settings later: long-press the top corner, or tap the clock 5 times.<br>Remember to copy the <code>baby_room.yaml</code> package to Home Assistant for the sleep sounds and the timer.",
+    d_p: "Settings later: long-press (1 s) the top-left corner, or tap the clock 5 times, then type the app password.<br>Remember to copy the <code>baby_room.yaml</code> package to Home Assistant for the sleep sounds and the timer.",
     b_back: "Back", b_skip: "Skip", b_next: "Next", b_start: "Start", b_open: "Open the baby's panel", b_close: "Close", search: "Search…",
     r_temp: "Temperature sensor", r_hum: "Humidity sensor", r_light: "Baby's room light (optional)",
     connected: "Connected ✓ (you can go on, or sign in with another user)", bad_url: "The address starts with http://, like http://homeassistant.local:8123",
@@ -355,8 +372,8 @@ var L = {
     bat_ok: "Battery optimization is off for this app ✓", bat_bad: "Battery optimization is on ✗",
     ov_ok: "Display over other apps is allowed ✓", ov_bad: "Display over other apps is not allowed ✗ (the panel will not open by itself after a restart)", b_ov: "Allow",
     ha_ok: "Home Assistant is connected to the phone ✓ — the speaker is ready", ha_wait: "Waiting for Home Assistant… (phone address ",
-    logged: "Signed in ✓", login_first: "Sign in first", pin_len: "4 to 8 digits", pin_diff: "The two PINs differ",
-    pin_saved: "PIN saved ✓ — the phone is locked to the panel (change it in the settings)"
+    logged: "Signed in ✓", login_first: "Sign in first", pin_len: "At least 4 characters", pin_diff: "The two passwords differ",
+    pin_saved: "App password saved ✓ — the phone is locked to the panel (change it in the settings)"
   }
 };
 var lang = "ar";
@@ -415,13 +432,18 @@ window.goBack = function () { if (step > 0) show(step - 1); return step; };
 /* each step, when shown */
 function enter(n) {
   clearInterval(timer); timer = null;
-  if (n === 1) {
+  if (n === 0) {
+    var w0 = S.webOn && S.ip ? t("web0") + '<code class="ltr">' + esc(S.webUrl) + "</code>" + t("web0b") : "";
+    $("webHint0").innerHTML = w0; $("webHint0").style.display = w0 ? "" : "none";
+  } else if (n === 1) {
     $("url").value = $("url").value || S.url || "";
     $("dev").value = $("dev").value || S.deviceName || "";
     if (S.loggedIn) msg("loginMsg", t("connected"), "good");
   } else if (n === 2) {
     $("bName").value = $("bName").value || S.babyName || "";
     $("bDate").value = $("bDate").value || S.birth || "";
+    $("passBox").style.display = S.hasPin ? "none" : "";
+    if (S.hasPin) msg("babyMsg", t("p_set"), "good");
   } else if (n === 3) {
     renderEnts();
   } else if (n === 4) {
@@ -434,7 +456,7 @@ function enter(n) {
     $("encBox").style.display = S.encryption ? "" : "none";
     $("apiKey").textContent = S.key || "";
     document.querySelector('[data-i="es_2b"]').innerHTML = t(S.encryption ? "es_2b" : "es_2b_plain");
-    $("webHint").innerHTML = S.webOn ? t("web") + '<code>' + esc(S.webUrl) + "</code>" + t("web_code") + "<b>" + esc(S.webCode) + "</b>" : "";
+    $("webHint").innerHTML = S.webOn ? t("web") + '<code>' + esc(S.webUrl) + "</code>" + t("web_code") : "";
     renderHa();
     timer = setInterval(function () { state(); renderHa(); }, 2000);
   } else if (n === 7) {
@@ -463,8 +485,18 @@ function doLogin() {
 function saveBaby() {
   var name = $("bName").value.replace(/^\s+|\s+$/g, ""), d = $("bDate").value;
   if (!/^\d{4}-\d{1,2}-\d{1,2}$/.test(d)) { msg("babyMsg", t("pick_date"), "err"); return false; }
+  if (!S.hasPin) {
+    var p1 = $("ap1").value, p2 = $("ap2").value;
+    if (p1.length < 4) { msg("babyMsg", t("p_short"), "err"); return false; }
+    if (p1 !== p2) { msg("babyMsg", t("p_diff"), "err"); return false; }
+  }
   var err = APP.saveBaby(name, d);
   if (err) { msg("babyMsg", err, "err"); return false; }
+  if (!S.hasPin) {
+    err = APP.setPassword($("ap1").value);
+    if (err) { msg("babyMsg", err, "err"); return false; }
+    $("ap1").value = $("ap2").value = "";
+  }
   return true;
 }
 
@@ -601,7 +633,7 @@ function init() {
   tap($("bCopyKey"), function () { if (APP.copyKey) APP.copyKey(); $("bCopyKey").textContent = t("copied"); });
   tap($("bPin"), function () {
     var a = $("pin1").value, b = $("pin2").value;
-    if (!/^\d{4,8}$/.test(a)) { msg("pinMsg", t("pin_len"), "err"); return; }
+    if (a.length < 4) { msg("pinMsg", t("pin_len"), "err"); return; }
     if (a !== b) { msg("pinMsg", t("pin_diff"), "err"); return; }
     var err = APP.setPin(a);
     if (err) { msg("pinMsg", err, "err"); return; }

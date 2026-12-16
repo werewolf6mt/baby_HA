@@ -31,7 +31,7 @@ What it does:
   an animated baby face, a night sky (dark, with twinkling stars and a moon), a big clock, floating balloons, and the baby's photo. Or **Random** (a different design each time).
   Pick one in the phone's settings, the setup wizard or HA (`select.baby_room_screensaver_style`).
 - **5 color themes**: Pink (the original), Sky Blue, Mint, Peach and Dark. Change it from the phone's settings, the web page or HA (`select.baby_room_theme`). It covers the panel, the screensavers and the settings.
-- **A web settings page**: open `http://<phone address>:8080` from a computer or your phone, and sign in with a 6-digit code shown in the phone's settings. It has every setting and the encryption key.
+- **A web settings page**: open `http://<phone address>:8080` from a computer or your phone, and sign in with the app password you chose. The address shows on the wizard's first page and at the top of the settings screen. It has every setting and the encryption key.
 - **An encrypted connection to Home Assistant** (ESPHome's official Noise encryption), with a key created on the phone.
 - **Two languages, Arabic and English**, for the panel, screensavers, setup wizard, settings and notification. Change it from the phone or HA (`select.baby_room_language`). The first time, it follows the phone's language.
 - **Picking up or moving the phone shows the panel** right away, from the screensaver or night mode, even when the screen is off.
@@ -86,7 +86,7 @@ The web settings page:
 | `sensor.baby_room_sound_level` | Sound level in the room (relative dB, every 5 seconds; a quiet room is about 30–35) |
 | `switch.baby_room_cry_detection`, `number.baby_room_cry_sensitivity` (1–10) and `switch.baby_room_auto_soothe` | Turn the detector on, its sensitivity, and auto-soothe |
 | `select.baby_room_theme` | Theme: Pink / Sky Blue / Mint / Peach / Dark |
-| `switch.baby_room_kiosk_lock` | Locks the phone to the panel (kiosk mode, see step 7). Turning it off opens the settings without a PIN |
+| `switch.baby_room_kiosk_lock` | Locks the phone to the panel (kiosk mode, see step 7). Turning it off opens the settings once without the password |
 
 **Light on the server:** HA only sends the phone a link to the audio, and the phone plays it itself. No audio conversion (ffmpeg) on the server, and no new add-ons.
 
@@ -182,12 +182,12 @@ Open the **غرفة طفلي** app (its icon name is Arabic, "Baby's Room"), and
 |---|---|
 | 👋 Hello | Tap **Start**. |
 | 🏠 Home Assistant | The URL `http://homeassistant.local:8123`, the user `baby-panel` and its password, and the device name `Baby Room` (this name gives the ids `media_player.baby_room_speaker` and the rest). Tap **Sign in**; you can't continue until it succeeds. |
-| 🎀 Baby | The baby's name (optional; empty = "My baby") and date of birth. |
+| 🎀 Baby | The baby's name (optional; empty = "My baby") and date of birth, and the **app password** you choose yourself (at least 4 characters): it protects the settings and signs you in to the web page. |
 | 🌡️ Entities | Tap temperature, humidity and light to get a list of Home Assistant entities with a search box. Ids with baby, nursery or bedroom come first. The light has a "None" option. |
 | 🖼️ Screen | What shows on the panel, the screensaver and its delay, and waking when the phone is picked up. |
 | 🔋 Battery | The **Stop battery optimization** button (then **Allow**), and the indicator turns green. Then turn off power saving by hand, e.g. **Smart Manager > Battery > App power saving > غرفة طفلي: Disabled**. |
 | 🔌 ESPHome | Add the phone in Home Assistant (step 5 below). The indicator turns green when HA connects to the phone. You can skip it. |
-| 🔒 Lock | Optional: the computer command for kiosk mode, then the PIN (step 7). You can skip it. |
+| 🔒 Lock | Optional: the computer command for kiosk mode (step 7); it uses the app password. You can skip it. |
 | 🎉 Ready | **Open the baby's panel**. |
 
 | Wizard | Picking entities |
@@ -199,7 +199,9 @@ Open the **غرفة طفلي** app (its icon name is Arabic, "Baby's Room"), and
 - After signing out, the wizard shows again.
 - **Optional:** press the home button and choose **غرفة طفلي** and **Always**, or use kiosk mode (step 7), which is stronger.
 
-**Hidden settings**: long-press the **top-left corner** of the screen, or tap the clock on the panel **5 times**. The settings screen opens, with:
+**Hidden settings**: long-press (1 s) the **top-left corner** of the screen, or tap the clock on the panel **5 times**, then type the **app password**. The settings screen opens, with:
+
+- At the top: the **app password** (change it), the **web settings page address**, and a reminder of how to open the settings.
 
 - The phone's address, the number of Home Assistant connections, the battery state, a sign-out button and a **Run the setup wizard again** button.
 - **Panel entities**: temperature, humidity, light and speaker, picked from the HA list. And the baby's name and date of birth.
@@ -208,7 +210,7 @@ Open the **غرفة طفلي** app (its icon name is Arabic, "Baby's Room"), and
 - **Language**: العربية or English (at the top of the settings, and in the wizard's first step).
 - **Theme**: Pink, Sky Blue, Mint, Peach, Dark.
 - **ESPHome encryption**: the key to copy into HA, a **New key** button, and encryption on/off.
-- **Web settings page**: the address (`http://192.168.1.60:8080` for example), the **access code**, a **New access code** button (signs out everyone who signed in before), and the page on/off.
+- **Web settings page**: the address (`http://192.168.1.60:8080` for example), sign-in with the app password (changing it signs out everyone who signed in before), and the page on/off.
 - **Screensaver**: on/off, the **design**, a **Preview the screensaver now** button, and after how many minutes (− and +).
 - **Show the panel when the phone is picked up or moved**.
 - **Cry detector**: on/off, sensitivity, auto-soothe.
@@ -263,18 +265,18 @@ This makes the app the **"Device Owner"**, an official Android feature for dedic
    ```
    You should see `Success: Device owner set to package ...`.
    If the command is refused because the phone has accounts (Google or Samsung): remove them temporarily in **Settings > Accounts**, run the command again, then add them back.
-4. Open the app's settings (the hidden corner), and in the **"Kiosk mode"** section tap **"Choose a PIN"** (4 to 8 digits). **The lock starts as soon as the PIN is saved.**
+4. The lock uses the **app password**. If you haven't chosen one yet, choose it at the top of the settings screen. **The lock starts as soon as a password exists.**
 5. Turn off **USB debugging** and unplug the cable.
 
 **After turning it on:**
 
-- **The settings** (hidden corner or 5 taps on the clock) ask for the PIN first.
+- **The settings** (hidden corner or 5 taps on the clock) ask for the app password first.
 - **"Leave to Android for a while (10 minutes)"**: opens the phone's settings for 10 minutes (for example to change Wi-Fi), then the panel comes back and locks by itself.
 - **"Lock the phone to the panel"**: turning it off stops the lock without removing device owner.
-- **Forgot the PIN?** Turn off `switch.baby_room_kiosk_lock` from Home Assistant; the lock stops and the settings open without a PIN.
+- **Forgot the password?** Turn off `switch.baby_room_kiosk_lock` from Home Assistant; the lock stops and the settings open once without the password, so you can choose a new one. This works on every device, even without kiosk mode.
 - **To make the phone normal again** (or to uninstall the app): Settings > **"Remove device owner for good"**. Don't uninstall the app before that.
 
-> Important: there's no other way to remove device owner than the app's button, or a factory reset. So keep the PIN safe, and keep the phone added in Home Assistant.
+> Important: there's no other way to remove device owner than the app's button, or a factory reset. So keep the password safe, and keep the phone added in Home Assistant.
 
 ## Daily use
 
@@ -328,7 +330,7 @@ Source files:
 - `EntityList`: fetches the suitable entities from HA and sorts them.
 - `Compat`: differences between Android versions and devices.
 - `BootReceiver`: starts the app after the phone boots.
-- `AdminReceiver` and `Kiosk`: kiosk mode (device owner): pinning the panel, the PIN, leaving for a while, and removing it.
+- `AdminReceiver` and `Kiosk`: kiosk mode (device owner): pinning the panel, the app password, leaving for a while, and removing it.
 
 ## Troubleshooting
 
@@ -338,7 +340,7 @@ Source files:
 | HA asks for an encryption key, or "Reauthentication required" | Paste the key from Settings > ESPHome encryption (or from the web page). |
 | HA says "Invalid encryption key" | The key changed (the "New key" button). Copy it again and paste it in HA. |
 | The web page doesn't open | Make sure it's on in the settings and the computer is on the same network. If 8080 is taken, the page uses 8081…; the right address shows in the settings. |
-| Web page: "Too many attempts" | After 5 wrong codes it locks for one minute. The code is in the phone's settings. |
+| Web page: "Too many attempts" | After 5 wrong tries it locks for one minute. Sign in with the app password. |
 | Another app on the phone uses port 6053 | The app takes the next free port (6054…) and announces it, so HA finds it automatically. The actual port shows in the settings and in the wizard's ESPHome step. |
 | The device becomes "Unavailable" after hours | Battery saving: go through the wizard's battery step, and see [dontkillmyapp.com](https://dontkillmyapp.com) for your brand. |
 | The adhan or TTS doesn't play, but a direct URL does | Check the local network URL in step 2. |
@@ -348,7 +350,7 @@ Source files:
 | The panel shows up for no reason (the phone moves slightly) | Put the phone on a steady surface, or turn off `switch.baby_room_wake_on_pick_up`. |
 | `dpm set-device-owner` says "already some accounts" | Remove the Google and Samsung accounts temporarily, then run the command again. |
 | `dpm` says "device owner is already set" | Another owner exists; it can only be set after a factory reset. |
-| I can't leave the app | That's kiosk mode: Settings > PIN > "Leave to Android for a while" or "Remove device owner for good". Or turn off `switch.baby_room_kiosk_lock` from HA. |
+| I can't leave the app | That's kiosk mode: Settings > password > "Leave to Android for a while" or "Remove device owner for good". Or turn off `switch.baby_room_kiosk_lock` from HA. |
 | The cry detector detects nothing | Check the microphone permission (Android settings > Apps > غرفة طفلي > Permissions). Raise the sensitivity to 7 or 8. Note that the detector pauses during music and the heartbeat. |
 | False crying alarms (talk, TV, music from another device) | Lower the sensitivity to 3 or 4, and move the phone away from the TV. |
 | The sound list in HA doesn't show a new file | Wait a minute (the app checks the folder every minute), or reload the ESPHome device in HA. |

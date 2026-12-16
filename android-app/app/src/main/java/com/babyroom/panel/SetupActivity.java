@@ -149,7 +149,6 @@ public class SetupActivity extends Activity {
                 o.put("key", Prefs.apiKey(c));
                 o.put("webOn", Prefs.webEnabled(c));
                 o.put("webUrl", "http://" + o.optString("ip") + ":" + (s == null || s.webPort() == 0 ? Prefs.WEB_PORT : s.webPort()));
-                o.put("webCode", Prefs.webCode(c));
                 boolean exempt = true;
                 if (Build.VERSION.SDK_INT >= 23) {
                     PowerManager pm = (PowerManager) getSystemService(POWER_SERVICE);
@@ -275,20 +274,31 @@ public class SetupActivity extends Activity {
             h.post(new Runnable() { public void run() { Compat.requestOverlayPermission(SetupActivity.this); } });
         }
 
+        /** The app password, chosen by the user: protects the settings and signs in to the web page. Never overwrites one. */
         @JavascriptInterface
-        public String setPin(String pin) {
-            if (!Kiosk.isOwner(SetupActivity.this)) return Prefs.tr(SetupActivity.this, "التطبيق ليس مالك الجهاز بعد", "The app is not the device owner yet");
-            if (Prefs.pinHash(SetupActivity.this).length() > 0) return Prefs.tr(SetupActivity.this, "يوجد رقم سري؛ غيّره من الإعدادات", "A PIN exists; change it in the settings");
-            if (pin == null || !pin.matches("\\d{4,8}")) return Prefs.tr(SetupActivity.this, "من 4 إلى 8 أرقام", "4 to 8 digits");
-            Prefs.setPinHash(SetupActivity.this, Kiosk.hash(pin));
-            Prefs.setKiosk(SetupActivity.this, true);
+        public String setPassword(String pass) {
+            if (Prefs.hasPassword(SetupActivity.this)) return Prefs.tr(SetupActivity.this, "توجد كلمة سر؛ غيّرها من الإعدادات", "A password exists; change it in the settings");
+            if (pass == null || pass.length() < Prefs.MIN_PASSWORD) return Prefs.tr(SetupActivity.this,
+                    "كلمة السر " + Prefs.MIN_PASSWORD + " أحرف أو أرقام على الأقل", "The password needs at least " + Prefs.MIN_PASSWORD + " characters");
+            Prefs.setPinHash(SetupActivity.this, Kiosk.hash(pass));
+            Prefs.setPinBypass(SetupActivity.this, false);
             Prefs.setTempUnlockUntil(SetupActivity.this, 0);
             h.post(new Runnable() {
                 public void run() {
-                    Kiosk.apply(SetupActivity.this);
+                    Kiosk.apply(SetupActivity.this);   // a device owner locks to the panel once a password exists
                     layoutChanged();
                 }
             });
+            return "";
+        }
+
+        /** Lock step: the lock uses the app password (set earlier in the wizard). */
+        @JavascriptInterface
+        public String setPin(String pin) {
+            if (!Kiosk.isOwner(SetupActivity.this)) return Prefs.tr(SetupActivity.this, "التطبيق ليس مالك الجهاز بعد", "The app is not the device owner yet");
+            String err = setPassword(pin);
+            if (err.length() > 0) return err;
+            Prefs.setKiosk(SetupActivity.this, true);
             return "";
         }
 

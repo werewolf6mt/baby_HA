@@ -16,7 +16,6 @@ import java.net.ServerSocket;
 import java.net.Socket;
 import java.net.URLDecoder;
 import java.nio.charset.Charset;
-import java.security.MessageDigest;
 import java.security.SecureRandom;
 import java.util.HashMap;
 import java.util.Iterator;
@@ -25,7 +24,7 @@ import java.util.Map;
 
 /**
  * Web settings page: http://<phone>:8080 on the home network.
- * Signing in needs the 6-digit access code shown in the phone's settings; the page then sends
+ * Signing in needs the app password the user chose on the phone; the page then sends
  * a session token in a header (not a cookie, so other web sites cannot act for the user).
  */
 final class WebSettingsServer {
@@ -201,8 +200,11 @@ final class WebSettingsServer {
             if (now < lockedUntil) {
                 return new JSONObject().put("error", Prefs.tr(ctx, "محاولات كثيرة، انتظر دقيقة", "Too many tries; wait a minute"));
             }
-            byte[] want = Prefs.webCode(ctx).getBytes(UTF8), got = code.trim().getBytes(UTF8);
-            if (!MessageDigest.isEqual(want, got)) {
+            if (!Prefs.hasPassword(ctx)) {
+                return new JSONObject().put("error", Prefs.tr(ctx, "اختر كلمة سر التطبيق من إعدادات الهاتف أولاً",
+                        "Choose the app password in the phone's settings first"));
+            }
+            if (!Kiosk.checkPin(ctx, code)) {
                 if (++failures >= 5) { failures = 0; lockedUntil = now + 60000; }
                 return new JSONObject().put("error", Prefs.tr(ctx, "رمز الدخول غير صحيح", "Wrong access code"));
             }

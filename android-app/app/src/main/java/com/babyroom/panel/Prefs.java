@@ -136,17 +136,6 @@ final class Prefs {
     static final int WEB_PORT = 8080;
     static boolean webEnabled(Context c) { return sp(c).getBoolean("web_on", true); }
     static void setWebEnabled(Context c, boolean v) { sp(c).edit().putBoolean("web_on", v).apply(); }
-    /** Access code of the web page: 6 digits, made on the phone, changeable. */
-    static String webCode(Context c) {
-        String k = sp(c).getString("web_code", "");
-        if (!k.matches("\\d{6}")) newWebCode(c);
-        return sp(c).getString("web_code", "");
-    }
-    static String newWebCode(Context c) {
-        String k = String.format(java.util.Locale.US, "%06d", new java.security.SecureRandom().nextInt(1000000));
-        sp(c).edit().putString("web_code", k).apply();
-        return k;
-    }
 
     // ------------------------------------------------------------------ screensaver style
     static final String[] SAVER_STYLES = {"baby", "night", "clock", "balloons", "photo", "random"};
@@ -266,6 +255,12 @@ final class Prefs {
     static void setKiosk(Context c, boolean v) { sp(c).edit().putBoolean("kiosk", v).apply(); }
     static String pinHash(Context c) { return sp(c).getString("pin", ""); }
     static void setPinHash(Context c, String h) { sp(c).edit().putString("pin", h).apply(); }
+    /** The app password (stored as "pin"): chosen by the user, at least this long. */
+    static final int MIN_PASSWORD = 4;
+    static boolean hasPassword(Context c) { return pinHash(c).length() > 0; }
+    /** Home Assistant turned the lock switch off (the way back in after a forgotten password): the settings open once without it. */
+    static boolean pinBypass(Context c) { return sp(c).getBoolean("pin_bypass", false); }
+    static void setPinBypass(Context c, boolean v) { sp(c).edit().putBoolean("pin_bypass", v).apply(); }
     static long tempUnlockUntil(Context c) { return sp(c).getLong("unlock_until", 0); }
     static void setTempUnlockUntil(Context c, long t) { sp(c).edit().putLong("unlock_until", t).apply(); }
 

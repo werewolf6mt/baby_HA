@@ -18,8 +18,8 @@ import java.security.MessageDigest;
  * (no Home, Recents, status bar or lock screen, and the app cannot be uninstalled).
  *
  * Ways out, so the phone is never stuck:
- *  - the hidden settings, after the secret PIN: "temporary exit" or "remove device owner";
- *  - Home Assistant: switch.baby_room_kiosk_lock off (then the settings need no PIN).
+ *  - the hidden settings, after the app password: "temporary exit" or "remove device owner";
+ *  - Home Assistant: switch.baby_room_kiosk_lock off (then the settings open once without the password).
  */
 final class Kiosk {
     private Kiosk() {}
@@ -44,9 +44,9 @@ final class Kiosk {
                 && System.currentTimeMillis() > Prefs.tempUnlockUntil(c);
     }
 
-    /** The settings screen asks for the PIN only while the lock is on and a PIN exists. */
+    /** The settings screen asks for the app password whenever one is set (except once after the reset from Home Assistant). */
     static boolean needsPin(Context c) {
-        return isOwner(c) && Prefs.kiosk(c) && Prefs.pinHash(c).length() > 0;
+        return Prefs.hasPassword(c) && !Prefs.pinBypass(c);
     }
 
     static String hash(String pin) {
@@ -61,7 +61,12 @@ final class Kiosk {
         }
     }
 
-    static boolean checkPin(Context c, String pin) { return hash(pin).equals(Prefs.pinHash(c)); }
+    static boolean checkPin(Context c, String pin) {
+        String want = Prefs.pinHash(c);
+        if (want.length() == 0 || pin == null) return false;
+        try { return MessageDigest.isEqual(hash(pin).getBytes("UTF-8"), want.getBytes("UTF-8")); }
+        catch (Exception e) { return false; }
+    }
 
     static void startTempUnlock(Context c) { Prefs.setTempUnlockUntil(c, System.currentTimeMillis() + TEMP_UNLOCK_MS); }
 

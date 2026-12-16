@@ -68,7 +68,7 @@
   #toast.err { background: #C2185B; }
   #login { max-width: 380px; margin: 12vh auto 0; text-align: center; }
   #login .card { padding: 22px; }
-  #login input { text-align: center; font-size: 26px; letter-spacing: 8px; direction: ltr; margin: 12px 0; }
+  #login input { text-align: center; font-size: 22px; letter-spacing: 2px; direction: ltr; margin: 12px 0; }
   #loginErr { color: #C2185B; min-height: 20px; font-weight: 700; font-size: 14px; }
   #picker { position: fixed; inset: 0; background: rgba(40,20,40,.4); display: none; z-index: 8; padding: 20px; }
   #pickBox { background: var(--bg2); max-width: 560px; margin: 0 auto; border-radius: 22px; height: 100%; display: flex; flex-direction: column; padding: 14px; }
@@ -97,7 +97,7 @@
     <div class="face" style="margin:0 auto">👶<span class="bow">🎀</span></div>
     <h1 style="margin-top:10px" data-i="title"></h1>
     <div class="sub" data-i="login_sub"></div>
-    <input id="code" type="tel" inputmode="numeric" maxlength="6" autocomplete="off" autofocus>
+    <input id="code" type="password" autocomplete="current-password" autofocus>
     <div id="loginErr"></div>
     <button class="btn main" id="bLogin" style="width:100%" data-i="login"></button>
   </div>
@@ -223,7 +223,7 @@
 <script>
 var L = {
   ar: {
-    title: "غرفة طفلي", login_sub: "اكتب رمز الدخول المكوّن من 6 أرقام. تجده في إعدادات التطبيق على الهاتف.", login: "دخول", logout: "خروج",
+    title: "غرفة طفلي", login_sub: "اكتب كلمة سر التطبيق التي اخترتها على الهاتف.", login: "دخول", logout: "خروج",
     look: "المظهر", lang: "اللغة", theme: "الثيم", theme_hint: "يتغيّر لون اللوحة وشاشات التوقف وهذه الصفحة فوراً. يمكن تغييره من Home Assistant أيضاً (select.…_theme).",
     saver: "شاشة التوقف", saver_on: "تشغيل شاشة التوقف", saver_after: "تظهر بعد (دقيقة):", design: "التصميم", preview: "👁️ أظهرها الآن على الهاتف",
     photo_hint: "صورة الطفل تُقرأ من /config/www/baby_photo.jpg في Home Assistant.",
@@ -251,7 +251,7 @@ var L = {
     ha_ok: "HA متصل", ha_no: "HA غير متصل", bat: "البطارية", kiosk: "🔒 مقفل"
   },
   en: {
-    title: "Baby's Room", login_sub: "Enter the 6-digit access code. You find it in the app settings on the phone.", login: "Sign in", logout: "Sign out",
+    title: "Baby's Room", login_sub: "Enter the app password you chose on the phone.", login: "Sign in", logout: "Sign out",
     look: "Appearance", lang: "Language", theme: "Theme", theme_hint: "The panel, the screensavers and this page change colour at once. Also from Home Assistant (select.…_theme).",
     saver: "Screensaver", saver_on: "Use the screensaver", saver_after: "Shows after (min):", design: "Design", preview: "👁️ Show it now on the phone",
     photo_hint: "The baby photo is read from /config/www/baby_photo.jpg in Home Assistant.",

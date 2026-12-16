@@ -350,6 +350,7 @@ public class RoomService extends Service implements EspApiServer.Handler, Player
                     boolean owner = Kiosk.isOwner(RoomService.this);
                     Prefs.setKiosk(RoomService.this, on);
                     if (on) Prefs.setTempUnlockUntil(RoomService.this, 0);
+                    else Prefs.setPinBypass(RoomService.this, true);   // forgotten password: settings open once without it
                     e.on = on && owner;
                     server.publish(e);
                     Ui u = ui;

@@ -68,6 +68,7 @@ public class LoginActivity extends Activity {
         title.setTextColor(TITLE);
         info = text(l, "", 14);
         info.setTextColor(MUTED);
+        passwordAndWeb(l);
         languageSettings(l);
         themeSettings(l);
 
@@ -126,24 +127,42 @@ public class LoginActivity extends Activity {
 
         setContentView(sv);
         h.post(refreshInfo);
-        if (Kiosk.needsPin(this)) {
+        if (sessionOpen) {
+            // Already unlocked: the screen was only rebuilt after a change (recreate).
+        } else if (Kiosk.needsPin(this)) {
             sv.setVisibility(View.INVISIBLE);
             askPin(sv);
+        } else if (Prefs.pinBypass(this)) {
+            sessionOpen = true;
+            // Opened without the password once, after the reset from Home Assistant: choose a new one now.
+            Prefs.setPinBypass(this, false);
+            toast(tr("فُتحت الإعدادات بلا كلمة سر (من Home Assistant). اختر كلمة سر جديدة.",
+                    "The settings opened without the password (reset from Home Assistant). Choose a new one."));
+            setPin();
+        } else {
+            sessionOpen = true;
+            if (!Prefs.hasPassword(this)) setPin();
         }
     }
 
-    /** The settings are behind the secret PIN while the phone is locked to the panel. */
+    /** Unlocked with the password until this screen is closed (survives recreate()). */
+    private static boolean sessionOpen;
+
+    /** The settings are behind the app password. */
     private void askPin(final View content) {
         final EditText e = new EditText(this);
-        e.setInputType(InputType.TYPE_CLASS_NUMBER | InputType.TYPE_NUMBER_VARIATION_PASSWORD);
-        e.setHint(tr("الرقم السري", "PIN"));
+        e.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD);
+        e.setHint(tr("كلمة سر التطبيق", "App password"));
         new AlertDialog.Builder(this)
                 .setTitle(tr("إعدادات غرفة طفلي", "Baby's Room settings"))
+                .setMessage(tr("نسيت كلمة السر؟ أطفئ switch.baby_room_kiosk_lock من Home Assistant، فتُفتح الإعدادات مرة واحدة بلا كلمة سر.",
+                        "Forgot the password? Turn off switch.baby_room_kiosk_lock in Home Assistant; the settings then open once without it."))
                 .setView(e)
                 .setCancelable(false)
                 .setPositiveButton(tr("فتح", "Open"), new DialogInterface.OnClickListener() {
                     public void onClick(DialogInterface d, int w) {
                         if (Kiosk.checkPin(LoginActivity.this, e.getText().toString())) {
+                            sessionOpen = true;
                             content.setVisibility(View.VISIBLE);
                         } else if (Prefs.loggedIn(LoginActivity.this)) {
                             finish();
@@ -179,7 +198,7 @@ public class LoginActivity extends Activity {
         }
         final boolean hasPin = Prefs.pinHash(this).length() > 0;
         String state = Kiosk.active(this) ? tr("مفعّل ✓ — الهاتف مقفل على اللوحة", "On ✓ — the phone is locked to the panel")
-                : !hasPin ? tr("اختر رقماً سرياً ليبدأ القفل", "Choose a PIN to start the lock")
+                : !hasPin ? tr("اختر كلمة سر التطبيق (أعلى الصفحة) ليبدأ القفل", "Choose the app password (top of this page) to start the lock")
                 : !Prefs.kiosk(this) ? tr("متوقف", "Off")
                 : tr("خروج مؤقت حتى ", "Left for a while, until ") + new java.text.SimpleDateFormat("HH:mm", Locale.US).format(new java.util.Date(Prefs.tempUnlockUntil(this)));
         text(l, tr("التطبيق \"مالك الجهاز\". الحالة: ", "The app is the \"device owner\". State: ") + state, 14).setTextColor(INK);
@@ -189,9 +208,6 @@ public class LoginActivity extends Activity {
                 if (on) Prefs.setTempUnlockUntil(LoginActivity.this, 0);
                 kioskChanged();
             }
-        });
-        button(l, hasPin ? tr("تغيير الرقم السري", "Change the PIN") : tr("اختيار الرقم السري", "Choose a PIN"), new View.OnClickListener() {
-            public void onClick(View v) { setPin(); }
         });
         if (Kiosk.active(this)) {
             button(l, tr("خروج مؤقت إلى أندرويد (10 دقائق)", "Leave to Android for a while (10 minutes)"), new View.OnClickListener() {
@@ -216,35 +232,72 @@ public class LoginActivity extends Activity {
                         .show();
             }
         });
-        text(l, tr("نسيت الرقم السري؟ أطفئ switch.baby_room_kiosk_lock من Home Assistant، فتُفتح الإعدادات بلا رقم.", "Forgot the PIN? Turn off switch.baby_room_kiosk_lock in Home Assistant; the settings then open without it."), 13)
+        text(l, tr("نسيت كلمة السر؟ أطفئ switch.baby_room_kiosk_lock من Home Assistant، فتُفتح الإعدادات مرة واحدة بلا كلمة سر.", "Forgot the password? Turn off switch.baby_room_kiosk_lock in Home Assistant; the settings then open once without it."), 13)
                 .setTextColor(MUTED);
     }
 
     private void setPin() {
         final EditText a = new EditText(this), b = new EditText(this);
-        for (EditText e : new EditText[]{a, b}) e.setInputType(InputType.TYPE_CLASS_NUMBER | InputType.TYPE_NUMBER_VARIATION_PASSWORD);
-        a.setHint(tr("الرقم السري الجديد (4 إلى 8 أرقام)", "New PIN (4 to 8 digits)"));
-        b.setHint(tr("أعد كتابته", "Type it again"));
+        for (EditText e : new EditText[]{a, b}) e.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD);
+        a.setHint(tr("كلمة السر الجديدة (" + Prefs.MIN_PASSWORD + " أحرف أو أرقام على الأقل)", "New password (at least " + Prefs.MIN_PASSWORD + " characters)"));
+        b.setHint(tr("أعد كتابتها", "Type it again"));
         LinearLayout box = new LinearLayout(this);
         box.setOrientation(LinearLayout.VERTICAL);
         box.setPadding(dp(16), dp(8), dp(16), 0);
         box.addView(a);
         box.addView(b);
         new AlertDialog.Builder(this)
-                .setTitle(tr("الرقم السري لإعدادات غرفة طفلي", "PIN for Baby's Room settings"))
+                .setTitle(tr("كلمة سر التطبيق", "App password"))
+                .setMessage(tr("تحمي إعدادات الهاتف، وتدخل بها إلى صفحة الإعدادات على الويب. اخترها بنفسك واحفظها.",
+                        "It protects the phone's settings and signs you in to the web settings page. Choose it yourself and keep it."))
                 .setView(box)
                 .setPositiveButton(tr("حفظ", "Save"), new DialogInterface.OnClickListener() {
                     public void onClick(DialogInterface d, int w) {
                         String p = a.getText().toString();
-                        if (!p.matches("\\d{4,8}")) { status.setText(tr("الرقم السري من 4 إلى 8 أرقام", "The PIN has 4 to 8 digits")); return; }
-                        if (!p.equals(b.getText().toString())) { status.setText(tr("الرقمان غير متطابقين", "The two PINs differ")); return; }
+                        if (p.length() < Prefs.MIN_PASSWORD) { toast(tr("كلمة السر " + Prefs.MIN_PASSWORD + " أحرف أو أرقام على الأقل", "The password needs at least " + Prefs.MIN_PASSWORD + " characters")); return; }
+                        if (!p.equals(b.getText().toString())) { toast(tr("الكلمتان غير متطابقتين", "The two passwords differ")); return; }
                         Prefs.setPinHash(LoginActivity.this, Kiosk.hash(p));
-                        status.setText(tr("تم حفظ الرقم السري ✓", "PIN saved ✓"));
+                        Prefs.setPinBypass(LoginActivity.this, false);
+                        RoomService rs = RoomService.instance;
+                        if (rs != null) rs.startWeb();   // signs out the open web sessions
+                        toast(tr("تم حفظ كلمة السر ✓", "Password saved ✓"));
                         kioskChanged();
                     }
                 })
                 .setNegativeButton(tr("إلغاء", "Cancel"), null)
                 .show();
+    }
+
+    private void toast(String msg) { android.widget.Toast.makeText(this, msg, android.widget.Toast.LENGTH_LONG).show(); }
+
+    /** Web settings address (it can change: the phone's IP, or the next free port). */
+    private String webAddress() {
+        RoomService s = RoomService.instance;
+        int port = s == null || s.webPort() == 0 ? Prefs.WEB_PORT : s.webPort();
+        String ip = AppSettings.wifiIp(this);
+        return "http://" + (ip.length() > 0 ? ip : "<IP>") + ":" + port;
+    }
+
+    /** First thing on the page: the app password, the web settings address, and how to come back here. */
+    private void passwordAndWeb(LinearLayout l) {
+        section(l, tr("🔑 كلمة سر التطبيق", "🔑 App password"));
+        boolean has = Prefs.hasPassword(this);
+        TextView st = text(l, has ? tr("محفوظة ✓ — تحمي هذه الإعدادات وصفحة الويب.", "Saved ✓ — it protects these settings and the web page.")
+                : tr("لم تُختر بعد: أي شخص يستطيع فتح الإعدادات. اختر كلمة سر.", "Not chosen yet: anyone can open the settings. Choose a password."), 14);
+        st.setTextColor(has ? INK : Color.rgb(0xC2, 0x18, 0x5B));
+        button(l, has ? tr("تغيير كلمة السر", "Change the password") : tr("اختيار كلمة السر", "Choose a password"), new View.OnClickListener() {
+            public void onClick(View v) { setPin(); }
+        });
+        if (Prefs.webEnabled(this)) {
+            text(l, tr("💻 الإعدادات من المتصفح (على شبكة البيت):", "💻 Settings from a browser (on the home network):"), 14);
+            TextView u = text(l, webAddress(), 18);
+            u.setTextIsSelectable(true);
+            u.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
+            u.setTextColor(TITLE);
+            if (Build.VERSION.SDK_INT >= 17) u.setTextDirection(View.TEXT_DIRECTION_LTR);
+        }
+        text(l, tr("للعودة إلى هذه الإعدادات من اللوحة: اضغط مطوّلاً (ثانية) على الزاوية العليا اليسرى، أو اضغط على الساعة 5 مرات.",
+                "To come back to these settings from the panel: long-press (1 s) the top-left corner, or tap the clock 5 times."), 13).setTextColor(MUTED);
     }
 
     private void kioskChanged() {
@@ -810,16 +863,7 @@ public class LoginActivity extends Activity {
             u.setTextIsSelectable(true);
             u.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
             if (Build.VERSION.SDK_INT >= 17) u.setTextDirection(View.TEXT_DIRECTION_LTR);
-            TextView c = text(l, tr("رمز الدخول: ", "Access code: ") + Prefs.webCode(this), 17);
-            c.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
-            c.setTextColor(TITLE);
-            button(l, tr("رمز دخول جديد", "New access code"), new View.OnClickListener() {
-                public void onClick(View v) {
-                    Prefs.newWebCode(LoginActivity.this);
-                    if (s != null) s.startWeb();   // ends the open web sessions
-                    recreate();
-                }
-            });
+            text(l, tr("الدخول بكلمة سر التطبيق.", "Sign in with the app password."), 14).setTextColor(MUTED);
         }
         check(l, tr("تشغيل صفحة الإعدادات على الويب", "Turn on the web settings page"), on, new CompoundButton.OnCheckedChangeListener() {
             public void onCheckedChanged(CompoundButton b, boolean v) {
@@ -932,6 +976,7 @@ public class LoginActivity extends Activity {
 
     @Override
     protected void onDestroy() {
+        if (isFinishing()) sessionOpen = false;
         h.removeCallbacksAndMessages(null);
         super.onDestroy();
     }
