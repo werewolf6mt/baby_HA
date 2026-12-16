@@ -241,7 +241,7 @@ public class MainActivity extends Activity implements RoomService.Ui {
         if (nightOverlay == null) return;
         boolean night = Prefs.night(this) && !peeking;
         float b = Prefs.brightness(this);
-        if (saverOn) b = Math.min(b, 12f);   // the screensaver is dimmer, kinder to the AMOLED screen
+        if (saverOn) b = Math.min(b, 20f);   // the screensaver is dimmer, kinder to the AMOLED screen (12% looked black)
         WindowManager.LayoutParams lp = getWindow().getAttributes();
         lp.screenBrightness = night ? 0.01f : Math.max(0.01f, b / 100f);
         getWindow().setAttributes(lp);

@@ -148,13 +148,14 @@
   .fx { position: absolute; font-size: 20px; opacity: 0; -webkit-animation: rise 4s ease-in infinite; animation: rise 4s ease-in infinite; }
 
   /* 2) سماء الليل — داكنة، مريحة للعين ولشاشة AMOLED */
-  .sv-night { background: #000; color: #6E6290; }
-  .sv-night .sTime { font-size: 88px; color: #8C7BB0; }
-  .sv-night .sDate { color: #5E537A; }
-  .sv-night .sPills span { background: rgba(140,123,176,.12); color: #8C7BB0; }
+  /* bright enough to read: the app dims the screen while the screensaver shows */
+  .sv-night { background: #000; color: #B9ADE0; }
+  .sv-night .sTime { font-size: 88px; color: #DCD3FF; text-shadow: 0 0 18px rgba(190,170,255,.35); }
+  .sv-night .sDate { color: #B9ADE0; }
+  .sv-night .sPills span { background: rgba(200,188,245,.18); color: #DCD3FF; }
   .moon { font-size: 54px; display: inline-block; text-shadow: 0 0 24px rgba(255,236,170,.45);
     -webkit-animation: sway 7s ease-in-out infinite; animation: sway 7s ease-in-out infinite; }
-  .tw { position: absolute; width: 3px; height: 3px; border-radius: 50%; background: #CFC6EE;
+  .tw { position: absolute; width: 3px; height: 3px; border-radius: 50%; background: #F0ECFF;
     -webkit-animation: twinkle 3s ease-in-out infinite; animation: twinkle 3s ease-in-out infinite; }
   .shoot { position: absolute; top: 12%; left: 70%; width: 90px; height: 2px; border-radius: 2px; opacity: 0;
     background: linear-gradient(90deg, rgba(207,198,238,0), rgba(207,198,238,.8));
@@ -1109,7 +1110,7 @@ function decorate() {
   for (i = 0; i < 40; i++) {
     h += '<span class="tw" style="left:' + (Math.random() * 100).toFixed(1) + "%;top:" + (Math.random() * 100).toFixed(1) +
          "%;-webkit-animation-delay:" + (Math.random() * 3).toFixed(1) + "s;animation-delay:" + (Math.random() * 3).toFixed(1) +
-         "s;opacity:" + (0.3 + Math.random() * 0.6).toFixed(2) + (i % 7 === 0 ? ";width:4px;height:4px" : "") + '"></span>';
+         "s;opacity:" + (0.5 + Math.random() * 0.5).toFixed(2) + (i % 5 === 0 ? ";width:4px;height:4px" : "") + '"></span>';
   }
   $("stars").innerHTML = h;
   h = "";
