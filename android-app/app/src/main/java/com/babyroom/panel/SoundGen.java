@@ -91,6 +91,19 @@ final class SoundGen {
 
         Synth(String kind) { this.kind = kind; }
 
+        /**
+         * One heart sound. A real heartbeat is mostly below 100 Hz, which a phone's small speaker cannot
+         * play (the old version was nearly silent on it). So: a deep thump (220 Hz falling to 80 Hz) with
+         * strong overtones and a soft tap at the start; the ear still hears the low beat from the overtones.
+         */
+        private static double beat(double p, double noise) {
+            if (p < 0 || p > 0.22) return 0;
+            double phase = 2 * Math.PI * (80 * p + 4.0 * (1 - Math.exp(-35 * p)));
+            double env = (1 - Math.exp(-p * 500)) * Math.exp(-p * 20);
+            double tone = Math.tanh(5 * Math.sin(phase)) / Math.tanh(5) + 0.45 * Math.sin(2 * phase) + 0.2 * Math.sin(4 * phase);
+            return env * (tone * 0.55 + noise * Math.exp(-p * 70) * 0.35);
+        }
+
         double next() {
             double w = rnd.nextFloat() * 2 - 1;
             double t = (double) n++ / RATE;
@@ -107,14 +120,14 @@ final class SoundGen {
                 }
                 case "brown":
                     brown = (brown + 0.02 * w) / 1.02;
-                    return brown * 3.2 + w * 0.04;   // a touch of hiss so small speakers still carry it
+                    return Math.tanh(brown * 5.0) * 0.9 + w * 0.06;   // soft-limited, with a touch of hiss so small speakers carry it
                 case "waves": {
                     brown = (brown + 0.02 * w) / 1.02;
                     double ph = (t % 9.0) / 9.0;             // a wave every ~9 s: swell, crash, wash back
                     double env = 0.25 + 0.75 * Math.pow(Math.sin(Math.PI * ph), 2);
                     hp = 0.97 * (hp + w - prev);              // a little hiss on the crest
                     prev = w;
-                    return (brown * 2.6 * env + hp * 0.08 * env * env) * 1.25;
+                    return Math.tanh((brown * 2.6 * env + hp * 0.10 * env * env) * 2.0) * 0.9;
                 }
                 case "shush": {
                     hp = 0.9 * (hp + w - prev);               // "shhh" about every 1.8 s
@@ -124,11 +137,8 @@ final class SoundGen {
                     return hp * (0.09 + 0.40 * env);
                 }
                 case "heart": {
-                    double ph = t % 0.9;                      // ~66 beats a minute: "lub" then a softer "dub"
-                    double lub = ph < 0.18 ? Math.exp(-ph * 28) * Math.sin(2 * Math.PI * 95 * ph) : 0;
-                    double d = ph - 0.3;
-                    double dub = d > 0 && d < 0.16 ? 0.7 * Math.exp(-d * 32) * Math.sin(2 * Math.PI * 80 * d) : 0;
-                    return (lub + dub) * 0.9 + (lub + dub) * 0.25 * Math.sin(2 * Math.PI * 190 * t);
+                    double ph = t % 0.9;                      // ~66 beats a minute: "lub", then a softer "dub"
+                    return beat(ph, w) + 0.65 * beat(ph - 0.28, w) + w * 0.012;
                 }
                 default:
                     return 0;
