@@ -26,6 +26,7 @@ What it does:
   - Turn it on from the phone's settings, the web page or `switch.baby_room_cry_detection`. The microphone permission is asked for on the phone's screen.
   - On Android 12 or newer, the green microphone dot shows at the top of the screen while the detector runs.
 - **🍼 Feeding and diaper log**: two buttons on the panel, **Feeding** and **Diaper**. Each shows how long since the last time ("2 h 15 min ago") and today's count. Logging takes two taps in a row (the first asks "Tap again"), so a passing touch doesn't log anything. The log lives in Home Assistant (`input_datetime.baby_room_last_feeding` and `counter.baby_room_feedings_today`, and the same for diapers), and the counts reset at midnight. The card shows only after you copy the `baby_room.yaml` package.
+- **💉 Vaccine calendar**: a card with the next vaccine, its date, the baby's age then, and how long until it ("In 4 days", "Today", or "late" in red), plus a colored dot for every vaccine (green = given). Tapping the card opens the whole schedule, grouped by the baby's age. You write the vaccines in Home Assistant in a to-do list named **Baby Vaccines**: each vaccine is an item with a due date, and you check it off once it's given (see step 2). The card shows only once the list exists.
 - **Extra entities you add yourself** (up to 8): any Home Assistant entity, such as a switch, light, fan, sensor, door or script. They show in a **"More devices"** card with an icon and their state. Tapping a switch, light or fan toggles it, and scripts and scenes run. **Locks are shown only; they can't be opened from the panel.**
 - **You choose what shows on screen**: from the app's settings, or from HA (the `switch.baby_room_show_*` switches). The panel scales up to fill the screen with what's left.
 - **5 screensaver designs** that appear after 2 minutes without a touch (adjustable), all with the clock, date, temperature and humidity, at lower brightness:
@@ -156,9 +157,13 @@ The ready-to-install `BabyRoomPanel.apk` is on the GitHub **Releases** page, or 
        packages: !include_dir_named packages
      ```
    - Check the MAWAQIT sensor names (`sensor.fajr_adhan` … `sensor.isha_adhan`) in **Developer tools > States**. If you don't use MAWAQIT, remove the adhan automation from the package.
-4. **The panel needs nothing on the server**: it's built into the app, and the entities are picked in the app itself (step 4).
+4. **Vaccine calendar (optional)**:
+   - **Settings > Devices & services > Add integration > Local To-do**, and name it **Baby Vaccines** (so the entity is `todo.baby_vaccines`).
+   - On HA's **To-do lists** page, add each vaccine as an item: the name (like "DTaP — 1"), the **due date**, and a note if you like.
+   - Check it off once it's given. The panel updates at once.
+5. **The panel needs nothing on the server**: it's built into the app, and the entities are picked in the app itself (step 4).
    The baby photo is optional; it's read from `/local/baby_photo.jpg` (put it at `/config/www/baby_photo.jpg`).
-5. **Check configuration**, then **restart** HA.
+6. **Check configuration**, then **restart** HA.
 
 ## Step 3: Install the app on the phone
 

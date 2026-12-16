@@ -145,7 +145,8 @@ public class RoomService extends Service implements EspApiServer.Handler, Player
         reload.category = Entities.CATEGORY_CONFIG;
         brightness.category = Entities.CATEGORY_CONFIG;
         for (int i = 0; i < show.length; i++) {
-            show[i] = new Entities.Switch(10 + i, "show_" + Prefs.ELEMENTS[i], Prefs.ELEMENT_NAMES_EN[i], "mdi:eye");
+            // keys 10–19, then 38 and up (20–37 are taken by the screensaver and other entities)
+            show[i] = new Entities.Switch(i < 10 ? 10 + i : 28 + i, "show_" + Prefs.ELEMENTS[i], Prefs.ELEMENT_NAMES_EN[i], "mdi:eye");
             show[i].category = Entities.CATEGORY_CONFIG;
             show[i].on = Prefs.shown(this, Prefs.ELEMENTS[i]);
         }

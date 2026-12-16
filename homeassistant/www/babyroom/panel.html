@@ -103,6 +103,63 @@
   .care .ago { font-size: 15px; font-weight: 700; margin-top: 2px; }
   .care .cnt { font-size: 11px; opacity: .8; }
   .care .chip.ask { -webkit-animation: cryPulse 1s infinite; animation: cryPulse 1s infinite; }
+  /* اللقاحات */
+  .vx-head { cursor: pointer; }
+  .vx-prog { font-size: 12px; font-weight: 700; color: #2E7D57; white-space: nowrap; direction: ltr; unicode-bidi: embed; }
+  .vx-next { display: -webkit-flex; display: flex; -webkit-align-items: center; align-items: center; margin-top: 8px; background: #fff;
+    border-radius: 14px; padding: 8px 10px; box-shadow: 0 2px 6px rgba(214,90,140,.12); }
+  .vx-next .grow { padding: 0 8px; min-width: 0; }
+  .vx-next .vn { font-size: 15px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .vx-next .vd { font-size: 11px; opacity: .8; }
+  .vx-next .e { font-size: 24px; -webkit-flex: none; flex: none; }
+  .vx-badge { -webkit-flex: none; flex: none; border-radius: 12px; padding: 5px 9px; font-size: 12px; font-weight: 700; background: #EDE0FF; color: #5B3B8C; white-space: nowrap; }
+  .vx-badge.soon { background: #FFE7B8; color: #8A5200; }
+  .vx-badge.today { background: #F27BA5; background: linear-gradient(135deg, #F27BA5, #C79BF2); color: #fff; }
+  .vx-badge.late { background: #FFD6DE; color: #B0213F; -webkit-animation: cryPulse 1.6s infinite; animation: cryPulse 1.6s infinite; }
+  .vx-badge.all { background: #D8F5E3; color: #1F6B43; }
+  .vx-dots { display: -webkit-flex; display: flex; -webkit-flex-wrap: wrap; flex-wrap: wrap; margin-top: 7px; }
+  .vx-dots i { width: 10px; height: 10px; border-radius: 50%; margin: 2px; background: #fff; border: 2px solid #EBC9DA; -webkit-box-sizing: border-box; box-sizing: border-box; }
+  .vx-dots i.done { background: #8FD6AE; border-color: #8FD6AE; }
+  .vx-dots i.late { background: #F27B8F; border-color: #F27B8F; }
+  .vx-dots i.next { background: #C79BF2; border-color: #C79BF2; -webkit-transform: scale(1.3); transform: scale(1.3); }
+  .vx-hint { font-size: 11px; margin-top: 6px; opacity: .8; }
+  /* جدول اللقاحات كاملاً */
+  #vax { position: fixed; left: 0; top: 0; right: 0; bottom: 0; display: none; z-index: 4; overflow-y: auto; -webkit-overflow-scrolling: touch;
+    background: #FFF1F6; background: linear-gradient(160deg, #FFE3EE 0%, #FFF6FA 50%, #EFE3FF 100%); color: #6B2D4A; padding: 16px 20px 24px; }
+  #vax .top { display: -webkit-flex; display: flex; -webkit-align-items: center; align-items: center; max-width: 720px; margin: 0 auto; }
+  #vax h2 { margin: 0; font-size: 22px; color: #7A1F47; -webkit-flex: 1; flex: 1; }
+  #vax .x { width: 40px; height: 40px; line-height: 40px; text-align: center; border-radius: 50%; background: #fff; font-size: 20px; font-weight: 700;
+    box-shadow: 0 3px 10px rgba(150,50,95,.18); -webkit-flex: none; flex: none; }
+  #vax .sum { max-width: 720px; margin: 10px auto 4px; font-size: 13px; font-weight: 700; }
+  #vax .pbar { max-width: 720px; margin: 0 auto 14px; height: 9px; border-radius: 9px; background: #F7D5E2; overflow: hidden; direction: ltr; }
+  #vax .pbar div { height: 100%; border-radius: 9px; background: linear-gradient(90deg, #8FD6AE, #5CC08A); }
+  .vxl { max-width: 720px; margin: 0 auto; position: relative; }
+  .vxg { font-size: 13px; font-weight: 700; color: #9A4E77; margin: 12px 0 6px; }
+  .vxi { position: relative; display: -webkit-flex; display: flex; -webkit-align-items: center; align-items: center; background: rgba(255,255,255,.88);
+    border-radius: 16px; padding: 10px 12px; margin-bottom: 7px; box-shadow: 0 3px 10px rgba(214,90,140,.12); }
+  .vxi .ic { width: 36px; height: 36px; line-height: 36px; text-align: center; border-radius: 50%; -webkit-flex: none; flex: none; font-size: 18px;
+    background: #F3E8FF; color: #7B4BB0; font-weight: 700; }
+  .vxi.done .ic { background: #D8F5E3; color: #1F6B43; }
+  .vxi.late .ic { background: #FFD6DE; color: #B0213F; }
+  .vxi.next { box-shadow: 0 0 0 3px #C79BF2, 0 3px 12px rgba(150,90,220,.25); }
+  .vxi .grow { padding: 0 12px; min-width: 0; }
+  .vxi .vn { font-size: 16px; font-weight: 700; }
+  /* names and notes follow their own language (an Arabic name inside the English panel, and back) */
+  .vx-next .vn, .vxi .vn, .vxi .vs { unicode-bidi: plaintext; text-align: start; }
+  .vxi.done .vn { opacity: .7; }
+  .vxi .vd { font-size: 12px; opacity: .8; }
+  .vxi .vs { font-size: 12px; margin-top: 2px; opacity: .75; }
+  .vxi .vx-badge { margin: 0; }
+  #vax .empty { max-width: 720px; margin: 30px auto; text-align: center; font-size: 15px; }
+  html.th-dark #vax { background: #17122A; color: #E9E0FF; }
+  html.th-dark #vax h2, html.th-dark .vxg { color: #F3D7FF; }
+  html.th-dark #vax .x, html.th-dark .vx-next { background: #3A3058; color: #E9E0FF; }
+  html.th-dark .vxi { background: #2A2142; }
+  html.th-dark #vax .pbar { background: #3A3058; }
+  html.th-dark .vx-dots i { background: #2A2142; border-color: #4A3E70; }
+  html.th-dark .vx-dots i.done { background: #5CC08A; border-color: #5CC08A; }
+  html.th-dark .vx-dots i.late { background: #F27B8F; border-color: #F27B8F; }
+  html.th-dark .vx-dots i.next { background: #B76BE0; border-color: #B76BE0; }
   .xg { display: -webkit-flex; display: flex; -webkit-flex-wrap: wrap; flex-wrap: wrap; margin: 6px -3px 0; }
   .xg .chip { -webkit-flex: 1 1 40%; flex: 1 1 40%; margin: 3px; padding: 6px 4px; min-width: 0; box-shadow: 0 2px 6px rgba(214,90,140,.12); }
   .xg .xn { font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -379,6 +436,14 @@
         <div class="b ltr" style="font-size:12px;margin-right:6px;min-width:34px" id="volTxt"></div>
       </div>
     </div>
+    <div class="card hide tapable" id="el-vaccines">
+      <div class="row vx-head">
+        <div class="ico s" style="background:#E0F3FF">💉</div>
+        <div class="grow b" style="font-size:14px" data-t="vx_title"></div>
+        <span class="vx-prog" id="vxProg"></span>
+      </div>
+      <div id="vxBody"></div>
+    </div>
     <div class="card growth" id="el-growth">
       <div class="row" style="-webkit-justify-content:space-between;justify-content:space-between">
         <span class="b" style="font-size:14px" id="gNext"></span><span class="b" style="font-size:12px" id="gLeft"></span>
@@ -421,6 +486,14 @@
   </div></div>
 </div>
 
+<!-- جدول اللقاحات كاملاً -->
+<div id="vax">
+  <div class="top"><h2>💉 <span data-t="vx_title"></span></h2><div class="x tapable" id="vaxClose">✕</div></div>
+  <div class="sum" id="vaxSum"></div>
+  <div class="pbar"><div id="vaxBar" style="width:0%"></div></div>
+  <div class="vxl" id="vaxList"></div>
+</div>
+
 <div id="night"><div class="t" id="nClock"></div></div>
 
 <div id="login">
@@ -456,7 +529,9 @@ var CONFIG = {
   feedLog: "script.baby_room_log_feeding",
   diaperLast: "input_datetime.baby_room_last_diaper", diaperCount: "counter.baby_room_diapers_today",
   diaperLog: "script.baby_room_log_diaper",
-  show: { clock: true, hero: true, comfort: true, temp: true, hum: true, light: true, sounds: true, growth: false, extras: true, care: true },
+  /* جدول اللقاحات: قائمة مهام (Local To-do) في HA اسمها "Baby Vaccines" */
+  vaccines: "todo.baby_vaccines",
+  show: { clock: true, hero: true, comfort: true, temp: true, hum: true, light: true, sounds: true, growth: false, extras: true, care: true, vaccines: true },
   /* كيانات إضافية تُعرض في بطاقة "أجهزة أخرى": [{ id: "switch.fan", name: "المروحة" }, …] (الاسم اختياري) */
   extras: [],
   /* style: baby | night | clock | balloons | photo | random */
@@ -543,7 +618,7 @@ function withFreshToken(cb) {
 /* -------------------------- websocket -------------------------- */
 function watchedIds() {
   var ids = [CONFIG.temp, CONFIG.hum, CONFIG.light, CONFIG.speaker, CONFIG.soundSelect, CONFIG.timerSelect,
-             CONFIG.timerLeft, CONFIG.crying, CONFIG.feedLast, CONFIG.feedCount, CONFIG.diaperLast, CONFIG.diaperCount];
+             CONFIG.timerLeft, CONFIG.crying, CONFIG.feedLast, CONFIG.feedCount, CONFIG.diaperLast, CONFIG.diaperCount, CONFIG.vaccines];
   for (var i = 0; i < CONFIG.extras.length; i++) ids.push(CONFIG.extras[i].id);
   return ids.filter(function (x) { return !!x; });
 }
@@ -585,7 +660,9 @@ function connect() {
       } else if (m.type === "auth_ok") {
         retryMs = 2000; setConn(true); startPing();
         ws.send(JSON.stringify({ id: msgId++, type: "subscribe_entities", entity_ids: watchedIds() }));
-      } else if (m.type === "event" && m.event) applyCompressed(m.event);
+        vaxSubscribe();
+      } else if (vaxMessage(m)) { /* the vaccine list */ }
+      else if (m.type === "event" && m.event) applyCompressed(m.event);
     };
     ws.onclose = function () { ws = null; scheduleRetry(); };
   });
@@ -621,6 +698,9 @@ var I18N = {
     care_title: "الرضاعة والحفاض", c_feed: "رضعة", c_diaper: "حفاض", c_never: "لم تُسجَّل بعد",
     c_today: "اليوم: ", c_again: "اضغط مرة أخرى للتسجيل", c_done: "تم التسجيل ✓", c_now: "الآن",
     c_min: "منذ {m} د", c_hm: "منذ {h} س {m} د", c_days: "منذ {d} يوم",
+    vx_title: "اللقاحات", vx_next: "اللقاح القادم", vx_today: "اليوم", vx_tomorrow: "غداً", vx_all: "كل اللقاحات أُعطيت",
+    vx_nodate: "بلا تاريخ", vx_birth: "عند الولادة", vx_given: "أُعطي ✓",
+    vx_empty: "القائمة فارغة. أضف اللقاحات وتواريخها في قائمة Baby Vaccines في Home Assistant.",
     cry_now: "😢 يبكي الآن", light_title: "ضوء غرفة طفلي", l_night: "ليلي", l_calm: "هادئ", l_full: "كامل", l_off: "إطفاء",
     sounds_title: "أصوات النوم", m30: "30 دقيقة", m60: "60 دقيقة", stop: "إيقاف",
     login_title: "تسجيل دخول لوحة غرفة طفلي", user: "اسم المستخدم", pass: "كلمة المرور", go: "دخول",
@@ -644,6 +724,9 @@ var I18N = {
     care_title: "Feeding & diapers", c_feed: "Feeding", c_diaper: "Diaper", c_never: "Not logged yet",
     c_today: "Today: ", c_again: "Tap again to log", c_done: "Logged ✓", c_now: "Just now",
     c_min: "{m} min ago", c_hm: "{h} h {m} min ago", c_days: "{d} d ago",
+    vx_title: "Vaccines", vx_next: "Next vaccine", vx_today: "Today", vx_tomorrow: "Tomorrow", vx_all: "All vaccines given",
+    vx_nodate: "No date", vx_birth: "At birth", vx_given: "Given ✓",
+    vx_empty: "The list is empty. Add the vaccines and their dates to the Baby Vaccines list in Home Assistant.",
     cry_now: "😢 Crying now", light_title: "Baby's room light", l_night: "Night", l_calm: "Calm", l_full: "Full", l_off: "Off",
     sounds_title: "Sleep sounds", m30: "30 min", m60: "60 min", stop: "Stop",
     login_title: "Baby's room panel — sign in", user: "Username", pass: "Password", go: "Sign in",
@@ -1031,6 +1114,145 @@ function careTap(kind) {
   renderCare();
 }
 
+/* ------------------- vaccines (a To-do list in Home Assistant) -------------------
+   Each item is a vaccine: its name, its due date, and ✓ once given. The list is read live
+   (todo/item/subscribe); older Home Assistant versions are read again when the list changes. */
+var vaxItems = null, vaxSubId = 0, vaxListId = 0, vaxSubOk = false, vaxSeen = "", vaxWasReady = false;
+var DAY = 86400000;
+function vaxSubscribe() {
+  vaxSubId = 0; vaxSubOk = false; vaxSeen = "";
+  if (!CONFIG.vaccines || !ws) return;
+  vaxSubId = msgId++;
+  ws.send(JSON.stringify({ id: vaxSubId, type: "todo/item/subscribe", entity_id: CONFIG.vaccines }));
+}
+function vaxFetch() {
+  if (!CONFIG.vaccines || !ws || !connected) return;
+  vaxListId = msgId++;
+  ws.send(JSON.stringify({ id: vaxListId, type: "todo/item/list", entity_id: CONFIG.vaccines }));
+}
+/* a message for the vaccine list? (true = handled) */
+function vaxMessage(m) {
+  if (vaxSubId && m.id === vaxSubId) {
+    if (m.type === "result") { if (m.success) vaxSubOk = true; else { vaxSubId = 0; vaxFetch(); } }
+    else if (m.type === "event" && m.event) setVax(m.event.items || []);
+    return true;
+  }
+  if (vaxListId && m.id === vaxListId && m.type === "result") {
+    setVax(m.success && m.result ? m.result.items || [] : null);
+    return true;
+  }
+  return false;
+}
+/* without a live subscription: read the list again whenever its entity changes (its state = how many are left) */
+function vaxWatch() {
+  if (vaxSubOk || !connected || !CONFIG.vaccines) return;
+  var s = states[CONFIG.vaccines], key = s ? s.s : "";
+  if (key !== vaxSeen) { vaxSeen = key; if (s) vaxFetch(); else setVax(null); }
+}
+function vaxDate(s) {
+  var m = /^(\d{4})-(\d\d)-(\d\d)/.exec(s || "");
+  return m ? new Date(+m[1], +m[2] - 1, +m[3]) : null;
+}
+function setVax(items) {
+  if (items === null) vaxItems = null;
+  else {
+    vaxItems = [];
+    for (var i = 0; i < items.length; i++) {
+      var it = items[i];
+      vaxItems.push({ name: it.summary || "", done: it.status === "completed", due: vaxDate(it.due), desc: it.description || "" });
+    }
+    vaxItems.sort(function (a, b) {
+      if (!a.due !== !b.due) return a.due ? -1 : 1;
+      if (a.due && b.due && a.due - b.due) return a.due - b.due;
+      return a.name < b.name ? -1 : a.name > b.name ? 1 : 0;
+    });
+  }
+  renderVax();
+}
+function today0() { var d = new Date(); return new Date(d.getFullYear(), d.getMonth(), d.getDate()); }
+function vaxDays(d) { return Math.round((d - today0()) / DAY); }
+/* Arabic counted nouns: 1 شهر, 2 شهرين, 3–10 أشهر, 11+ شهراً */
+function arCount(n, one, two, few, many) { return n === 1 ? one : n === 2 ? two : (n <= 10 ? n + " " + few : n + " " + many); }
+function vaxIn(d) {   /* "in 5 days" / "today" / "3 days late" */
+  var n = vaxDays(d), a = Math.abs(n), en = isEn();
+  if (n === 0) return { t: t("vx_today"), c: "today" };
+  if (n === 1) return { t: t("vx_tomorrow"), c: "soon" };
+  if (n < 0) return { t: en ? (a === 1 ? "1 day late" : a + " days late") : "متأخر " + arCount(a, "يوماً", "يومين", "أيام", "يوماً"), c: "late" };
+  if (n > 45) {
+    var mo = Math.round(n / 30.44);
+    return { t: en ? "In " + mo + " months" : "بعد " + arCount(mo, "شهر", "شهرين", "أشهر", "شهراً"), c: "" };
+  }
+  return { t: en ? "In " + n + " days" : "بعد " + arCount(n, "يوم", "يومين", "أيام", "يوماً"), c: n <= 7 ? "soon" : "" };
+}
+function vaxDateText(d) {
+  return isEn() ? MONTHS.en[d.getMonth()] + " " + d.getDate() + ", " + d.getFullYear()
+                : d.getDate() + " " + MONTHS.ar[d.getMonth()] + " " + d.getFullYear();
+}
+/* the baby's age on that date: "At birth", "2 months", "1 year 6 months" */
+function vaxAge(d) {
+  var b = vaxDate(CONFIG.birth); if (!b || !d) return "";
+  var days = Math.round((d - b) / DAY), en = isEn();
+  if (days < 7) return t("vx_birth");
+  if (days < 56) { var w = Math.round(days / 7); return en ? w + (w === 1 ? " week" : " weeks") : "عمر " + arCount(w, "أسبوع", "أسبوعين", "أسابيع", "أسبوعاً"); }
+  var mo = Math.round(days / 30.44);
+  if (mo < 24) return en ? mo + (mo === 1 ? " month" : " months") : "عمر " + arCount(mo, "شهر", "شهرين", "أشهر", "شهراً");
+  var y = Math.floor(mo / 12), r = mo % 12;
+  if (en) return y + " years" + (r ? " " + r + " months" : "");
+  return "عمر " + arCount(y, "سنة", "سنتين", "سنوات", "سنة") + (r >= 6 ? " ونصف" : "");
+}
+function vaxNext() {
+  if (!vaxItems) return null;
+  for (var i = 0; i < vaxItems.length; i++) if (!vaxItems[i].done && vaxItems[i].due) return vaxItems[i];
+  for (i = 0; i < vaxItems.length; i++) if (!vaxItems[i].done) return vaxItems[i];
+  return null;
+}
+function vaxCountDone() { var n = 0; for (var i = 0; i < vaxItems.length; i++) if (vaxItems[i].done) n++; return n; }
+function renderVax() {
+  var ready = vaxItems !== null;
+  if (ready !== vaxWasReady) { vaxWasReady = ready; applyVisibility(); }
+  if (!ready) { $("vax").style.display = "none"; return; }
+  var total = vaxItems.length, done = vaxCountDone(), nx = vaxNext(), h = "", i;
+  $("vxProg").textContent = total ? done + " / " + total + " ✓" : "";
+  if (!total) h = '<div class="vx-hint">' + esc(t("vx_empty")) + "</div>";
+  else {
+    if (nx) {
+      var b = nx.due ? vaxIn(nx.due) : { t: t("vx_nodate"), c: "" };
+      h += '<div class="vx-next"><span class="e">💉</span><div class="grow"><div class="vd">' + esc(t("vx_next")) + '</div><div class="vn">' + esc(nx.name) +
+           '</div><div class="vd">' + esc(nx.due ? vaxDateText(nx.due) + (vaxAge(nx.due) ? " · " + vaxAge(nx.due) : "") : "") +
+           '</div></div><span class="vx-badge ' + b.c + '">' + esc(b.t) + "</span></div>";
+    } else h += '<div class="vx-next"><span class="e">🎉</span><div class="grow"><div class="vn">' + esc(t("vx_all")) + '</div></div><span class="vx-badge all">✓</span></div>';
+    h += '<div class="vx-dots">';
+    for (i = 0; i < vaxItems.length; i++) {
+      var it = vaxItems[i];
+      h += "<i class=\"" + (it.done ? "done" : it === nx ? "next" : it.due && vaxDays(it.due) < 0 ? "late" : "") + "\"></i>";
+    }
+    h += "</div>";
+  }
+  $("vxBody").innerHTML = h;
+  if ($("vax").style.display === "block") renderVaxList();
+}
+function renderVaxList() {
+  var total = vaxItems.length, done = vaxCountDone(), nx = vaxNext(), h = "", group = null, i;
+  $("vaxSum").textContent = total ? (isEn() ? done + " of " + total + " given" : "أُعطي " + done + " من " + total) : "";
+  $("vaxBar").style.width = (total ? Math.round(done * 100 / total) : 0) + "%";
+  if (!total) h = '<div class="empty">' + esc(t("vx_empty")) + "</div>";
+  for (i = 0; i < total; i++) {
+    var it = vaxItems[i], g = it.due ? (vaxAge(it.due) || MONTHS[isEn() ? "en" : "ar"][it.due.getMonth()] + " " + it.due.getFullYear()) : t("vx_nodate");
+    if (g !== group) { group = g; h += '<div class="vxg">' + esc(g) + "</div>"; }
+    var late = !it.done && it.due && vaxDays(it.due) < 0, b = it.done ? { t: t("vx_given"), c: "all" } : it.due ? vaxIn(it.due) : null;
+    h += '<div class="vxi' + (it.done ? " done" : late ? " late" : "") + (it === nx ? " next" : "") + '"><div class="ic">' + (it.done ? "✓" : late ? "!" : "💉") +
+         '</div><div class="grow"><div class="vn">' + esc(it.name) + '</div><div class="vd">' + esc(it.due ? vaxDateText(it.due) : "") + "</div>" +
+         (it.desc ? '<div class="vs">' + esc(it.desc) + "</div>" : "") + "</div>" +
+         (b ? '<span class="vx-badge ' + b.c + '">' + esc(b.t) + "</span>" : "") + "</div>";
+  }
+  $("vaxList").innerHTML = h;
+}
+function vaxOpen(on) {
+  if (on && vaxItems === null) return;
+  $("vax").style.display = on ? "block" : "none";
+  if (on) { renderVaxList(); $("vax").scrollTop = 0; }
+}
+
 function renderClock() {
   var d = new Date(), tm = hhmm(d), dt = dateText(d), i;
   $("clock").textContent = tm; $("nClock").textContent = tm;
@@ -1052,13 +1274,14 @@ function renderClock() {
 }
 
 /* --------------------- visibility (layout) --------------------- */
-var ELEMENTS = ["clock", "hero", "comfort", "temp", "hum", "light", "sounds", "growth", "extras", "care"];
+var ELEMENTS = ["clock", "hero", "comfort", "temp", "hum", "light", "sounds", "growth", "extras", "care", "vaccines"];
 /* the care card shows only once Home Assistant has its helpers (the baby_room.yaml package) */
 function careReady() { return !!(states[CONFIG.feedLast] || states[CONFIG.diaperLast]); }
 function isShown(k) {
   if (CONFIG.show[k] === false) return false;
   if (k === "extras") return !!(CONFIG.extras && CONFIG.extras.length > 0);
   if (k === "care") return careReady();
+  if (k === "vaccines") return vaxItems !== null;
   return true;
 }
 
@@ -1069,7 +1292,7 @@ function applyVisibility() {
     if (isShown(ELEMENTS[i])) el.className = el.className.replace(/\s*hide/g, "");
     else if (el.className.indexOf("hide") < 0) el.className += " hide";
   }
-  var cols = { col1: ["hero", "comfort", "temp", "hum"], col2: ["clock", "light", "care", "extras"], col3: ["sounds", "growth"] };
+  var cols = { col1: ["hero", "comfort", "temp", "hum"], col2: ["clock", "light", "care", "extras"], col3: ["sounds", "vaccines", "growth"] };
   for (var c in cols) {
     var any = false;
     for (var j = 0; j < cols[c].length; j++) if (isShown(cols[c][j])) any = true;
@@ -1151,7 +1374,7 @@ function setSaverStyle(style) {
 function showSaver(on) {
   if (on === saverOn) return;
   saverOn = on;
-  if (on) { decorate(); $("saver").style.display = "block"; setSaverStyle(pickStyle()); }
+  if (on) { vaxOpen(false); decorate(); $("saver").style.display = "block"; setSaverStyle(pickStyle()); }
   else $("saver").style.display = "none";
   if (APP && APP.setScreensaver) APP.setScreensaver(on);
 }
@@ -1206,7 +1429,7 @@ function render() {
   renderHero(); renderComfort();
   $("el-temp").innerHTML = tileHtml("temp", CONFIG.temp, "🌡️", "#FFE0EA");
   $("el-hum").innerHTML = tileHtml("hum", CONFIG.hum, "💧", "#DDEFFF");
-  renderLight(); renderSounds(); renderGrowth(); renderExtras(); renderClock(); renderCry(); renderCare();
+  renderLight(); renderSounds(); renderGrowth(); renderExtras(); renderClock(); renderCry(); renderCare(); vaxWatch();
   /* content height changed (new data, other language) → fit the screen again */
   var h = $("app").offsetHeight;
   if (h !== lastAppH) { lastAppH = h; fitToScreen(); }
@@ -1281,6 +1504,9 @@ function init() {
   setInterval(renderCare, 30000);   /* "… min ago" */
   tap($("cFeed"), function () { careTap("feed"); });
   tap($("cDiaper"), function () { careTap("diaper"); });
+  tap($("el-vaccines"), function () { vaxOpen(true); });
+  tap($("vaxClose"), function () { vaxOpen(false); });
+  setInterval(function () { if (vaxItems) renderVax(); }, 600000);   /* "in 5 days" moves on at midnight */
   if (LOCAL_SOUNDS) setInterval(renderSounds, 20000);   /* the timer's minutes; changes come from roomSoundState() */
   setInterval(function () { if (saverOn) moveSaver(); }, 60000);
   setInterval(function () {
