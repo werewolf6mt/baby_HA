@@ -533,14 +533,14 @@
 </div>
 
 <!-- جدول اللقاحات كاملاً -->
-<div id="vax">
+<div id="vax"><div id="vaxIn">
   <div class="top"><h2>💉 <span data-t="vx_title"></span></h2><div class="x tapable" id="vaxClose">✕</div></div>
   <div class="sum" id="vaxSum"></div>
   <div class="pbar"><div id="vaxBar" style="width:0%"></div></div>
   <div id="vaxPick"></div>
   <div class="vxl" id="vaxList"></div>
   <div id="vaxMore"><span class="tapable" data-t="vx_more"></span></div>
-</div>
+</div></div>
 
 <div id="night"><div class="t" id="nClock"></div></div>
 
@@ -1503,7 +1503,7 @@ function applyVisibility() {
 }
 
 /* يكبّر أو يصغّر اللوحة لتملأ الشاشة بلا تمرير */
-var fitTimer = null;
+var fitTimer = null, uiScale = 1;
 function fitToScreen() {
   clearTimeout(fitTimer);
   fitTimer = setTimeout(function () {
@@ -1512,7 +1512,7 @@ function fitToScreen() {
     /* The height depends on the width (text wraps), so search for the largest scale whose
        scaled height still fits: lo always fits, hi does not. */
     function fits(sc) { app.style.width = (W / sc) + "px"; return app.offsetHeight * sc <= H; }
-    var lo = 0.5, hi = 1.8, s;
+    var lo = 0.5, hi = 2.5, s;   /* up to 2.5× fills big tablets */
     if (fits(hi)) lo = hi;
     else for (var i = 0; i < 12; i++) { var mid = (lo + hi) / 2; if (fits(mid)) lo = mid; else hi = mid; }
     s = lo;
@@ -1520,6 +1520,10 @@ function fitToScreen() {
     var tr = "scale(" + s + ")";
     app.style.webkitTransformOrigin = app.style.transformOrigin = "0 0";
     app.style.webkitTransform = tr; app.style.transform = tr;
+    /* tablets: the vaccine list and the screensaver grow with the panel (phones keep 1×) */
+    uiScale = Math.min(2.2, Math.max(1, s));
+    $("vaxIn").style.zoom = uiScale;
+    if (saverOn) moveSaver();
   }, 60);
 }
 
@@ -1583,7 +1587,10 @@ function moveSaver() {
   var sv = document.querySelector("#saver .sv.on");
   if (!sv) return;
   var box = sv.querySelector(".box"), W = window.innerWidth, H = window.innerHeight;
-  var bw = box.offsetWidth || 300, bh = box.offsetHeight || 200;
+  var k = uiScale, sc = "scale(" + k + ")";
+  box.style.webkitTransformOrigin = box.style.transformOrigin = "0 0";
+  box.style.webkitTransform = box.style.transform = sc;
+  var bw = (box.offsetWidth || 300) * k, bh = (box.offsetHeight || 200) * k;
   box.style.left = Math.max(0, Math.random() * (W - bw)) + "px";
   box.style.top = Math.max(0, Math.random() * (H - bh)) + "px";
 }
