@@ -97,6 +97,12 @@
 
   /* النمو */
   /* كيانات إضافية */
+  .care { display: -webkit-flex; display: flex; margin: 8px -3px 0; }
+  .care .chip { padding: 9px 4px; box-shadow: 0 2px 6px rgba(214,90,140,.12); min-width: 0; }
+  .care .chip .e { font-size: 22px; }
+  .care .ago { font-size: 15px; font-weight: 700; margin-top: 2px; }
+  .care .cnt { font-size: 11px; opacity: .8; }
+  .care .chip.ask { -webkit-animation: cryPulse 1s infinite; animation: cryPulse 1s infinite; }
   .xg { display: -webkit-flex; display: flex; -webkit-flex-wrap: wrap; flex-wrap: wrap; margin: 6px -3px 0; }
   .xg .chip { -webkit-flex: 1 1 40%; flex: 1 1 40%; margin: 3px; padding: 6px 4px; min-width: 0; box-shadow: 0 2px 6px rgba(214,90,140,.12); }
   .xg .xn { font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -332,6 +338,16 @@
         <div class="chip tapable" data-l="0"><span class="e">⭘</span><span data-t="l_off"></span></div>
       </div>
     </div>
+    <div class="card hide" id="el-care">
+      <div class="row">
+        <div class="ico s" style="background:#FFF0D6">🍼</div>
+        <div class="grow b" style="font-size:14px" data-t="care_title"></div>
+      </div>
+      <div class="care">
+        <div class="chip tapable" id="cFeed" data-c="feed"></div>
+        <div class="chip tapable" id="cDiaper" data-c="diaper"></div>
+      </div>
+    </div>
     <div class="card hide" id="el-extras">
       <div class="row">
         <div class="ico s" style="background:#E8F0FF">✨</div>
@@ -434,7 +450,12 @@ var CONFIG = {
   timerSelect: "select.baby_room_sleep_timer",
   timerLeft: "sensor.baby_room_sleep_timer_remaining",
   crying: "binary_sensor.baby_room_crying",
-  show: { clock: true, hero: true, comfort: true, temp: true, hum: true, light: true, sounds: true, growth: false, extras: true },
+  /* سجل الرضاعة والحفاض (من حزمة baby_room.yaml) */
+  feedLast: "input_datetime.baby_room_last_feeding", feedCount: "counter.baby_room_feedings_today",
+  feedLog: "script.baby_room_log_feeding",
+  diaperLast: "input_datetime.baby_room_last_diaper", diaperCount: "counter.baby_room_diapers_today",
+  diaperLog: "script.baby_room_log_diaper",
+  show: { clock: true, hero: true, comfort: true, temp: true, hum: true, light: true, sounds: true, growth: false, extras: true, care: true },
   /* كيانات إضافية تُعرض في بطاقة "أجهزة أخرى": [{ id: "switch.fan", name: "المروحة" }, …] (الاسم اختياري) */
   extras: [],
   /* style: baby | night | clock | balloons | photo | random */
@@ -521,7 +542,7 @@ function withFreshToken(cb) {
 /* -------------------------- websocket -------------------------- */
 function watchedIds() {
   var ids = [CONFIG.temp, CONFIG.hum, CONFIG.light, CONFIG.speaker, CONFIG.soundSelect, CONFIG.timerSelect,
-             CONFIG.timerLeft, CONFIG.crying];
+             CONFIG.timerLeft, CONFIG.crying, CONFIG.feedLast, CONFIG.feedCount, CONFIG.diaperLast, CONFIG.diaperCount];
   for (var i = 0; i < CONFIG.extras.length; i++) ids.push(CONFIG.extras[i].id);
   return ids.filter(function (x) { return !!x; });
 }
@@ -596,6 +617,9 @@ var I18N = {
     extras_title: "أجهزة أخرى", x_on: "يعمل", x_off: "مطفأ", x_open: "مفتوح", x_closed: "مغلق", x_motion: "حركة",
     x_clear: "لا شيء", x_home: "في البيت", x_away: "خارج البيت", x_locked: "مقفل", x_unlocked: "غير مقفل",
     x_playing: "يعمل", x_paused: "متوقف مؤقتاً", x_idle: "متوقف", x_run: "تشغيل ▶", x_press: "اضغط",
+    care_title: "الرضاعة والحفاض", c_feed: "رضعة", c_diaper: "حفاض", c_never: "لم تُسجَّل بعد",
+    c_today: "اليوم: ", c_again: "اضغط مرة أخرى للتسجيل", c_done: "تم التسجيل ✓", c_now: "الآن",
+    c_min: "منذ {m} د", c_hm: "منذ {h} س {m} د", c_days: "منذ {d} يوم",
     cry_now: "😢 يبكي الآن", light_title: "ضوء غرفة طفلي", l_night: "ليلي", l_calm: "هادئ", l_full: "كامل", l_off: "إطفاء",
     sounds_title: "أصوات النوم", m30: "30 دقيقة", m60: "60 دقيقة", stop: "إيقاف",
     login_title: "تسجيل دخول لوحة غرفة طفلي", user: "اسم المستخدم", pass: "كلمة المرور", go: "دخول",
@@ -616,6 +640,9 @@ var I18N = {
     extras_title: "More devices", x_on: "On", x_off: "Off", x_open: "Open", x_closed: "Closed", x_motion: "Motion",
     x_clear: "Clear", x_home: "Home", x_away: "Away", x_locked: "Locked", x_unlocked: "Unlocked",
     x_playing: "Playing", x_paused: "Paused", x_idle: "Stopped", x_run: "Run ▶", x_press: "Press",
+    care_title: "Feeding & diapers", c_feed: "Feeding", c_diaper: "Diaper", c_never: "Not logged yet",
+    c_today: "Today: ", c_again: "Tap again to log", c_done: "Logged ✓", c_now: "Just now",
+    c_min: "{m} min ago", c_hm: "{h} h {m} min ago", c_days: "{d} d ago",
     cry_now: "😢 Crying now", light_title: "Baby's room light", l_night: "Night", l_calm: "Calm", l_full: "Full", l_off: "Off",
     sounds_title: "Sleep sounds", m30: "30 min", m60: "60 min", stop: "Stop",
     login_title: "Baby's room panel — sign in", user: "Username", pass: "Password", go: "Sign in",
@@ -954,6 +981,55 @@ function dateText(d) {
   return s;
 }
 
+/* ------------------- feeding & diapers (time only) ------------------- */
+var careAsk = { feed: 0, diaper: 0 }, careDone = { feed: 0, diaper: 0 }, careWasReady = false;
+function careTime(id) {
+  var s = states[id]; if (!s || s.s === "unknown" || s.s === "unavailable") return null;
+  if (s.a.timestamp) return s.a.timestamp * 1000;
+  var m = /^(\d{4})-(\d\d)-(\d\d) (\d\d):(\d\d)/.exec(s.s);
+  return m ? new Date(+m[1], +m[2] - 1, +m[3], +m[4], +m[5]).getTime() : null;
+}
+function careAgo(ms) {
+  if (ms === null) return t("c_never");
+  var m = Math.max(0, Math.floor((Date.now() - ms) / 60000));
+  if (m < 1) return t("c_now");
+  if (m < 60) return t("c_min").replace("{m}", m);
+  if (m < 48 * 60) return t("c_hm").replace("{h}", Math.floor(m / 60)).replace("{m}", m % 60);
+  return t("c_days").replace("{d}", Math.floor(m / 1440));
+}
+function careChip(kind, icon, lastId, countId) {
+  var now = Date.now(), c = states[countId], txt;
+  if (now - careDone[kind] < 2500) txt = t("c_done");
+  else if (now - careAsk[kind] < 3000) txt = t("c_again");
+  else txt = careAgo(careTime(lastId));
+  var el = $(kind === "feed" ? "cFeed" : "cDiaper");
+  el.className = "chip tapable" + (now - careAsk[kind] < 3000 ? " ask on" : "");
+  el.innerHTML = '<span class="e">' + icon + "</span>" + esc(t(kind === "feed" ? "c_feed" : "c_diaper")) +
+    '<div class="ago">' + esc(txt) + '</div><div class="cnt">' + (c && /^\d+$/.test(c.s) ? esc(t("c_today") + c.s) : "&nbsp;") + "</div>";
+}
+function renderCare() {
+  var ready = careReady();
+  if (ready !== careWasReady) { careWasReady = ready; applyVisibility(); }
+  if (!ready) return;
+  careChip("feed", "🍼", CONFIG.feedLast, CONFIG.feedCount);
+  careChip("diaper", "🧷", CONFIG.diaperLast, CONFIG.diaperCount);
+}
+/* two taps (within 3 s) log it, so a brush against the screen does not */
+function careTap(kind) {
+  var now = Date.now();
+  if (now - careAsk[kind] < 3000) {
+    careAsk[kind] = 0;
+    if (!connected) { renderCare(); return; }
+    call("script", "turn_on", { entity_id: kind === "feed" ? CONFIG.feedLog : CONFIG.diaperLog });
+    careDone[kind] = now;
+    setTimeout(renderCare, 2600);
+  } else {
+    careAsk[kind] = now;
+    setTimeout(renderCare, 3100);
+  }
+  renderCare();
+}
+
 function renderClock() {
   var d = new Date(), tm = hhmm(d), dt = dateText(d), i;
   $("clock").textContent = tm; $("nClock").textContent = tm;
@@ -975,8 +1051,15 @@ function renderClock() {
 }
 
 /* --------------------- visibility (layout) --------------------- */
-var ELEMENTS = ["clock", "hero", "comfort", "temp", "hum", "light", "sounds", "growth", "extras"];
-function isShown(k) { return CONFIG.show[k] !== false && (k !== "extras" || (CONFIG.extras && CONFIG.extras.length > 0)); }
+var ELEMENTS = ["clock", "hero", "comfort", "temp", "hum", "light", "sounds", "growth", "extras", "care"];
+/* the care card shows only once Home Assistant has its helpers (the baby_room.yaml package) */
+function careReady() { return !!(states[CONFIG.feedLast] || states[CONFIG.diaperLast]); }
+function isShown(k) {
+  if (CONFIG.show[k] === false) return false;
+  if (k === "extras") return !!(CONFIG.extras && CONFIG.extras.length > 0);
+  if (k === "care") return careReady();
+  return true;
+}
 
 function applyVisibility() {
   for (var i = 0; i < ELEMENTS.length; i++) {
@@ -985,7 +1068,7 @@ function applyVisibility() {
     if (isShown(ELEMENTS[i])) el.className = el.className.replace(/\s*hide/g, "");
     else if (el.className.indexOf("hide") < 0) el.className += " hide";
   }
-  var cols = { col1: ["hero", "comfort", "temp", "hum"], col2: ["clock", "light", "extras"], col3: ["sounds", "growth"] };
+  var cols = { col1: ["hero", "comfort", "temp", "hum"], col2: ["clock", "light", "care", "extras"], col3: ["sounds", "growth"] };
   for (var c in cols) {
     var any = false;
     for (var j = 0; j < cols[c].length; j++) if (isShown(cols[c][j])) any = true;
@@ -1122,7 +1205,7 @@ function render() {
   renderHero(); renderComfort();
   $("el-temp").innerHTML = tileHtml("temp", CONFIG.temp, "🌡️", "#FFE0EA");
   $("el-hum").innerHTML = tileHtml("hum", CONFIG.hum, "💧", "#DDEFFF");
-  renderLight(); renderSounds(); renderGrowth(); renderExtras(); renderClock(); renderCry();
+  renderLight(); renderSounds(); renderGrowth(); renderExtras(); renderClock(); renderCry(); renderCare();
   /* content height changed (new data, other language) → fit the screen again */
   var h = $("app").offsetHeight;
   if (h !== lastAppH) { lastAppH = h; fitToScreen(); }
@@ -1194,6 +1277,9 @@ function init() {
   applyVisibility();
   render();
   setInterval(renderClock, 15000);
+  setInterval(renderCare, 30000);   /* "… min ago" */
+  tap($("cFeed"), function () { careTap("feed"); });
+  tap($("cDiaper"), function () { careTap("diaper"); });
   if (LOCAL_SOUNDS) setInterval(renderSounds, 20000);   /* the timer's minutes; changes come from roomSoundState() */
   setInterval(function () { if (saverOn) moveSaver(); }, 60000);
   setInterval(function () {

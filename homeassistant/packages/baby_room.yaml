@@ -23,6 +23,33 @@ input_number:
     step: 0.05
     mode: slider
 
+# ---------------------------------------------------------------
+# سجل الرضاعة وتغيير الحفاض: وقت آخر مرة، والعدد اليوم (يُصفَّر منتصف الليل).
+# اللوحة تسجّلهما بضغطتين على زر 🍼 أو 🧷، أو من HA:
+#   action: script.baby_room_log_feeding    /    action: script.baby_room_log_diaper
+# ---------------------------------------------------------------
+input_datetime:
+  baby_room_last_feeding:
+    name: غرفة الطفل - آخر رضعة
+    icon: mdi:baby-bottle-outline
+    has_date: true
+    has_time: true
+  baby_room_last_diaper:
+    name: غرفة الطفل - آخر تغيير حفاض
+    icon: mdi:baby-face-outline
+    has_date: true
+    has_time: true
+
+counter:
+  baby_room_feedings_today:
+    name: غرفة الطفل - رضعات اليوم
+    icon: mdi:baby-bottle
+    step: 1
+  baby_room_diapers_today:
+    name: غرفة الطفل - حفاضات اليوم
+    icon: mdi:counter
+    step: 1
+
 input_boolean:
   baby_room_adhan_enabled:
     name: الأذان في غرفة الطفل
@@ -164,7 +191,53 @@ script:
           message: "السلام عليكم، هذه تجربة سماعة غرفة الطفل."
           cache: true
 
+  # ---------------------------------------------------------------
+  # سجل الرضاعة والحفاض (تستدعيها اللوحة)
+  # ---------------------------------------------------------------
+  baby_room_log_feeding:
+    alias: غرفة الطفل - تسجيل رضعة
+    icon: mdi:baby-bottle
+    mode: queued
+    sequence:
+      - action: input_datetime.set_datetime
+        target:
+          entity_id: input_datetime.baby_room_last_feeding
+        data:
+          timestamp: "{{ now().timestamp() }}"
+      - action: counter.increment
+        target:
+          entity_id: counter.baby_room_feedings_today
+
+  baby_room_log_diaper:
+    alias: غرفة الطفل - تسجيل تغيير حفاض
+    icon: mdi:baby-face-outline
+    mode: queued
+    sequence:
+      - action: input_datetime.set_datetime
+        target:
+          entity_id: input_datetime.baby_room_last_diaper
+        data:
+          timestamp: "{{ now().timestamp() }}"
+      - action: counter.increment
+        target:
+          entity_id: counter.baby_room_diapers_today
+
 automation:
+  # ---------------------------------------------------------------
+  # تصفير عدد الرضعات والحفاضات كل يوم منتصف الليل
+  # ---------------------------------------------------------------
+  - id: baby_room_care_daily_reset
+    alias: غرفة الطفل - تصفير عدّاد الرضاعة والحفاض
+    triggers:
+      - trigger: time
+        at: "00:00:00"
+    actions:
+      - action: counter.reset
+        target:
+          entity_id:
+            - counter.baby_room_feedings_today
+            - counter.baby_room_diapers_today
+
   # ---------------------------------------------------------------
   # الأذان في غرفة الطفل على مواقيت MAWAQIT
   # (عدّل أسماء الحساسات إن كانت مختلفة عندك — انسخها من أتمتة الصالة)

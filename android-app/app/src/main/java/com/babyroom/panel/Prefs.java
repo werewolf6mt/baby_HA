@@ -50,11 +50,11 @@ final class Prefs {
 
     // ------------------------------------------------------------------ what the panel shows
     /** Panel elements (ids match "el-<key>" in panel.html) and their Arabic labels. */
-    static final String[] ELEMENTS = {"clock", "hero", "comfort", "temp", "hum", "light", "sounds", "growth", "extras"};
+    static final String[] ELEMENTS = {"clock", "hero", "comfort", "temp", "hum", "light", "sounds", "growth", "extras", "care"};
     static final String[] ELEMENT_NAMES_AR = {"الساعة والتاريخ", "بطاقة الطفل (العمر)", "راحة الغرفة", "الحرارة",
-            "الرطوبة", "ضوء الغرفة", "أصوات النوم", "نمو الطفل", "كيانات إضافية"};
+            "الرطوبة", "ضوء الغرفة", "أصوات النوم", "نمو الطفل", "كيانات إضافية", "الرضاعة والحفاض"};
     static final String[] ELEMENT_NAMES_EN = {"Show Clock", "Show Baby Card", "Show Room Comfort", "Show Temperature",
-            "Show Humidity", "Show Light", "Show Sleep Sounds", "Show Baby Growth", "Show Extra Entities"};
+            "Show Humidity", "Show Light", "Show Sleep Sounds", "Show Baby Growth", "Show Extra Entities", "Show Feeding & Diapers"};
 
     static boolean shown(Context c, String key) { return sp(c).getBoolean("show_" + key, !"growth".equals(key)); }
     static void setShown(Context c, String key, boolean v) { sp(c).edit().putBoolean("show_" + key, v).apply(); }

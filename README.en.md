@@ -25,6 +25,7 @@ What it does:
   - The detector pauses while music, the heartbeat, the adhan or speech plays from the phone, because those sounds have a pitch like crying.
   - Turn it on from the phone's settings, the web page or `switch.baby_room_cry_detection`. The microphone permission is asked for on the phone's screen.
   - On Android 12 or newer, the green microphone dot shows at the top of the screen while the detector runs.
+- **🍼 Feeding and diaper log**: two buttons on the panel, **Feeding** and **Diaper**. Each shows how long since the last time ("2 h 15 min ago") and today's count. Logging takes two taps in a row (the first asks "Tap again"), so a passing touch doesn't log anything. The log lives in Home Assistant (`input_datetime.baby_room_last_feeding` and `counter.baby_room_feedings_today`, and the same for diapers), and the counts reset at midnight. The card shows only after you copy the `baby_room.yaml` package.
 - **Extra entities you add yourself** (up to 8): any Home Assistant entity, such as a switch, light, fan, sensor, door or script. They show in a **"More devices"** card with an icon and their state. Tapping a switch, light or fan toggles it, and scripts and scenes run. **Locks are shown only; they can't be opened from the panel.**
 - **You choose what shows on screen**: from the app's settings, or from HA (the `switch.baby_room_show_*` switches). The panel scales up to fill the screen with what's left.
 - **5 screensaver designs** that appear after 2 minutes without a touch (adjustable), all with the clock, date, temperature and humidity, at lower brightness:
@@ -98,7 +99,7 @@ The web settings page:
 android-app/                                   ← the app's source code (Java, Gradle, no third-party libraries)
 android-app/app/src/main/assets/sounds/        ← the bundled nature sounds (public domain)
 homeassistant/www/babyroom/panel.html          ← the panel (bundled into the app; here for editing or opening in a browser)
-homeassistant/packages/baby_room.yaml          ← HA package: adhan, automatic night mode, crying and battery-temperature alerts
+homeassistant/packages/baby_room.yaml          ← HA package: adhan, automatic night mode, crying and battery-temperature alerts, feeding and diaper log
 homeassistant/dashboard_card_sleep_sounds.yaml ← a "Sleep sounds" card for your dashboard
 homeassistant/test_actions.yaml                ← ready-made tests for Developer tools
 tools/phone-setup-adb.ps1                      ← (optional) battery settings over a USB cable
