@@ -348,6 +348,8 @@ adb install -r BabyRoomPanel.apk
 |---|---|---|
 | **BNB Smart Chain (BEP20)** | BNB، USDT، USDC | `0x7E6D5a3DD2b9c77455a5bAd1fA4b9a62CDf16F62` |
 
+<img src=".github/donate-bsc-qr.jpg" width="200" alt="رمز QR لعنوان التبرع على BNB Smart Chain">
+
 ⚠️ أرسل على شبكة **BNB Smart Chain (BEP20)** فقط. التحويل من شبكة أخرى (مثل TRON/TRC20 أو Bitcoin) إلى هذا العنوان قد يضيع.
 
 شكراً لك 💛 ونجمة ⭐ على المستودع دعم أيضاً.
