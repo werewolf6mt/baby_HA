@@ -55,6 +55,11 @@
 
 ![](screenshots/panel-extras.png)
 
+جدول اللقاحات (يُفتح بالضغط على بطاقة اللقاحات) واللوحة على تابلت 10 إنش:
+
+| ![](screenshots/vaccines.png) | ![](screenshots/panel-tablet.png) |
+|---|---|
+
 الثيمات (أزرق سماوي، نعناعي، مشمشي، ليلي داكن):
 
 | ![](screenshots/theme-blue.png) | ![](screenshots/theme-mint.png) |

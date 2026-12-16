@@ -55,6 +55,11 @@ The "More devices" card (extra entities: fan, door, heater, script, lock…):
 
 ![](screenshots/en/panel-extras.png)
 
+The vaccine list (tap the Vaccines card) and the panel on a 10-inch tablet:
+
+| ![](screenshots/en/vaccines.png) | ![](screenshots/en/panel-tablet.png) |
+|---|---|
+
 Themes (Sky Blue, Mint, Peach, Dark):
 
 | ![](screenshots/en/theme-blue.png) | ![](screenshots/en/theme-mint.png) |
