@@ -82,10 +82,14 @@
 
   /* أصوات النوم */
   .snd { display: -webkit-flex; display: flex; -webkit-flex-wrap: wrap; flex-wrap: wrap; margin: 6px -3px 0; }
-  #sounds { max-height: 178px; overflow-y: auto; -webkit-overflow-scrolling: touch; }
-  #sounds::-webkit-scrollbar { width: 4px; }
-  #sounds::-webkit-scrollbar-thumb { background: rgba(199,155,242,.6); border-radius: 4px; }
   .snd .chip { -webkit-flex: 1 1 30%; flex: 1 1 30%; margin: 3px; padding: 7px 2px; box-shadow: 0 2px 6px rgba(214,90,140,.12); }
+  /* the sounds: one row you swipe sideways; the next card peeks in so you know there are more */
+  #sounds { -webkit-flex-wrap: nowrap; flex-wrap: nowrap; overflow-x: auto; overflow-y: hidden; -webkit-overflow-scrolling: touch;
+    padding-bottom: 6px; }
+  #sounds .chip { -webkit-flex: 0 0 29%; flex: 0 0 29%; padding: 12px 2px 10px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #sounds .chip .e { font-size: 26px; line-height: 1.25; }
+  #sounds::-webkit-scrollbar { height: 4px; }
+  #sounds::-webkit-scrollbar-thumb { background: rgba(199,155,242,.6); border-radius: 4px; }
   .status { font-size: 11px; color: #8A4566; }
   .status .on { color: #1F6B43; font-weight: 700; }
   .vol { display: -webkit-flex; display: flex; -webkit-align-items: center; align-items: center; margin-top: 6px; }
@@ -987,6 +991,15 @@ function changeVolume(delta) {
   else call("media_player", "volume_set", { entity_id: CONFIG.speaker, volume_level: v });
 }
 
+var sndShown = "", sndTouched = 0;
+/* centre the playing sound in the slider. Works out the distance on screen, so it is right
+   in both directions (Arabic/English) and with the panel scaled. */
+function sndReveal() {
+  var sc = $("sounds"), chip = sc.querySelector(".chip.on");
+  if (!chip || Date.now() - sndTouched < 4000) return;
+  var r = sc.getBoundingClientRect(), c = chip.getBoundingClientRect(), k = r.width / (sc.offsetWidth || 1) || 1;
+  sc.scrollLeft += ((c.left + c.width / 2) - (r.left + r.width / 2)) / k;
+}
 function renderSounds() {
   readSounds();
   var html = "", cur = null;
@@ -997,6 +1010,10 @@ function renderSounds() {
             esc(o.icon || soundEmoji(o.name)) + "</span>" + esc(o.name) + "</div>";
   }
   if ($("sounds").innerHTML !== html) $("sounds").innerHTML = html;
+  /* a sound started (here, from HA or by the cry detector): slide it into view, unless the slider was just touched */
+  var curKey = snd.state === "playing" ? snd.playing : "";
+  if (curKey && curKey !== sndShown && Date.now() - sndTouched > 4000) setTimeout(sndReveal, 400);   /* after the panel has its size */
+  sndShown = curKey;
   var status;
   if (snd.state === "off") status = t("spk_off");
   else if (snd.state === "playing" || snd.state === "paused") {
@@ -1674,6 +1691,7 @@ function init() {
     soundPlay(o.key);
   });
   tap($("extras"), extrasTap);
+  $("sounds").addEventListener("touchstart", function () { sndTouched = Date.now(); }, true);
   tap($("t30"), function () { soundTimer(30); });
   tap($("t60"), function () { soundTimer(60); });
   tap($("bStop"), function () { soundStop(); });
