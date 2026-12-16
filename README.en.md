@@ -148,7 +148,7 @@ The ready-to-install `BabyRoomPanel.apk` is on the GitHub **Releases** page, or 
    - **Not an administrator**.
    - Turn on **"Can only log in from the local network"**.
    - **No two-factor authentication**.
-3. **The package**:
+3. **The package (optional)**: the app works without it. It adds the feeding and diaper log, the adhan, automatic night mode, and crying and battery-temperature alerts.
    - Copy `homeassistant/packages/baby_room.yaml` to `/config/packages/`.
    - Add to `configuration.yaml`:
      ```yaml
