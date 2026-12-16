@@ -357,3 +357,15 @@ Source files:
 ## License
 
 MIT (see [LICENSE](LICENSE)). The bundled recordings are in the public domain (see [sounds/LICENSES.md](sounds/LICENSES.md)).
+
+## Support the project
+
+This project is free and open source. If it helps you and you'd like to support it, you can donate in crypto:
+
+| Network | Coins | Address |
+|---|---|---|
+| **BNB Smart Chain (BEP20)** | BNB, USDT, USDC | `0x7E6D5a3DD2b9c77455a5bAd1fA4b9a62CDf16F62` |
+
+⚠️ Send on **BNB Smart Chain (BEP20)** only. Funds sent to this address from another network (such as TRON/TRC20 or Bitcoin) may be lost.
+
+Thank you 💛 A star ⭐ on the repo helps too.
