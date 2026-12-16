@@ -150,6 +150,24 @@
   .vxi .vd { font-size: 12px; opacity: .8; }
   .vxi .vs { font-size: 12px; margin-top: 2px; opacity: .75; }
   .vxi .vx-badge { margin: 0; }
+  #vaxPick, #vaxMore { max-width: 720px; margin: 0 auto 12px; }
+  #vaxPick .pt { font-size: 15px; font-weight: 700; margin: 4px 0 8px; }
+  .vxo { display: -webkit-flex; display: flex; -webkit-align-items: center; align-items: center; background: #fff; border-radius: 16px;
+    padding: 12px 14px; margin-bottom: 8px; box-shadow: 0 3px 10px rgba(214,90,140,.14); border: 2px solid transparent; }
+  .vxo .e { font-size: 30px; -webkit-flex: none; flex: none; }
+  .vxo .grow { padding: 0 12px; }
+  .vxo .vn { font-size: 17px; font-weight: 700; }
+  .vxo .vd { font-size: 12px; opacity: .8; }
+  .vxo.ask { border-color: #C79BF2; background: #F6EEFF; -webkit-animation: cryPulse 1.2s infinite; animation: cryPulse 1.2s infinite; }
+  .vxo.off { opacity: .55; }
+  .vx-msg { font-size: 13px; font-weight: 700; color: #2E7D57; min-height: 4px; margin: 2px 2px 6px; }
+  .vx-note { font-size: 11px; opacity: .7; margin: 0 2px; }
+  #vaxMore { text-align: center; }
+  #vaxMore span { display: inline-block; background: #fff; border-radius: 14px; padding: 9px 16px; font-size: 13px; font-weight: 700;
+    box-shadow: 0 3px 10px rgba(214,90,140,.14); }
+  html.th-dark .vxo, html.th-dark #vaxMore span { background: #2A2142; }
+  html.th-dark .vxo.ask { background: #3A3058; }
+  html.th-dark .vx-msg { color: #8FE0B4; }
   #vax .empty { max-width: 720px; margin: 30px auto; text-align: center; font-size: 15px; }
   html.th-dark #vax { background: #17122A; color: #E9E0FF; }
   html.th-dark #vax h2, html.th-dark .vxg { color: #F3D7FF; }
@@ -491,7 +509,9 @@
   <div class="top"><h2>💉 <span data-t="vx_title"></span></h2><div class="x tapable" id="vaxClose">✕</div></div>
   <div class="sum" id="vaxSum"></div>
   <div class="pbar"><div id="vaxBar" style="width:0%"></div></div>
+  <div id="vaxPick"></div>
   <div class="vxl" id="vaxList"></div>
+  <div id="vaxMore"><span class="tapable" data-t="vx_more"></span></div>
 </div>
 
 <div id="night"><div class="t" id="nClock"></div></div>
@@ -700,7 +720,15 @@ var I18N = {
     c_min: "منذ {m} د", c_hm: "منذ {h} س {m} د", c_days: "منذ {d} يوم",
     vx_title: "اللقاحات", vx_next: "اللقاح القادم", vx_today: "اليوم", vx_tomorrow: "غداً", vx_all: "كل اللقاحات أُعطيت",
     vx_nodate: "بلا تاريخ", vx_birth: "عند الولادة", vx_given: "أُعطي ✓",
-    vx_empty: "القائمة فارغة. أضف اللقاحات وتواريخها في قائمة Baby Vaccines في Home Assistant.",
+    vx_empty: "القائمة فارغة. اضغط هنا واختر جدولاً: تركيا أو منظمة الصحة العالمية، أو أضفها يدوياً.",
+    vx_pick: "اختر جدول اللقاحات", vx_tr: "جدول تركيا", vx_who: "منظمة الصحة العالمية", vx_manual: "قائمة يدوية",
+    vx_tr_sub: "{n} لقاحاً · الجدول الأساسي لوزارة الصحة التركية", vx_who_sub: "{n} لقاحاً · الجدول العام للأطفال",
+    vx_manual_sub: "تكتب اللقاحات وتواريخها بنفسك", vx_have_all: "كل لقاحاته موجودة في القائمة",
+    vx_add_n: "اضغط مرة أخرى لإضافة {n} لقاحاً", vx_added: "تمت إضافة {n} لقاحاً ✓",
+    vx_need_birth: "اكتب تاريخ ميلاد الطفل في إعدادات التطبيق أولاً، فالمواعيد تُحسب منه.",
+    vx_manual_how: "في Home Assistant افتح قوائم المهام ← Baby Vaccines، وأضف كل لقاح باسمه وتاريخ استحقاقه.",
+    vx_note: "المواعيد تُحسب من تاريخ الميلاد وهي تقريبية؛ تأكّد منها مع طبيب الطفل، وعدّل أي تاريخ من Home Assistant.",
+    vx_more: "➕ إضافة جدول لقاحات",
     cry_now: "😢 يبكي الآن", light_title: "ضوء غرفة طفلي", l_night: "ليلي", l_calm: "هادئ", l_full: "كامل", l_off: "إطفاء",
     sounds_title: "أصوات النوم", m30: "30 دقيقة", m60: "60 دقيقة", stop: "إيقاف",
     login_title: "تسجيل دخول لوحة غرفة طفلي", user: "اسم المستخدم", pass: "كلمة المرور", go: "دخول",
@@ -726,7 +754,15 @@ var I18N = {
     c_min: "{m} min ago", c_hm: "{h} h {m} min ago", c_days: "{d} d ago",
     vx_title: "Vaccines", vx_next: "Next vaccine", vx_today: "Today", vx_tomorrow: "Tomorrow", vx_all: "All vaccines given",
     vx_nodate: "No date", vx_birth: "At birth", vx_given: "Given ✓",
-    vx_empty: "The list is empty. Add the vaccines and their dates to the Baby Vaccines list in Home Assistant.",
+    vx_empty: "The list is empty. Tap here and pick a schedule: Türkiye or the WHO, or add them yourself.",
+    vx_pick: "Pick a vaccine schedule", vx_tr: "Türkiye schedule", vx_who: "World Health Organization", vx_manual: "My own list",
+    vx_tr_sub: "{n} vaccines · the Ministry of Health's basic schedule", vx_who_sub: "{n} vaccines · the general schedule for children",
+    vx_manual_sub: "You write the vaccines and their dates", vx_have_all: "All of its vaccines are on the list",
+    vx_add_n: "Tap again to add {n} vaccines", vx_added: "Added {n} vaccines ✓",
+    vx_need_birth: "Set the baby's date of birth in the app settings first; the dates are counted from it.",
+    vx_manual_how: "In Home Assistant open To-do lists → Baby Vaccines, and add each vaccine with its name and due date.",
+    vx_note: "The dates are counted from the birth date and are approximate; check them with the baby's doctor, and change any date in Home Assistant.",
+    vx_more: "➕ Add a vaccine schedule",
     cry_now: "😢 Crying now", light_title: "Baby's room light", l_night: "Night", l_calm: "Calm", l_full: "Full", l_off: "Off",
     sounds_title: "Sleep sounds", m30: "30 min", m60: "60 min", stop: "Stop",
     login_title: "Baby's room panel — sign in", user: "Username", pass: "Password", go: "Sign in",
@@ -1193,7 +1229,7 @@ function vaxAge(d) {
   var b = vaxDate(CONFIG.birth); if (!b || !d) return "";
   var days = Math.round((d - b) / DAY), en = isEn();
   if (days < 7) return t("vx_birth");
-  if (days < 56) { var w = Math.round(days / 7); return en ? w + (w === 1 ? " week" : " weeks") : "عمر " + arCount(w, "أسبوع", "أسبوعين", "أسابيع", "أسبوعاً"); }
+  if (days < 28) { var w = Math.round(days / 7); return en ? w + (w === 1 ? " week" : " weeks") : "عمر " + arCount(w, "أسبوع", "أسبوعين", "أسابيع", "أسبوعاً"); }
   var mo = Math.round(days / 30.44);
   if (mo < 24) return en ? mo + (mo === 1 ? " month" : " months") : "عمر " + arCount(mo, "شهر", "شهرين", "أشهر", "شهراً");
   var y = Math.floor(mo / 12), r = mo % 12;
@@ -1235,7 +1271,7 @@ function renderVaxList() {
   var total = vaxItems.length, done = vaxCountDone(), nx = vaxNext(), h = "", group = null, i;
   $("vaxSum").textContent = total ? (isEn() ? done + " of " + total + " given" : "أُعطي " + done + " من " + total) : "";
   $("vaxBar").style.width = (total ? Math.round(done * 100 / total) : 0) + "%";
-  if (!total) h = '<div class="empty">' + esc(t("vx_empty")) + "</div>";
+  $("vaxBar").parentNode.style.display = total ? "" : "none";
   for (i = 0; i < total; i++) {
     var it = vaxItems[i], g = it.due ? (vaxAge(it.due) || MONTHS[isEn() ? "en" : "ar"][it.due.getMonth()] + " " + it.due.getFullYear()) : t("vx_nodate");
     if (g !== group) { group = g; h += '<div class="vxg">' + esc(g) + "</div>"; }
@@ -1246,11 +1282,124 @@ function renderVaxList() {
          (b ? '<span class="vx-badge ' + b.c + '">' + esc(b.t) + "</span>" : "") + "</div>";
   }
   $("vaxList").innerHTML = h;
+  renderVaxPick();
 }
+/* Built-in schedules: at = age (d = days, w = weeks, m = months). Check the dates with the baby's doctor. */
+var VAX_SCHEDULES = {
+  /* Türkiye — the basic childhood schedule of the Ministry of Health (2026) */
+  tr: [
+    { at: "m0", ar: "التهاب الكبد B — الجرعة 1 (Hep-B)", en: "Hepatitis B — dose 1 (Hep-B)", dar: "التهاب الكبد الوبائي B", den: "Hepatitis B" },
+    { at: "m1", ar: "التهاب الكبد B — الجرعة 2 (Hep-B)", en: "Hepatitis B — dose 2 (Hep-B)", dar: "التهاب الكبد الوبائي B", den: "Hepatitis B" },
+    { at: "m2", ar: "السل (BCG)", en: "Tuberculosis (BCG)", dar: "السل (التدرن) — جرعة واحدة", den: "Tuberculosis — one dose" },
+    { at: "m2", ar: "اللقاح السداسي 6 في 1 — الجرعة 1", en: "6-in-1 vaccine — dose 1", dar: "الدفتيريا، الكزاز، السعال الديكي، شلل الأطفال، المستدمية النزلية b، التهاب الكبد B", den: "Diphtheria, tetanus, whooping cough, polio, Hib, hepatitis B" },
+    { at: "m2", ar: "المكورات الرئوية (KPA) — الجرعة 1", en: "Pneumococcal (KPA) — dose 1", dar: "المكورات الرئوية (الالتهاب الرئوي)", den: "Pneumococcus (pneumonia)" },
+    { at: "m4", ar: "اللقاح السداسي 6 في 1 — الجرعة 2", en: "6-in-1 vaccine — dose 2", dar: "الدفتيريا، الكزاز، السعال الديكي، شلل الأطفال، المستدمية النزلية b، التهاب الكبد B", den: "Diphtheria, tetanus, whooping cough, polio, Hib, hepatitis B" },
+    { at: "m4", ar: "المكورات الرئوية (KPA) — الجرعة 2", en: "Pneumococcal (KPA) — dose 2", dar: "المكورات الرئوية (الالتهاب الرئوي)", den: "Pneumococcus (pneumonia)" },
+    { at: "m6", ar: "اللقاح السداسي 6 في 1 — الجرعة 3", en: "6-in-1 vaccine — dose 3", dar: "الدفتيريا، الكزاز، السعال الديكي، شلل الأطفال، المستدمية النزلية b، التهاب الكبد B", den: "Diphtheria, tetanus, whooping cough, polio, Hib, hepatitis B" },
+    { at: "m6", ar: "شلل الأطفال الفموي (OPA) — الجرعة 1", en: "Oral polio (OPA) — dose 1", dar: "قطرات بالفم — شلل الأطفال", den: "Drops by mouth — polio" },
+    { at: "m9", ar: "الحصبة والنكاف والحصبة الألمانية (KKK) — جرعة إضافية", en: "MMR (KKK) — extra dose", dar: "الحصبة، النكاف، الحصبة الألمانية", den: "Measles, mumps, rubella" },
+    { at: "m12", ar: "المكورات الرئوية (KPA) — جرعة معززة", en: "Pneumococcal (KPA) — booster", dar: "المكورات الرئوية (الالتهاب الرئوي)", den: "Pneumococcus (pneumonia)" },
+    { at: "m12", ar: "الحصبة والنكاف والحصبة الألمانية (KKK) — الجرعة 1", en: "MMR (KKK) — dose 1", dar: "الحصبة، النكاف، الحصبة الألمانية", den: "Measles, mumps, rubella" },
+    { at: "m12", ar: "جدري الماء (Suçiçeği) — الجرعة 1", en: "Chickenpox (Suçiçeği) — dose 1", dar: "جدري الماء", den: "Chickenpox" },
+    { at: "m18", ar: "اللقاح السداسي 6 في 1 — جرعة معززة", en: "6-in-1 vaccine — booster", dar: "الدفتيريا، الكزاز، السعال الديكي، شلل الأطفال، المستدمية النزلية b، التهاب الكبد B", den: "Diphtheria, tetanus, whooping cough, polio, Hib, hepatitis B" },
+    { at: "m18", ar: "شلل الأطفال الفموي (OPA) — الجرعة 2", en: "Oral polio (OPA) — dose 2", dar: "قطرات بالفم — شلل الأطفال", den: "Drops by mouth — polio" },
+    { at: "m18", ar: "التهاب الكبد A (Hep-A) — الجرعة 1", en: "Hepatitis A (Hep-A) — dose 1", dar: "التهاب الكبد الوبائي A", den: "Hepatitis A" },
+    { at: "m24", ar: "التهاب الكبد A (Hep-A) — الجرعة 2", en: "Hepatitis A (Hep-A) — dose 2", dar: "التهاب الكبد الوبائي A", den: "Hepatitis A" },
+    { at: "m48", ar: "اللقاح الرباعي 4 في 1 — جرعة معززة", en: "4-in-1 vaccine — booster", dar: "الدفتيريا، الكزاز، السعال الديكي، شلل الأطفال", den: "Diphtheria, tetanus, whooping cough, polio" },
+    { at: "m48", ar: "الحصبة والنكاف والحصبة الألمانية (KKK) — الجرعة 2", en: "MMR (KKK) — dose 2", dar: "الحصبة، النكاف، الحصبة الألمانية", den: "Measles, mumps, rubella" },
+    { at: "m48", ar: "جدري الماء (Suçiçeği) — الجرعة 2", en: "Chickenpox (Suçiçeği) — dose 2", dar: "جدري الماء", den: "Chickenpox" },
+    { at: "m156", ar: "الكزاز والدفتيريا (Td) — جرعة معززة", en: "Tetanus & diphtheria (Td) — booster", dar: "الكزاز، الدفتيريا — في عمر 13 سنة", den: "Tetanus, diphtheria — at age 13" },
+  ],
+  /* World Health Organization — the general routine schedule for children */
+  who: [
+    { at: "d0", ar: "السل (BCG)", en: "Tuberculosis (BCG)", dar: "السل — جرعة واحدة عند الولادة", den: "Tuberculosis — one dose at birth" },
+    { at: "d0", ar: "التهاب الكبد B — جرعة الولادة", en: "Hepatitis B — birth dose", dar: "خلال 24 ساعة من الولادة", den: "Within 24 hours of birth" },
+    { at: "d0", ar: "شلل الأطفال الفموي (bOPV) — جرعة الولادة", en: "Oral polio (bOPV) — birth dose", dar: "في البلدان التي ينتشر فيها شلل الأطفال", den: "In countries where polio is a risk" },
+    { at: "w6", ar: "الخماسي (DTP-HepB-Hib) — الجرعة 1", en: "Pentavalent (DTP-HepB-Hib) — dose 1", dar: "الدفتيريا، الكزاز، السعال الديكي، التهاب الكبد B، المستدمية النزلية b", den: "Diphtheria, tetanus, whooping cough, hepatitis B, Hib" },
+    { at: "w6", ar: "شلل الأطفال الفموي (bOPV) — الجرعة 1", en: "Oral polio (bOPV) — dose 1", dar: "قطرات بالفم — شلل الأطفال", den: "Drops by mouth — polio" },
+    { at: "w6", ar: "المكورات الرئوية (PCV) — الجرعة 1", en: "Pneumococcal (PCV) — dose 1", dar: "المكورات الرئوية (الالتهاب الرئوي)", den: "Pneumococcus (pneumonia)" },
+    { at: "w6", ar: "الروتا — الجرعة 1", en: "Rotavirus — dose 1", dar: "إسهال الروتا — قطرات بالفم", den: "Rotavirus diarrhoea — drops by mouth" },
+    { at: "w10", ar: "الخماسي (DTP-HepB-Hib) — الجرعة 2", en: "Pentavalent (DTP-HepB-Hib) — dose 2", dar: "الدفتيريا، الكزاز، السعال الديكي، التهاب الكبد B، المستدمية النزلية b", den: "Diphtheria, tetanus, whooping cough, hepatitis B, Hib" },
+    { at: "w10", ar: "شلل الأطفال الفموي (bOPV) — الجرعة 2", en: "Oral polio (bOPV) — dose 2", dar: "قطرات بالفم — شلل الأطفال", den: "Drops by mouth — polio" },
+    { at: "w10", ar: "المكورات الرئوية (PCV) — الجرعة 2", en: "Pneumococcal (PCV) — dose 2", dar: "المكورات الرئوية (الالتهاب الرئوي)", den: "Pneumococcus (pneumonia)" },
+    { at: "w10", ar: "الروتا — الجرعة 2", en: "Rotavirus — dose 2", dar: "بعض أنواع اللقاح تحتاج جرعة ثالثة في الأسبوع 14", den: "Some vaccines need a 3rd dose at 14 weeks" },
+    { at: "w14", ar: "الخماسي (DTP-HepB-Hib) — الجرعة 3", en: "Pentavalent (DTP-HepB-Hib) — dose 3", dar: "الدفتيريا، الكزاز، السعال الديكي، التهاب الكبد B، المستدمية النزلية b", den: "Diphtheria, tetanus, whooping cough, hepatitis B, Hib" },
+    { at: "w14", ar: "شلل الأطفال الفموي (bOPV) — الجرعة 3", en: "Oral polio (bOPV) — dose 3", dar: "قطرات بالفم — شلل الأطفال", den: "Drops by mouth — polio" },
+    { at: "w14", ar: "شلل الأطفال بالحقن (IPV) — الجرعة 1", en: "Polio injection (IPV) — dose 1", dar: "شلل الأطفال", den: "Polio" },
+    { at: "w14", ar: "المكورات الرئوية (PCV) — الجرعة 3", en: "Pneumococcal (PCV) — dose 3", dar: "المكورات الرئوية (الالتهاب الرئوي)", den: "Pneumococcus (pneumonia)" },
+    { at: "m9", ar: "الحصبة والحصبة الألمانية (MR) — الجرعة 1", en: "Measles & rubella (MR) — dose 1", dar: "الحصبة، الحصبة الألمانية", den: "Measles, rubella" },
+    { at: "m9", ar: "شلل الأطفال بالحقن (IPV) — الجرعة 2", en: "Polio injection (IPV) — dose 2", dar: "شلل الأطفال", den: "Polio" },
+    { at: "m15", ar: "الحصبة والحصبة الألمانية (MR) — الجرعة 2", en: "Measles & rubella (MR) — dose 2", dar: "الحصبة، الحصبة الألمانية — بين 15 و18 شهراً", den: "Measles, rubella — between 15 and 18 months" },
+    { at: "m18", ar: "الثلاثي (DTP) — جرعة معززة 1", en: "DTP — booster 1", dar: "الدفتيريا، الكزاز، السعال الديكي — بين 12 و23 شهراً", den: "Diphtheria, tetanus, whooping cough — between 12 and 23 months" },
+    { at: "m48", ar: "الثلاثي (DTP) — جرعة معززة 2", en: "DTP — booster 2", dar: "الدفتيريا، الكزاز، السعال الديكي — بين 4 و7 سنوات", den: "Diphtheria, tetanus, whooping cough — between 4 and 7 years" },
+    { at: "m108", ar: "الكزاز والدفتيريا (Td) — جرعة معززة 3", en: "Tetanus & diphtheria (Td) — booster 3", dar: "بين 9 و15 سنة", den: "Between 9 and 15 years" },
+    { at: "m108", ar: "فيروس الورم الحليمي (HPV)", en: "HPV (human papillomavirus)", dar: "للبنات بين 9 و14 سنة — يقي من سرطان عنق الرحم", den: "For girls aged 9 to 14 — prevents cervical cancer" },
+  ]
+};
+/* the due date: birth + days, weeks or months (the 31st becomes the last day of a short month) */
+function vaxDue(birth, at) {
+  var u = at.charAt(0), n = +at.slice(1), d;
+  if (u === "d") d = new Date(birth.getFullYear(), birth.getMonth(), birth.getDate() + n);
+  else if (u === "w") d = new Date(birth.getFullYear(), birth.getMonth(), birth.getDate() + n * 7);
+  else {
+    var mo = birth.getMonth() + n, last = new Date(birth.getFullYear(), mo + 1, 0).getDate();
+    d = new Date(birth.getFullYear(), mo, Math.min(birth.getDate(), last));
+  }
+  return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
+}
+/* the vaccines of a schedule that are not on the list yet (same name) */
+function vaxMissing(key) {
+  var have = {}, out = [], list = VAX_SCHEDULES[key], i;
+  for (i = 0; i < (vaxItems || []).length; i++) have[vaxItems[i].name] = 1;
+  /* in either language, so switching the app's language does not add them twice */
+  for (i = 0; i < list.length; i++) if (!have[list[i].ar] && !have[list[i].en]) out.push(list[i]);
+  return out;
+}
+/* choosing a schedule: the first tap asks, the second adds it to the Home Assistant list */
+var vaxPickAsk = "", vaxPickAt = 0, vaxPickMsg = "", vaxPickShown = false;
+function renderVaxPick() {
+  var el = $("vaxPick"), empty = !vaxItems || !vaxItems.length;
+  $("vaxMore").style.display = empty || vaxPickShown ? "none" : "";
+  el.style.display = empty || vaxPickShown ? "" : "none";
+  var asking = Date.now() - vaxPickAt < 4000 ? vaxPickAsk : "", h = '<div class="pt">' + esc(t("vx_pick")) + "</div>", keys = ["tr", "who", "manual"], i;
+  for (i = 0; i < keys.length; i++) {
+    var k = keys[i], n = k === "manual" ? 0 : vaxMissing(k).length;
+    var sub = k === "manual" ? t("vx_manual_sub") : asking === k ? t("vx_add_n").replace("{n}", n)
+      : (n ? t("vx_" + k + "_sub").replace("{n}", n) : t("vx_have_all"));
+    h += '<div class="vxo tapable' + (asking === k ? " ask" : "") + (k !== "manual" && !n ? " off" : "") + '" data-k="' + k + '"><span class="e">' +
+         (k === "tr" ? "🇹🇷" : k === "who" ? "🌍" : "✍️") + '</span><div class="grow"><div class="vn">' + esc(t("vx_" + k)) +
+         '</div><div class="vd">' + esc(sub) + "</div></div></div>";
+  }
+  h += '<div class="vx-msg">' + esc(vaxPickMsg) + '</div><div class="vx-note">' + esc(t("vx_note")) + "</div>";
+  el.innerHTML = h;
+}
+function vaxPickTap(e) {
+  var el = e.target; while (el && el.getAttribute && el.getAttribute("data-k") === null) el = el.parentNode;
+  if (!el || !el.getAttribute) return;
+  var k = el.getAttribute("data-k"), now = Date.now();
+  vaxPickMsg = "";
+  if (k === "manual") { vaxPickAsk = ""; vaxPickMsg = t("vx_manual_how"); renderVaxPick(); return; }
+  var birth = vaxDate(CONFIG.birth), miss = vaxMissing(k);
+  if (!miss.length) { vaxPickAsk = ""; renderVaxPick(); return; }
+  if (!birth) { vaxPickAsk = ""; vaxPickMsg = t("vx_need_birth"); renderVaxPick(); return; }
+  if (!connected) { vaxPickAsk = ""; vaxPickMsg = t("offline"); renderVaxPick(); return; }
+  if (vaxPickAsk !== k || now - vaxPickAt > 4000) {
+    vaxPickAsk = k; vaxPickAt = now; renderVaxPick();
+    setTimeout(renderVaxPick, 4100); return;
+  }
+  vaxPickAsk = "";
+  var L = isEn() ? "en" : "ar";
+  for (var i = 0; i < miss.length; i++) {
+    call("todo", "add_item", { entity_id: CONFIG.vaccines, item: miss[i][L], due_date: vaxDue(birth, miss[i].at), description: miss[i]["d" + L] });
+  }
+  vaxPickMsg = t("vx_added").replace("{n}", miss.length); vaxPickShown = false;
+  renderVaxPick();
+}
+
 function vaxOpen(on) {
   if (on && vaxItems === null) return;
   $("vax").style.display = on ? "block" : "none";
-  if (on) { renderVaxList(); $("vax").scrollTop = 0; }
+  if (on) { vaxPickShown = false; vaxPickMsg = ""; vaxPickAsk = ""; renderVaxList(); $("vax").scrollTop = 0; }
 }
 
 function renderClock() {
@@ -1506,6 +1655,8 @@ function init() {
   tap($("cDiaper"), function () { careTap("diaper"); });
   tap($("el-vaccines"), function () { vaxOpen(true); });
   tap($("vaxClose"), function () { vaxOpen(false); });
+  tap($("vaxPick"), vaxPickTap);
+  tap($("vaxMore"), function () { vaxPickShown = true; vaxPickMsg = ""; renderVaxPick(); $("vax").scrollTop = 0; });
   setInterval(function () { if (vaxItems) renderVax(); }, 600000);   /* "in 5 days" moves on at midnight */
   if (LOCAL_SOUNDS) setInterval(renderSounds, 20000);   /* the timer's minutes; changes come from roomSoundState() */
   setInterval(function () { if (saverOn) moveSaver(); }, 60000);
