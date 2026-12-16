@@ -56,7 +56,7 @@ final class Prefs {
     static final String[] ELEMENT_NAMES_EN = {"Show Clock", "Show Baby Card", "Show Room Comfort", "Show Temperature",
             "Show Humidity", "Show Light", "Show Sleep Sounds", "Show Baby Growth", "Show Extra Entities", "Show Feeding & Diapers", "Show Vaccines"};
 
-    static boolean shown(Context c, String key) { return sp(c).getBoolean("show_" + key, !"growth".equals(key)); }
+    static boolean shown(Context c, String key) { return sp(c).getBoolean("show_" + key, true); }
     static void setShown(Context c, String key, boolean v) { sp(c).edit().putBoolean("show_" + key, v).apply(); }
 
     static boolean saver(Context c) { return sp(c).getBoolean("saver", true); }

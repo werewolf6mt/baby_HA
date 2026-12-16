@@ -186,7 +186,22 @@
   .growth { background: linear-gradient(135deg, #FFF6FA 0%, #F3E6FF 100%); }
   .prog { height: 10px; border-radius: 10px; background: #F7D5E2; margin-top: 8px; overflow: hidden; }
   .prog div { height: 100%; border-radius: 10px; background: linear-gradient(90deg, #C79BF2, #F27BA5); }
-  .skill { font-size: 12px; margin-top: 4px; }
+  /* the skills row across the bottom */
+  .lft { -webkit-flex: 2.25 1 0; flex: 2.25 1 0; min-width: 0; }
+  .lrow { display: -webkit-flex; display: flex; -webkit-align-items: flex-start; align-items: flex-start; }
+  .rowB { margin: 0 4px; }
+  .growth { display: -webkit-flex; display: flex; -webkit-align-items: center; align-items: center; }
+  .gAge { -webkit-flex: 0 0 22%; flex: 0 0 22%; min-width: 0; }
+  .gSk { -webkit-flex: 1; flex: 1; min-width: 0; margin: 0 0 0 12px; }
+  html[dir=rtl] .gSk { margin: 0 12px 0 0; }
+  .gT { font-size: 12px; margin-bottom: 5px; }
+  .skills { display: -webkit-flex; display: flex; margin: 0 -3px; }
+  .skill { -webkit-flex: 1 1 0; flex: 1 1 0; min-width: 0; margin: 0 3px; background: rgba(255,255,255,.85); border-radius: 14px; padding: 6px 8px;
+    box-shadow: 0 2px 6px rgba(214,90,140,.10); }
+  .skill .si { font-size: 18px; line-height: 1.1; }
+  .skill .sa { font-size: 10px; font-weight: 700; opacity: .7; }
+  .skill .st { font-size: 12px; font-weight: 600; line-height: 1.3; }
+  html.th-dark .skill { background: #3A3058; }
 
   .muted { font-size: 12px; line-height: 1.45; }
   .conn { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #ccc; margin-right: 5px; vertical-align: middle; }
@@ -367,6 +382,8 @@
 </head>
 <body>
 <div id="app">
+  <!-- العمودان الأول والثاني، وتحتهما مهارات الطفل (العمود الثالث بجانبهما بطوله) -->
+  <div class="lft" id="lft"><div class="lrow">
   <!-- العمود الأول: بطاقة الطفل، راحة الغرفة، الحرارة والرطوبة -->
   <div class="col wide" id="col1">
     <div class="card hero" id="el-hero">
@@ -433,7 +450,24 @@
     </div>
   </div>
 
-  <!-- العمود الثالث: أصوات النوم، النمو -->
+  </div>
+  <!-- تحت العمودين: مهارات الطفل حسب عمره -->
+  <div class="rowB" id="rowB">
+    <div class="card growth" id="el-growth">
+      <div class="gAge">
+        <div class="b" style="font-size:14px" id="gNext"></div>
+        <div class="prog"><div id="gBar" style="width:5%"></div></div>
+        <div class="b" style="font-size:12px;margin-top:5px" id="gLeft"></div>
+      </div>
+      <div class="gSk">
+        <div class="b gT" id="gTitle"></div>
+        <div class="skills" id="gSkills"></div>
+      </div>
+    </div>
+  </div>
+  </div>
+
+  <!-- العمود الثالث: أصوات النوم، اللقاحات -->
   <div class="col wide" id="col3">
     <div class="card" id="el-sounds">
       <div class="row">
@@ -462,14 +496,8 @@
       </div>
       <div id="vxBody"></div>
     </div>
-    <div class="card growth" id="el-growth">
-      <div class="row" style="-webkit-justify-content:space-between;justify-content:space-between">
-        <span class="b" style="font-size:14px" id="gNext"></span><span class="b" style="font-size:12px" id="gLeft"></span>
-      </div>
-      <div class="prog"><div id="gBar" style="width:5%"></div></div>
-      <div id="gSkills"></div>
-    </div>
   </div>
+
 </div>
 
 <!-- ======================= شاشات التوقف ======================= -->
@@ -551,7 +579,7 @@ var CONFIG = {
   diaperLog: "script.baby_room_log_diaper",
   /* جدول اللقاحات: قائمة مهام (Local To-do) في HA اسمها "Baby Vaccines" */
   vaccines: "todo.baby_vaccines",
-  show: { clock: true, hero: true, comfort: true, temp: true, hum: true, light: true, sounds: true, growth: false, extras: true, care: true, vaccines: true },
+  show: { clock: true, hero: true, comfort: true, temp: true, hum: true, light: true, sounds: true, growth: true, extras: true, care: true, vaccines: true },
   /* كيانات إضافية تُعرض في بطاقة "أجهزة أخرى": [{ id: "switch.fan", name: "المروحة" }, …] (الاسم اختياري) */
   extras: [],
   /* style: baby | night | clock | balloons | photo | random */
@@ -743,7 +771,8 @@ var I18N = {
     cf_text_ok: "الحرارة والرطوبة ضمن النطاق المناسب.", cf_text_na: "لا يمكن تقييم راحة الغرفة الآن.",
     pick_light: "اختر الضوء من إعدادات التطبيق", light_on: "مضاء · ", light_off: "مطفأ",
     spk_off: "السماعة غير متصلة", now: "يعمل الآن: ", stopped: "متوقف",
-    love: "أيام الحب: ", skills: "مهارات قد تظهر حتى عمر "
+    love: "أيام الحب: ", skills: "🌱 مهارات يتقنها أغلب الأطفال بعمر ",
+    skills_done: "🌟 أتمّ مراحل النمو حتى 4 سنوات", skills_nobirth: "🌱 اكتب تاريخ الميلاد في الإعدادات لتظهر مهارات عمره"
   },
   en: {
     extras_title: "More devices", x_on: "On", x_off: "Off", x_open: "Open", x_closed: "Closed", x_motion: "Motion",
@@ -777,7 +806,8 @@ var I18N = {
     cf_text_ok: "Temperature and humidity are in the right range.", cf_text_na: "Room comfort cannot be checked right now.",
     pick_light: "Pick the light in the app settings", light_on: "On · ", light_off: "Off",
     spk_off: "Speaker offline", now: "Now playing: ", stopped: "Stopped",
-    love: "Days of love: ", skills: "Skills that may appear by "
+    love: "Days of love: ", skills: "🌱 Skills most children have by ",
+    skills_done: "🌟 All milestones up to 4 years", skills_nobirth: "🌱 Set the birth date in the settings to see the skills for their age"
   }
 };
 function t(k) { var d = I18N[CONFIG.lang] || I18N.ar; return d[k] !== undefined ? d[k] : (I18N.ar[k] || k); }
@@ -981,43 +1011,65 @@ function renderSounds() {
   $("volTxt").textContent = vol === null ? "" : Math.round(vol * 100) + "%";
 }
 
+/* Milestones most children reach by each age (CDC "Learn the Signs. Act Early.", 2022), up to 4 years.
+   One per area: social, language, thinking, movement. Every child grows at their own pace. */
 var STAGES = {
   ar: [
-    { m: 2, label: "شهرين", list: ["يبتسم عند الحديث معه", "يرفع رأسه وهو على بطنه", "يصدر أصواتاً غير البكاء"] },
-    { m: 4, label: "4 أشهر", list: ["يثبّت رأسه دون دعم", "يضحك ضحكات خفيفة", "يمسك لعبة توضع في يده"] },
-    { m: 6, label: "6 أشهر", list: ["يتقلّب من البطن إلى الظهر", "يمدّ يده لأخذ لعبة", "يميّز الوجوه المألوفة"] },
-    { m: 9, label: "9 أشهر", list: ["يجلس دون دعم", "ينظر عند مناداته باسمه", "يكرّر أصواتاً مثل ماماما"] },
-    { m: 12, label: "سنة", list: ["يشدّ نفسه ليقف", "يلوّح بيده للوداع", "يبحث عن لعبة أخفيتها"] }
+    { m: 2, label: "شهرين", list: ["يبتسم عندما تكلّمه أو تبتسم له", "يصدر أصواتاً غير البكاء", "يتابعك بعينيه وأنت تتحرك", "يرفع رأسه وهو على بطنه"] },
+    { m: 4, label: "4 أشهر", list: ["يبتسم من نفسه ليلفت انتباهك", "يناغي «أووو» و«آآه» ويضحك بخفة", "يتأمل يديه باهتمام", "يثبّت رأسه دون دعم ويمسك لعبة"] },
+    { m: 6, label: "6 أشهر", list: ["يعرف الأشخاص المألوفين ويحب المرآة", "يضحك ويتبادل الأصوات معك", "يمدّ يده ليأخذ لعبة ويضعها في فمه", "يتقلّب من البطن إلى الظهر"] },
+    { m: 9, label: "9 أشهر", list: ["يخجل من الغرباء ويتعلّق بك", "يقول «ماماما» و«بابابا»", "يبحث عن لعبة سقطت من أمامه", "يجلس وحده دون دعم"] },
+    { m: 12, label: "سنة", list: ["يلعب معك ويلوّح «باي باي»", "ينادي «ماما» أو «بابا» ويفهم «لا»", "يجد شيئاً رآك تخفيه", "يقف متمسكاً بالأثاث ويمشي بجانبه"] },
+    { m: 15, label: "15 شهراً", list: ["يعانق دميته ويصفّق عندما يفرح", "يقول كلمة أو كلمتين غير ماما وبابا", "يستعمل الأشياء صحيحاً: الكوب والهاتف", "يخطو بضع خطوات وحده"] },
+    { m: 18, label: "18 شهراً", list: ["يبتعد عنك ويلتفت ليتأكد أنك قريب", "يقول 3 كلمات أو أكثر", "يقلّدك في أعمال البيت", "يمشي وحده ويحاول الأكل بالملعقة"] },
+    { m: 24, label: "سنتين", list: ["ينتبه إذا كان أحد حزيناً أو متألماً", "يقول كلمتين معاً: «بدّي حليب»", "يلعب بأكثر من لعبة في الوقت نفسه", "يركض ويركل الكرة"] },
+    { m: 30, label: "سنتين ونصف", list: ["يقول «انظر إليّ!» ليريك ما يفعل", "يقول نحو 50 كلمة وجملاً فيها فعل", "يتخيّل في اللعب: يُطعم دميته", "يقفز بقدميه معاً ويقلّب الصفحات"] },
+    { m: 36, label: "3 سنوات", list: ["ينضم إلى الأطفال ليلعب معهم", "يسأل «مين؟ شو؟ وين؟ ليش؟» ويقول اسمه", "يرسم دائرة عندما تريه كيف", "يلبس بعض ملابسه ويأكل بالشوكة"] },
+    { m: 48, label: "4 سنوات", list: ["يواسي من يتألم ويحب أن يساعد", "يقول جملاً من 4 كلمات ويحكي عن يومه", "يسمّي بعض الألوان ويرسم شخصاً", "يلتقط كرة كبيرة ويمسك القلم بأصابعه"] }
   ],
   en: [
-    { m: 2, label: "2 months", list: ["Smiles when you talk to them", "Lifts their head on the tummy", "Makes sounds other than crying"] },
-    { m: 4, label: "4 months", list: ["Holds their head steady", "Laughs softly", "Holds a toy put in their hand"] },
-    { m: 6, label: "6 months", list: ["Rolls from tummy to back", "Reaches for a toy", "Knows familiar faces"] },
-    { m: 9, label: "9 months", list: ["Sits without support", "Looks when you call their name", "Babbles like mamama"] },
-    { m: 12, label: "1 year", list: ["Pulls up to stand", "Waves bye-bye", "Looks for a hidden toy"] }
+    { m: 2, label: "2 months", list: ["Smiles when you talk or smile at them", "Makes sounds other than crying", "Watches you as you move", "Holds their head up on the tummy"] },
+    { m: 4, label: "4 months", list: ["Smiles to get your attention", "Coos “oooo”, “aahh” and chuckles", "Looks at their hands with interest", "Holds head steady; grips a toy"] },
+    { m: 6, label: "6 months", list: ["Knows familiar people and likes the mirror", "Laughs and takes turns making sounds with you", "Reaches for a toy and puts things in their mouth", "Rolls from tummy to back"] },
+    { m: 9, label: "9 months", list: ["Is shy or clingy around strangers", "Babbles “mamamama”, “babababa”", "Looks for a toy that drops out of sight", "Sits without support"] },
+    { m: 12, label: "1 year", list: ["Plays games with you and waves bye-bye", "Calls “mama” or “dada” and understands “no”", "Finds something they saw you hide", "Pulls up to stand and walks holding furniture"] },
+    { m: 15, label: "15 months", list: ["Hugs a toy and claps when excited", "Says one or two words besides mama and dada", "Uses things the right way: a cup, a phone", "Takes a few steps on their own"] },
+    { m: 18, label: "18 months", list: ["Wanders off, looks back for you", "Says three or more words", "Copies you doing chores", "Walks alone and tries to use a spoon"] },
+    { m: 24, label: "2 years", list: ["Notices when others are hurt or upset", "Says two words together, like “more milk”", "Plays with more than one toy at a time", "Runs and kicks a ball"] },
+    { m: 30, label: "2½ years", list: ["Says “Look at me!” to show what they can do", "Says about 50 words, like “doggie run”", "Pretends while playing, like feeding a doll", "Jumps with both feet"] },
+    { m: 36, label: "3 years", list: ["Joins other children to play", "Asks “who, what, why?”, says their name", "Draws a circle when you show how", "Puts on some clothes and uses a fork"] },
+    { m: 48, label: "4 years", list: ["Comforts others and likes to be a helper", "Talks about their day in 4-word sentences", "Names some colors and draws a person", "Catches a big ball; holds a pencil"] }
   ]
 };
+var SKILL_AREAS = { ar: ["اجتماعي", "لغة", "تفكير", "حركة"], en: ["Social", "Language", "Thinking", "Movement"] },
+    SKILL_ICONS = ["💗", "💬", "🧠", "🏃"];
 
 function renderGrowth() {
   var a = ageInfo();
-  if (!a) { $("gNext").textContent = ""; $("gLeft").textContent = ""; $("gBar").style.width = "0%"; $("gSkills").innerHTML = ""; return; }
+  if (!a) { $("gNext").textContent = ""; $("gLeft").textContent = ""; $("gBar").style.width = "0%"; $("gSkills").innerHTML = ""; $("gTitle").textContent = t("skills_nobirth"); return; }
   var pct = Math.min(100, Math.max(4, Math.round((a.now - a.from) / (a.to - a.from) * 100)));
   var left = Math.max(1, Math.ceil((a.to - a.now) / 86400000));
-  var next = a.months + 1;
+  var next = a.months + 1, yr = Math.floor(next / 12), mo = next % 12;
+  var ORD_AR = ["", "الأول", "الثاني", "الثالث", "الرابع", "الخامس", "السادس"], ORD_EN = ["", "First", "Second", "Third", "Fourth", "Fifth", "Sixth"];
   if (isEn()) {
-    $("gNext").textContent = "🎂 " + (next === 1 ? "First month" : next === 12 ? "First birthday" : "Turning " + next + " months");
+    $("gNext").textContent = "🎂 " + (next === 1 ? "First month" : !mo && ORD_EN[yr] ? ORD_EN[yr] + " birthday"
+      : next < 12 ? "Turning " + next + " months" : "Turning " + enPlural(yr, "year") + (mo ? " " + enPlural(mo, "month") : ""));
     $("gLeft").textContent = left === 1 ? "tomorrow" : "in " + left + " days";
   } else {
-    $("gNext").textContent = "🎂 " + (next === 1 ? "الشهر الأول" : next === 12 ? "عيد الميلاد الأول" : "إتمام الشهر " + next);
+    $("gNext").textContent = "🎂 " + (next === 1 ? "الشهر الأول" : !mo && ORD_AR[yr] ? "عيد الميلاد " + ORD_AR[yr]
+      : next < 12 ? "إتمام الشهر " + next : "إتمام " + plural(yr, "سنة", "سنتين", "سنوات", "سنة") + (mo ? " و" + plural(mo, "شهر", "شهرين", "أشهر", "شهراً") : ""));
     $("gLeft").textContent = left === 1 ? "غداً" : left === 2 ? "بعد يومين" : "بعد " + left + (left <= 10 ? " أيام" : " يوماً");
   }
   $("gBar").style.width = pct + "%";
   var stages = STAGES[isEn() ? "en" : "ar"], st = null, i;
   for (i = 0; i < stages.length; i++) if (stages[i].m > a.months) { st = stages[i]; break; }
-  var html = "";
+  var html = "", areas = SKILL_AREAS[isEn() ? "en" : "ar"];
   if (st) {
-    html = '<div class="b" style="font-size:12px;margin-top:8px">' + t("skills") + st.label + "</div>";
-    for (i = 0; i < st.list.length; i++) html += '<div class="skill">' + ["🌸", "🐞", "🌈"][i] + " " + st.list[i] + "</div>";
+    $("gTitle").textContent = t("skills") + st.label;
+    for (i = 0; i < st.list.length; i++) html += '<div class="skill"><div class="si">' + SKILL_ICONS[i] + '</div><div class="sa">' + esc(areas[i]) +
+      '</div><div class="st">' + esc(st.list[i]) + "</div></div>";
+  } else {
+    $("gTitle").textContent = t("skills_done");
   }
   $("gSkills").innerHTML = html;
 }
@@ -1441,7 +1493,7 @@ function applyVisibility() {
     if (isShown(ELEMENTS[i])) el.className = el.className.replace(/\s*hide/g, "");
     else if (el.className.indexOf("hide") < 0) el.className += " hide";
   }
-  var cols = { col1: ["hero", "comfort", "temp", "hum"], col2: ["clock", "light", "care", "extras"], col3: ["sounds", "vaccines", "growth"] };
+  var cols = { col1: ["hero", "comfort", "temp", "hum"], col2: ["clock", "light", "care", "extras"], col3: ["sounds", "vaccines"], rowB: ["growth"] };
   for (var c in cols) {
     var any = false;
     for (var j = 0; j < cols[c].length; j++) if (isShown(cols[c][j])) any = true;
