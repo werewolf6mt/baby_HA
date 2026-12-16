@@ -219,8 +219,10 @@ public class RoomService extends Service implements EspApiServer.Handler, Player
                 // The port is announced over mDNS, so Home Assistant still finds the phone by itself.
                 for (int i = 0; i < 10; i++) {
                     for (int p = Prefs.API_PORT; p < Prefs.API_PORT + 8; p++) {
+                        if (destroyed) return;
                         try {
                             s.start(p);
+                            if (destroyed) { s.stop(); return; }   // the service ended while the port was opening
                             port = p;
                             log("ESPHome API on port " + p);
                             h.post(new Runnable() { public void run() { registerMdns(fInfo); } });
@@ -246,8 +248,11 @@ public class RoomService extends Service implements EspApiServer.Handler, Player
     @Override
     public int onStartCommand(Intent intent, int flags, int startId) { return START_STICKY; }
 
+    private volatile boolean destroyed;
+
     @Override
     public void onDestroy() {
+        destroyed = true;
         h.removeCallbacksAndMessages(null);
         if (detector != null) detector.stop();
         if (cry != null) cry.stop();

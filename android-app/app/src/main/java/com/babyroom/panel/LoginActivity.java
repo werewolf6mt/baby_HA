@@ -948,7 +948,7 @@ public class LoginActivity extends Activity {
         }
         if (babyName != null) {
             String bd = birth.getText().toString().trim();
-            if (!bd.matches("\\d{4}-\\d{1,2}-\\d{1,2}")) {
+            if (bd.length() > 0 && !bd.matches("\\d{4}-\\d{1,2}-\\d{1,2}")) {
                 status.setText(tr("تاريخ الميلاد بهذا الشكل: 2025-01-31", "Write the birth date like this: 2025-01-31"));
                 return;
             }

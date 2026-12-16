@@ -131,10 +131,20 @@ final class Sounds {
                 if (!f.isFile() || !audioName(f.getName()) || f.length() == 0) continue;
                 if (++n > MAX_FILES) break;
                 String base = f.getName().substring(0, f.getName().lastIndexOf('.')).replace('_', ' ').trim();
-                out.add(new Sound(FILE + f.getName(), base, icon(base), f));
+                // Home Assistant picks a sound by its name, so every name must be unique
+                // (e.g. "Rain.mp3" next to the built-in "Rain", or rain.mp3 next to rain.ogg).
+                String nm = base.length() == 0 ? f.getName() : base;
+                if (taken(out, nm)) nm = base + " (" + f.getName().substring(f.getName().lastIndexOf('.') + 1) + ")";
+                for (int k = 2; taken(out, nm); k++) nm = base + " " + k;
+                out.add(new Sound(FILE + f.getName(), nm, icon(base), f));
             }
         }
         return out;
+    }
+
+    private static boolean taken(List<Sound> l, String name) {
+        for (Sound s : l) if (s.name.equalsIgnoreCase(name)) return true;
+        return false;
     }
 
     static Sound find(Context c, String key) {

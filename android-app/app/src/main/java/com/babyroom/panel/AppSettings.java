@@ -139,7 +139,7 @@ final class AppSettings {
                 case "baby": {
                     JSONObject b = ch.getJSONObject(k);
                     String name = b.optString("name", "").trim(), birth = b.optString("birth", "").trim();
-                    if (!birth.matches("\\d{4}-\\d{1,2}-\\d{1,2}")) return Prefs.tr(c, "تاريخ الميلاد غير صحيح", "The birth date is not valid");
+                    if (birth.length() > 0 && !birth.matches("\\d{4}-\\d{1,2}-\\d{1,2}")) return Prefs.tr(c, "تاريخ الميلاد غير صحيح", "The birth date is not valid");
                     Prefs.setBaby(c, name, birth);
                     reloadPanel();
                     break;

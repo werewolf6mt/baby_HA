@@ -450,7 +450,7 @@ var WS_URL = (location.protocol === "https:" ? "wss://" : "ws://") + location.ho
 var APP = window.RoomApp || null;
 
 var states = {};
-var ws = null, msgId = 1, connected = false, retryMs = 2000;
+var ws = null, msgId = 1, connected = false, retryMs = 2000, retryTimer = null, pingTimer = null, lastSeen = 0;
 var lastTouch = Date.now(), saverOn = false;
 
 function $(id) { return document.getElementById(id); }
@@ -525,20 +525,43 @@ function watchedIds() {
   for (var i = 0; i < CONFIG.extras.length; i++) ids.push(CONFIG.extras[i].id);
   return ids.filter(function (x) { return !!x; });
 }
-function scheduleRetry() { setConn(false); setTimeout(connect, retryMs); retryMs = Math.min(retryMs * 2, 60000); }
+/* one pending retry at most, however many things failed at once */
+function scheduleRetry() {
+  setConn(false); stopPing();
+  if (retryTimer) return;
+  retryTimer = setTimeout(function () { retryTimer = null; connect(); }, retryMs);
+  retryMs = Math.min(retryMs * 2, 60000);
+}
+/* Heartbeat: a Wi-Fi drop can leave the socket "open" with nothing arriving; then the panel would show
+   old values as if they were live. Ping every 30 s and reconnect when nothing came back for 75 s. */
+function stopPing() { if (pingTimer) { clearInterval(pingTimer); pingTimer = null; } }
+function startPing() {
+  stopPing(); lastSeen = Date.now();
+  pingTimer = setInterval(function () {
+    if (!ws) { stopPing(); return; }
+    if (Date.now() - lastSeen > 75000) {
+      try { ws.onclose = null; ws.close(); } catch (e) {}
+      ws = null; scheduleRetry(); return;
+    }
+    try { ws.send(JSON.stringify({ id: msgId++, type: "ping" })); } catch (e) {}
+  }, 30000);
+}
 function connect() {
+  if (retryTimer) { clearTimeout(retryTimer); retryTimer = null; }
+  stopPing();
   if (ws) { try { ws.onclose = null; ws.close(); } catch (e) {} ws = null; }
   withFreshToken(function (token) {
     try { ws = new WebSocket(WS_URL); } catch (e) { scheduleRetry(); return; }
     ws.onmessage = function (ev) {
-      var m = JSON.parse(ev.data);
+      lastSeen = Date.now();
+      var m; try { m = JSON.parse(ev.data); } catch (e) { return; }
       if (m.type === "auth_required") ws.send(JSON.stringify({ type: "auth", access_token: token }));
       else if (m.type === "auth_invalid") {
         var a = loadAuth();
         if (a && a.llt) clearAuth(); else if (a) { a.expires = 0; saveAuth(a); }
         ws.onclose = null; ws.close(); scheduleRetry();
       } else if (m.type === "auth_ok") {
-        retryMs = 2000; setConn(true);
+        retryMs = 2000; setConn(true); startPing();
         ws.send(JSON.stringify({ id: msgId++, type: "subscribe_entities", entity_ids: watchedIds() }));
       } else if (m.type === "event" && m.event) applyCompressed(m.event);
     };

@@ -77,7 +77,14 @@ public class MainActivity extends Activity implements RoomService.Ui {
             @Override
             public boolean shouldOverrideUrlLoading(WebView v, String url) {
                 if (url.startsWith("intent:")) {
-                    try { startActivity(Intent.parseUri(url, Intent.URI_INTENT_SCHEME)); } catch (Exception ignored) {}
+                    // Like a browser: only apps that accept web links, never a chosen screen of this or another app.
+                    try {
+                        Intent i = Intent.parseUri(url, Intent.URI_INTENT_SCHEME);
+                        i.addCategory(Intent.CATEGORY_BROWSABLE);
+                        i.setComponent(null);
+                        if (Build.VERSION.SDK_INT >= 15) i.setSelector(null);
+                        startActivity(i);
+                    } catch (Exception ignored) {}
                     return true;
                 }
                 // Only Home Assistant pages are shown inside the app.

@@ -124,6 +124,12 @@ final class Player implements AudioManager.OnAudioFocusChangeListener {
     }
 
     void pause() {
+        if (retrying && main == null) {
+            // A dropped stream is waiting to reconnect: stop waiting (Play starts a sound again).
+            h.removeCallbacks(retryRunnable);
+            retrying = false;
+            mainUrl = null;
+        }
         if (gen != null && !gen.paused()) gen.pause();
         if (main != null && mainPrepared && main.isPlaying()) {
             main.pause();

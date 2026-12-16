@@ -194,7 +194,8 @@ public class SetupActivity extends Activity {
 
         @JavascriptInterface
         public String saveBaby(String name, String birth) {
-            if (!birth.matches("\\d{4}-\\d{1,2}-\\d{1,2}")) return Prefs.tr(SetupActivity.this, "تاريخ الميلاد غير صحيح", "The birth date is not valid");
+            birth = birth == null ? "" : birth.trim();
+            if (birth.length() > 0 && !birth.matches("\\d{4}-\\d{1,2}-\\d{1,2}")) return Prefs.tr(SetupActivity.this, "تاريخ الميلاد غير صحيح", "The birth date is not valid");
             Prefs.setBaby(SetupActivity.this, name, birth);
             return "";
         }
