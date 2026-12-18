@@ -257,7 +257,7 @@ var L = {
     enc_hint_on: "عند إضافة الجهاز في Home Assistant (أو عندما يطلب المفتاح) الصق هذا المفتاح. بعد \"مفتاح جديد\" يطلبه Home Assistant من جديد.",
     enc_hint_off: "بلا تشفير اترك حقل المفتاح فارغاً في Home Assistant. ننصح بتشغيله.",
     new_key_q: "سيتوقف اتصال Home Assistant حتى تلصق المفتاح الجديد فيه. متابعة؟", enc_off_q: "إيقاف التشفير؟ سيطلب Home Assistant إعادة الإعداد بلا مفتاح.",
-    close: "إغلاق", use: "استعمال", search: "بحث…", loading: "جارٍ جلب القائمة من Home Assistant…", nothing: "لا توجد كيانات من هذا النوع.", no_light: "— بدون ضوء —",
+    close: "إغلاق", use: "استعمال", search: "بحث…", loading: "جارٍ جلب القائمة من Home Assistant…", nothing: "لا توجد كيانات من هذا النوع.", no_light: "— بدون ضوء —", no_sensor: "— بدون (البطاقة مخفية) —",
     saved: "تم الحفظ ✓", copied: "تم النسخ ✓", wrong: "خطأ", offline: "تعذّر الاتصال بالهاتف",
     ha_ok: "HA متصل", ha_no: "HA غير متصل", bat: "البطارية", kiosk: "🔒 مقفل"
   },
@@ -286,7 +286,7 @@ var L = {
     enc_hint_on: "When adding the device in Home Assistant (or when it asks for the key), paste this key. After \"New key\" Home Assistant asks for it again.",
     enc_hint_off: "Without encryption leave the key empty in Home Assistant. Turning it on is recommended.",
     new_key_q: "Home Assistant disconnects until you paste the new key in it. Continue?", enc_off_q: "Turn encryption off? Home Assistant will ask to set the device up without a key.",
-    close: "Close", use: "Use", search: "Search…", loading: "Getting the list from Home Assistant…", nothing: "No entities of this kind.", no_light: "— No light —",
+    close: "Close", use: "Use", search: "Search…", loading: "Getting the list from Home Assistant…", nothing: "No entities of this kind.", no_light: "— No light —", no_sensor: "— None (card hidden) —",
     saved: "Saved ✓", copied: "Copied ✓", wrong: "Error", offline: "Cannot reach the phone",
     ha_ok: "HA connected", ha_no: "HA not connected", bat: "Battery", kiosk: "🔒 Locked"
   }
@@ -393,7 +393,7 @@ function render(d) {
   for (i = 0; i < d.roles.length; i++) {
     var r = d.roles[i];
     h += '<div class="ent"><div style="flex:1;min-width:0"><div style="font-weight:700;font-size:14px">' + esc(r.name) + '</div><div class="id">' +
-         esc(r.id || t("none")) + '</div></div><button class="btn small" data-r="' + r.key + '">' + t("choose") + "</button></div>";
+         esc(r.id === "none" ? t("no_sensor") : r.id || t("none")) + '</div></div><button class="btn small" data-r="' + r.key + '">' + t("choose") + "</button></div>";
   }
   $("ents").innerHTML = h;
   h = "";
@@ -507,9 +507,11 @@ function openPicker(role) {
     pickItems = d.items || []; renderPick();
   });
 }
+var OPTIONAL = { temp: 1, hum: 1, co2: 1, noise: 1, lux: 1 };
 function renderPick() {
   var q = $("pickSearch").value.toLowerCase(), h = "";
   if (pickRole === "light") h += '<div class="pi" data-n="-1"><div class="a">' + t("no_light") + "</div></div>";
+  else if (OPTIONAL[pickRole]) h += '<div class="pi" data-n="-2"><div class="a">' + t("no_sensor") + "</div></div>";
   for (var i = 0; i < pickItems.length; i++) {
     var it = pickItems[i];
     if (q && (it.id + " " + it.name).toLowerCase().indexOf(q) < 0) continue;
@@ -589,7 +591,7 @@ on("pickSearch", "input", renderPick);
 on("pickSet", "click", function () { pick($("pickManual").value.replace(/\s+/g, "")); });
 on("pickList", "click", function (e) {
   var el = e.target; while (el && el.getAttribute && el.getAttribute("data-n") === null) el = el.parentNode;
-  if (!el || !el.getAttribute) return; var n = +el.getAttribute("data-n"); pick(n < 0 ? "" : pickItems[n].id);
+  if (!el || !el.getAttribute) return; var n = +el.getAttribute("data-n"); pick(n === -2 ? "none" : n < 0 ? "" : pickItems[n].id);
 });
 on("bBaby", "click", function () { set({ baby: { name: $("bName").value, birth: $("bDate").value } }); });
 on("bShowKey", "click", function () { keyShown = !keyShown; render(S); });

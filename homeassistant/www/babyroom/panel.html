@@ -812,7 +812,7 @@ var I18N = {
     cf_ok: "الغرفة مريحة", cf_mid: "تحتاج تعديلاً بسيطاً", cf_bad: "الغرفة غير مريحة", cf_sensors: "بعض الحساسات غير متصلة",
     tip_cold: "الجو أبرد من المناسب، ارفع حرارة الغرفة قليلاً.", tip_warm: "الجو أدفأ من المناسب، برّد الغرفة أو خفّف ملابسها.",
     tip_dry: "الهواء جاف، جرّب مرطّب الهواء.", tip_humid: "الرطوبة مرتفعة، هوِّ الغرفة.", tip_sensors: "بعض الحساسات غير متصلة.",
-    cf_text_ok: "الحرارة والرطوبة ضمن النطاق المناسب.", cf_text_na: "لا يمكن تقييم راحة الغرفة الآن.",
+    cf_text_ok: "الحرارة والرطوبة ضمن النطاق المناسب.", cf_text_ok2: "كل الحساسات ضمن النطاق المناسب.", cf_text_na: "لا يمكن تقييم راحة الغرفة الآن.",
     pick_light: "اختر الضوء من إعدادات التطبيق", light_on: "مضاء · ", light_off: "مطفأ",
     spk_off: "السماعة غير متصلة", now: "يعمل الآن: ", stopped: "متوقف",
     love: "أيام الحب: ", skills: "🌱 مهارات يتقنها أغلب الأطفال بعمر ",
@@ -856,7 +856,7 @@ var I18N = {
     cf_ok: "The room is comfortable", cf_mid: "Needs a small change", cf_bad: "The room is not comfortable", cf_sensors: "Some sensors are offline",
     tip_cold: "It is colder than ideal; warm the room a little.", tip_warm: "It is warmer than ideal; cool the room or use lighter clothes.",
     tip_dry: "The air is dry; try a humidifier.", tip_humid: "Humidity is high; air the room.", tip_sensors: "Some sensors are offline.",
-    cf_text_ok: "Temperature and humidity are in the right range.", cf_text_na: "Room comfort cannot be checked right now.",
+    cf_text_ok: "Temperature and humidity are in the right range.", cf_text_ok2: "All sensors are in the right range.", cf_text_na: "Room comfort cannot be checked right now.",
     pick_light: "Pick the light in the app settings", light_on: "On · ", light_off: "Off",
     spk_off: "Speaker offline", now: "Now playing: ", stopped: "Stopped",
     love: "Days of love: ", skills: "🌱 Skills most children have by ",
@@ -909,6 +909,12 @@ function renderHero() {
   $("love").textContent = t("love") + a.total + " 💗";
 }
 
+/* the room sensors the user has (any may be left out) */
+var ROOM_SENSORS = ["temp", "hum", "co2", "noise", "lux"];
+function anySensor() {
+  for (var i = 0; i < ROOM_SENSORS.length; i++) if (CONFIG[ROOM_SENSORS[i]]) return true;
+  return false;
+}
 function renderComfort() {
   var tv = num(CONFIG.temp), h = num(CONFIG.hum), tips = [], level = 0;
   function check(v, min, max, slack, low, high) {
@@ -921,14 +927,16 @@ function renderComfort() {
   check(num(CONFIG.co2), 0, CONFIG.co2Max, 500, "", "tip_co2");
   check(num(CONFIG.noise), 0, CONFIG.noiseMax, 10, "", "tip_noise");
   if (sleepTime()) check(num(CONFIG.lux), 0, CONFIG.luxNightMax, 40, "", "tip_bright");
-  var missing = tv === null || h === null;
+  /* rated from the sensors that are set; "offline" only when one of them gives no value */
+  var missing = false;
+  for (var i = 0; i < ROOM_SENSORS.length; i++) if (CONFIG[ROOM_SENSORS[i]] && num(CONFIG[ROOM_SENSORS[i]]) === null) missing = true;
   var view = [["😊", "cf_ok", "#DDF5E6", "#1F6B43"], ["🙂", "cf_mid", "#FFF0CC", "#7A5200"],
               ["😟", "cf_bad", "#FFD9DE", "#9B1C38"]][level];
   if (missing && level === 0) view = ["🔌", "cf_sensors", "#EFE7F5", "#5B3B78"];
   else if (missing) tips.push(t("tip_sensors"));
   $("cfIco").textContent = view[0]; $("cfIco").style.background = view[2];
   $("cfTitle").textContent = t(view[1]); $("cfTitle").style.color = view[3];
-  $("cfText").textContent = tips.length ? tips.join(" ") : missing ? t("cf_text_na") : t("cf_text_ok");
+  $("cfText").textContent = tips.length ? tips.join(" ") : missing ? t("cf_text_na") : t(CONFIG.temp && CONFIG.hum && !CONFIG.co2 && !CONFIG.noise && !CONFIG.lux ? "cf_text_ok" : "cf_text_ok2");
 }
 
 /* bedtime: the app's night mode, else the night hours of the config */
@@ -1620,7 +1628,8 @@ function isShown(k) {
   if (k === "extras") return !!(CONFIG.extras && CONFIG.extras.length > 0);
   if (k === "care") return careReady();
   if (k === "vaccines") return !!CONFIG.vaccines;   /* always, with a note when HA or the list is missing */
-  if (k === "co2" || k === "noise" || k === "lux") return !!CONFIG[k];
+  if (k === "temp" || k === "hum" || k === "co2" || k === "noise" || k === "lux") return !!CONFIG[k];
+  if (k === "comfort") return anySensor();
   return true;
 }
 
@@ -1632,6 +1641,7 @@ function applyVisibility() {
     else if (el.className.indexOf("hide") < 0) el.className += " hide";
   }
   $("tiles2").style.display = isShown("co2") || isShown("noise") || isShown("lux") ? "" : "none";
+  $("el-temp").parentNode.style.display = isShown("temp") || isShown("hum") ? "" : "none";
   var cols = { col1: ["hero", "comfort", "temp", "hum", "co2", "noise", "lux"], col2: ["clock", "light", "care", "extras"], col3: ["sounds", "vaccines"], rowB: ["growth"] };
   for (var c in cols) {
     var any = false;
@@ -1797,7 +1807,7 @@ function init() {
   if (APP && APP.getConfig) {
     try {
       var c = JSON.parse(APP.getConfig());
-      for (var k in c) if (c[k] !== "" && c[k] !== null && c[k] !== undefined) CONFIG[k] = c[k];
+      for (var k in c) if (c[k] !== "" && c[k] !== null && c[k] !== undefined) CONFIG[k] = c[k] === "none" ? "" : c[k];
     } catch (e) {}
   }
   var q = /[?&]lang=(ar|en)/.exec(location.search);

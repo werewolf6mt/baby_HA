@@ -737,7 +737,8 @@ public class LoginActivity extends Activity {
 
     private void showEntity(Button b, String role) {
         String id = Prefs.entity(this, role);
-        b.setText(id.length() == 0 ? tr("— لم يُختر بعد —", "— not chosen yet —") : id);
+        b.setText(id.length() == 0 ? tr("— لم يُختر بعد —", "— not chosen yet —")
+                : Prefs.NONE.equals(id) ? tr("— بدون (البطاقة مخفية) —", "— None (card hidden) —") : id);
     }
 
     private void pickEntity(final String[] role, final Button b) {
@@ -804,7 +805,7 @@ public class LoginActivity extends Activity {
                 .setItems(labels.toArray(new String[0]), new DialogInterface.OnClickListener() {
                     public void onClick(DialogInterface d, int which) {
                         if (which == 0) { typeEntity(role, b); return; }
-                        if (optional && which == 1) { chooseEntity(role[0], "", b); return; }
+                        if (optional && which == 1) { chooseEntity(role[0], "light".equals(role[0]) ? "" : Prefs.NONE, b); return; }
                         chooseEntity(role[0], items.get(which - skip)[0], b);
                     }
                 })

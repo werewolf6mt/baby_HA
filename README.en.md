@@ -197,7 +197,7 @@ Open the **غرفة طفلي** app (its icon name is Arabic, "Baby's Room"), and
 | 👋 Hello | Tap **Start**. |
 | 🏠 Home Assistant | The URL `http://homeassistant.local:8123`, the user `baby-panel` and its password, and the device name `Baby Room` (this name gives the ids `media_player.baby_room_speaker` and the rest). Tap **Sign in**; you can't continue until it succeeds. |
 | 🎀 Baby | The baby's name (optional; empty = "My baby") and date of birth, and the **app password** you choose yourself (at least 4 characters): it protects the settings and signs you in to the web page. |
-| 🌡️ Entities | Tap temperature, humidity and light to get a list of Home Assistant entities with a search box. Ids with baby, nursery or bedroom come first. The light has a "None" option. |
+| 🌡️ Entities | Tap temperature, humidity and light to get a list of Home Assistant entities with a search box. Ids with baby, nursery or bedroom come first. The light and the sensors have a "None" option that hides their card; room comfort is rated from the sensors you have. |
 | 🖼️ Screen | What shows on the panel, the screensaver and its delay, and waking when the phone is picked up. |
 | 🔋 Battery | The **Stop battery optimization** button (then **Allow**), and the indicator turns green. Then turn off power saving by hand, e.g. **Smart Manager > Battery > App power saving > غرفة طفلي: Disabled**. |
 | 🔌 ESPHome | Add the phone in Home Assistant (step 5 below). The indicator turns green when HA connects to the phone. You can skip it. |

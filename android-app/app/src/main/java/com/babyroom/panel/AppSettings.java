@@ -137,7 +137,7 @@ final class AppSettings {
                     for (String[] r : Prefs.ROLES) {
                         if (!en.has(r[0])) continue;
                         String id = en.getString(r[0]).trim();
-                        if (id.length() > 0 && !id.matches("[a-z_]+\\.[a-z0-9_]+")) return Prefs.tr(c, "معرّف غير صحيح: ", "Not a valid entity id: ") + id;
+                        if (id.length() > 0 && !Prefs.NONE.equals(id) && !id.matches("[a-z_]+\\.[a-z0-9_]+")) return Prefs.tr(c, "معرّف غير صحيح: ", "Not a valid entity id: ") + id;
                         Prefs.setEntity(c, r[0], id);
                     }
                     reloadPanel();
