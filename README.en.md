@@ -18,8 +18,8 @@ What it does:
   - The phone remembers the last sound. The play button in HA brings it back.
   - ⚠️ Uninstalling the app deletes the sound files with it.
 - **👂 Cry detector** (off until you turn it on):
-  - The phone's microphone listens to the room, and the app recognizes crying by its pitch (a sound with a clear pitch between 250 and 700 Hz that comes in bursts).
-  - White noise, rain, waves and shushing are not counted as crying. In testing it detected crying after about 2 seconds, even under noise louder than the cry, with no false alarms in 10 minutes of each noise sound.
+  - The phone's microphone listens to the room, and the app recognizes crying by its pitch: a high sound (330 Hz or more, above grown-ups' speech) that comes as long cries, half a second or more, on a steady pitch.
+  - White noise, rain, waves, shushing and talking are not counted as crying. Crying is only reported once it has gone on for 10 seconds, so a short squeal or laugh does not raise an alarm. In testing the alert came about 14 seconds after the crying started, even under noise louder than the cry.
   - **Privacy:** the sound is analysed in the phone's memory 100 milliseconds at a time, then discarded. It is never recorded, saved or sent. HA only gets "crying / not crying" and a sound level.
   - The panel shows a **"😢 Crying now"** badge, and HA sends you an alert (an automation in the package; see [Crying alerts](#crying-alerts)).
   - **Auto-soothe** (optional): when the baby cries, the last sleep sound plays for 30 minutes, if no sound is already playing.

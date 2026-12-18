@@ -147,6 +147,7 @@ final class CryDetector {
         private double floor = 30;
         private int frameNo;
         private final boolean[] cry = new boolean[200];      // last 20 s: frame was loud and voiced
+        private final int[] lagAt = new int[200];            // and its pitch (autocorrelation lag)
         private int cryPos;
         private boolean crying;
 
@@ -166,6 +167,7 @@ final class CryDetector {
             if (paused) {
                 record(false);
                 crying = false;
+                pending = -1;
                 return false;
             }
             if (ignoreFrames > 0) {
@@ -187,35 +189,52 @@ final class CryDetector {
             boolean c = strict
                     ? level > floor + above + 6 && voicing > 0.6
                     : (level > floor + above && voicing > 0.5) || (level > floor + Math.max(2, above / 3) && voicing > 0.45);
+            lastVoiced = c;
+            lagAt[cryPos] = c ? lastLag : 0;
             record(c);
 
             int last6 = count(60);
             int need = 20 - sens;                             // frames of crying in the last 6 s: 19 .. 10
-            // the first 5 s only learn the room's background; then two long cries (0.5 s or more)
-            // in the last 10 s: talking is a chain of short syllables, a door or a toy is one short sound
-            if (!crying && histN >= WARMUP && last6 >= need && longRuns(100, LONG) >= 2) crying = true;
+            // the first 5 s only learn the room's background; then three long cries (0.5 s or more, each
+            // on one steady pitch) in the last 10 s: talking is short syllables whose pitch jumps,
+            // a door or a toy is one short sound
+            // ... and it goes on: crying is told only after 10 s more of it (a squeal, a laugh or a call
+            // stops within a few seconds; a baby who cries keeps crying)
+            if (!crying) {
+                if (pending < 0) {
+                    if (histN >= WARMUP && last6 >= need && longRuns(100, LONG) >= 3) pending = 0;
+                } else if (longRuns(50, LONG) == 0) {
+                    pending = -1;                                // 5 s without a cry: it was something else
+                } else if (++pending >= CONFIRM && longRuns(100, LONG) >= 3) {
+                    crying = true;
+                    pending = -1;
+                }
+            }
             else if (crying && count(200) <= 3) crying = false;
             return crying;
         }
 
         /**
-         * How clearly the whole frame is one voice: the pitch (250-700 Hz, normalised autocorrelation)
-         * of five 32 ms pieces; the 4th best of them, and only if those four agree on the pitch.
-         * So a frame with a pause in it (between two syllables) or a passing click is not voiced.
+         * How clearly the whole frame is one baby's voice. The true pitch of five 32 ms pieces is found
+         * by normalised autocorrelation over 140-730 Hz (the shortest period that is nearly as strong as
+         * the best, so not an octave); a piece counts only if that pitch is 330 Hz or higher: grown-ups
+         * speak lower (the band filter removes their fundamental, which would make them look an octave
+         * higher if only high pitches were searched). The result is the 4th best piece, and only if the
+         * four agree on the pitch; pieces that are mostly a pause do not count.
          */
         private double pitchStrength() {
-            int win = 512, minLag = RATE / 700, maxLag = RATE / 250, nw = 0;
+            int win = 512, minLag = RATE / 730, maxLag = RATE / 140, cryLag = RATE / 330, nw = 0;
             double all = 0;
             for (int i = 0; i < FRAME; i++) all += band[i] * band[i];
             double perSample = all / FRAME;
-            double[] rs = new double[8];
+            double[] rs = new double[8], r = new double[maxLag + 1];
             int[] lags = new int[8];
-            for (int start = 0; start + win + maxLag <= FRAME; start += 256) {
+            for (int start = 0; start + win + maxLag <= FRAME; start += 240) {
                 double e0 = 0, best = 0;
                 int bestLag = 0;
                 for (int i = start; i < start + win; i++) e0 += band[i] * band[i];
-                // a piece that is mostly the pause between two sounds does not count
                 if (e0 > 1e-12 && e0 / win > 0.35 * perSample) {
+                    double top = 0;
                     for (int lag = minLag; lag <= maxLag; lag++) {
                         double c = 0, e1 = 0;
                         for (int i = start; i < start + win; i++) {
@@ -223,10 +242,14 @@ final class CryDetector {
                             c += band[i] * y;
                             e1 += y * y;
                         }
-                        if (e1 <= 1e-12) continue;
-                        double r = c / Math.sqrt(e0 * e1);
-                        if (r > best) { best = r; bestLag = lag; }
+                        r[lag] = e1 <= 1e-12 ? 0 : c / Math.sqrt(e0 * e1);
+                        if (r[lag] > top) top = r[lag];
                     }
+                    // the shortest period nearly as strong as the best one (at a local peak)
+                    for (int lag = minLag + 1; lag < maxLag; lag++) {
+                        if (r[lag] >= 0.9 * top && r[lag] >= r[lag - 1] && r[lag] >= r[lag + 1]) { best = r[lag]; bestLag = lag; break; }
+                    }
+                    if (bestLag > cryLag) best = 0;   // lower than 330 Hz: not a baby
                 }
                 rs[nw] = best; lags[nw] = bestLag; nw++;
             }
@@ -243,7 +266,8 @@ final class CryDetector {
             for (int i = 0; i < use; i++) l[i] = lags[idx[i]];
             Arrays.sort(l);
             double mid = l[use / 2];
-            for (int v : l) if (Math.abs(v - mid) > 0.15 * mid) return 0;   // the pieces disagree: not one voice
+            lastLag = (int) mid;
+            for (int v : l) if (v == 0 || Math.abs(v - mid) > 0.15 * mid) return 0;   // the pieces disagree: not one voice
             return rs[idx[use - 1]];
         }
 
@@ -257,12 +281,22 @@ final class CryDetector {
 
         static final int WARMUP = 50;   // frames (5 s)
         static final int LONG = 5;      // frames (0.5 s): a cry, not a syllable
+        static final int CONFIRM = 100; // frames (10 s) the crying must go on before it is told
+        private int pending = -1;       // frames since it first sounded like crying; -1 = not now
 
-        /** Unbroken bursts of at least minLen frames in the last frames (syllables of talk are shorter). */
+        /**
+         * Unbroken bursts of at least minLen frames in the last frames, each on one pitch: the pitch
+         * may glide (as a cry rises and falls) but not jump by more than a fifth from frame to frame.
+         * Syllables of talk are shorter, and talk and music change pitch in jumps.
+         */
         private int longRuns(int frames, int minLen) {
-            int n = 0, len = 0;
+            int n = 0, len = 0, prev = 0;
             for (int k = frames; k >= 1; k--) {
-                if (cry[(cryPos - k + cry.length) % cry.length]) len++;
+                int at = (cryPos - k + cry.length) % cry.length;
+                int lag = lagAt[at];
+                boolean on = cry[at];
+                if (on && len > 0 && Math.abs(lag - prev) > 0.2 * prev) { if (len >= minLen) n++; len = 0; }
+                if (on) { len++; prev = lag; }
                 else { if (len >= minLen) n++; len = 0; }
             }
             if (len >= minLen) n++;
@@ -270,5 +304,7 @@ final class CryDetector {
         }
 
         boolean crying() { return crying; }
+        private boolean lastVoiced;
+        private int lastLag;
     }
 }
