@@ -451,10 +451,11 @@
         <div class="ico s" style="background:#FFF0D6">🍼</div>
         <div class="grow b" style="font-size:14px" data-t="care_title"></div>
       </div>
-      <div class="care">
+      <div class="care" id="careChips">
         <div class="chip tapable" id="cFeed" data-c="feed"></div>
         <div class="chip tapable" id="cDiaper" data-c="diaper"></div>
       </div>
+      <div class="vx-hint" id="careNote" style="display:none"></div>
     </div>
     <div class="card hide" id="el-extras">
       <div class="row">
@@ -761,6 +762,7 @@ function setConn(ok) {
   if (ok) offSince = 0; else if (!offSince) offSince = Date.now();
   showHaOff();
   if (vaxItems === null) renderVax();
+  if (!careReady()) renderCare();
 }
 /* after 10 s without Home Assistant (not at once: the first connection takes a moment) */
 function showHaOff() {
@@ -785,6 +787,9 @@ var I18N = {
     vx_nodate: "بلا تاريخ", vx_birth: "عند الولادة", vx_given: "أُعطي ✓",
     vx_nolist: "لا توجد قائمة لقاحات في Home Assistant بعد. اضغط الزر لإنشائها، ثم اختر جدول تركيا أو منظمة الصحة.",
     vx_nolist_web: "لا توجد قائمة لقاحات في Home Assistant. أضف تكامل Local To-do باسم Baby Vaccines.",
+    care_offline: "يُقرأ سجل الرضاعة والحفاض من Home Assistant، والجهاز غير متصل به الآن. تأكد أنه على نفس شبكة الواي فاي.",
+    care_missing: "لم يُعثر على سجل الرضاعة والحفاض في Home Assistant. أضف الحزمة baby_room.yaml (مجلد packages) ثم أعد تشغيل Home Assistant.",
+    care_loading: "جارٍ قراءة السجل…",
     vx_offline: "تُقرأ اللقاحات من Home Assistant، والجهاز غير متصل به الآن. تأكد أنه على نفس شبكة الواي فاي.", vx_loading: "جارٍ قراءة اللقاحات…",
     vx_make: "➕ إنشاء قائمة اللقاحات", vx_making: "⏳ جارٍ الإنشاء…", vx_make_err: "تعذّر إنشاء القائمة",
     vx_empty: "القائمة فارغة. اضغط هنا واختر جدولاً: تركيا أو منظمة الصحة العالمية، أو أضفها يدوياً.",
@@ -829,6 +834,9 @@ var I18N = {
     vx_nodate: "No date", vx_birth: "At birth", vx_given: "Given ✓",
     vx_nolist: "There is no vaccine list in Home Assistant yet. Tap the button to create it, then pick the Türkiye or WHO schedule.",
     vx_nolist_web: "There is no vaccine list in Home Assistant. Add the Local To-do integration named Baby Vaccines.",
+    care_offline: "The feeding and diaper log is read from Home Assistant, and this device is not connected to it now. Check that it is on the same Wi-Fi.",
+    care_missing: "No feeding and diaper log found in Home Assistant. Add the baby_room.yaml package (packages folder), then restart Home Assistant.",
+    care_loading: "Reading the log…",
     vx_offline: "The vaccines are read from Home Assistant, and this device is not connected to it now. Check that it is on the same Wi-Fi.", vx_loading: "Reading the vaccines…",
     vx_make: "➕ Create the vaccine list", vx_making: "⏳ Creating…", vx_make_err: "Could not create the list",
     vx_empty: "The list is empty. Tap here and pick a schedule: Türkiye or the WHO, or add them yourself.",
@@ -1296,7 +1304,13 @@ function careChip(kind, icon, lastId, countId) {
 function renderCare() {
   var ready = careReady();
   if (ready !== careWasReady) { careWasReady = ready; applyVisibility(); }
-  if (!ready) return;
+  /* not ready: say why instead of hiding the card */
+  $("careChips").style.display = ready ? "" : "none";
+  $("careNote").style.display = ready ? "none" : "";
+  if (!ready) {
+    $("careNote").textContent = t(!connected ? "care_offline" : statesIn ? "care_missing" : "care_loading");
+    return;
+  }
   careChip("feed", "🍼", CONFIG.feedLast, CONFIG.feedCount);
   careChip("diaper", "🧷", CONFIG.diaperLast, CONFIG.diaperCount);
 }
@@ -1626,7 +1640,7 @@ function careReady() { return !!(states[CONFIG.feedLast] || states[CONFIG.diaper
 function isShown(k) {
   if (CONFIG.show[k] === false) return false;
   if (k === "extras") return !!(CONFIG.extras && CONFIG.extras.length > 0);
-  if (k === "care") return careReady();
+  if (k === "care") return !!(CONFIG.feedLast || CONFIG.diaperLast);   /* always, with a note when HA or its helpers are missing */
   if (k === "vaccines") return !!CONFIG.vaccines;   /* always, with a note when HA or the list is missing */
   if (k === "temp" || k === "hum" || k === "co2" || k === "noise" || k === "lux") return !!CONFIG[k];
   if (k === "comfort") return anySensor();
