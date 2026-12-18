@@ -70,6 +70,18 @@ The web settings page:
 
 ![](screenshots/en/web-settings.png)
 
+The app's settings on the tablet (behind the app password: long-press the top-left corner, or tap the clock 5 times). Sections on the left, the chosen section's settings on the right:
+
+| What shows on the screen | Screensaver and date format |
+|---|---|
+| ![](screenshots/en/settings-screen.png) | ![](screenshots/en/settings-saver.png) |
+| **Choosing the date format** | **Cry detector** |
+| ![](screenshots/en/settings-date.png) | ![](screenshots/en/settings-cry.png) |
+
+| Language and theme |
+|---|
+| ![](screenshots/en/settings-look.png) |
+
 - **It appears in Home Assistant as an ESPHome device**, discovered automatically and added through the ESPHome integration. It provides these entities:
 
 | Entity | What it does |

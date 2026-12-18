@@ -70,6 +70,18 @@
 
 ![](screenshots/web-settings.png)
 
+إعدادات التطبيق على التابلت (بكلمة سر التطبيق، بضغطة مطوّلة على الزاوية العليا اليسرى أو 5 ضغطات على الساعة). على اليمين الأقسام، وعلى اليسار إعدادات القسم المختار:
+
+| ما يظهر على الشاشة | شاشة التوقف وشكل التاريخ |
+|---|---|
+| ![](screenshots/settings-screen.png) | ![](screenshots/settings-saver.png) |
+| **اختيار شكل التاريخ** | **كاشف البكاء** |
+| ![](screenshots/settings-date.png) | ![](screenshots/settings-cry.png) |
+
+| اللغة والثيم |
+|---|
+| ![](screenshots/settings-look.png) |
+
 - **يظهر في Home Assistant كجهاز ESPHome**، يُكتشف تلقائياً ويُضاف من تكامل ESPHome. يعطي هذه الكيانات:
 
 | الكيان | العمل |
