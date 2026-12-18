@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Light, rounded dialogs for the settings screen (the app's old theme drew black, grey ones) -->
+    <style name="BabyDialog" parent="android:Theme.Material.Light.Dialog.Alert">
+        <item name="android:colorAccent">#9C4F73</item>
+        <item name="android:textColorPrimary">#3D2A35</item>
+    </style>
+</resources>

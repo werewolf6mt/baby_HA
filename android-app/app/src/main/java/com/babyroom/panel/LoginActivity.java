@@ -92,6 +92,7 @@ public class LoginActivity extends Activity {
     private LinearLayout navList;
     private FrameLayout pane;
     private ScrollView paneScroll;
+    private int navWidth;
     private TextView paneTitle;
 
     /** Sections on the left, the chosen one on the right, each in white cards (like a tablet settings app). */
@@ -144,7 +145,8 @@ public class LoginActivity extends Activity {
         ScrollView navScroll = new ScrollView(this);
         navScroll.addView(nav);
         int w = getResources().getDisplayMetrics().widthPixels;
-        root.addView(navScroll, new LinearLayout.LayoutParams(Math.max(dp(210), Math.min(dp(340), w * 32 / 100)), -1));
+        navWidth = Math.max(dp(210), Math.min(dp(340), w * 32 / 100));
+        root.addView(navScroll, new LinearLayout.LayoutParams(navWidth, -1));
 
         // ---- right: the section's title, a message line, its cards
         LinearLayout right = new LinearLayout(this);
@@ -266,7 +268,8 @@ public class LoginActivity extends Activity {
     private void showSection(int i) {
         selSection = i;
         pane.removeAllViews();
-        pane.addView(secViews.get(i));
+        int avail = getResources().getDisplayMetrics().widthPixels - navWidth - dp(26);
+        pane.addView(secViews.get(i), new FrameLayout.LayoutParams(Math.min(avail, dp(600)), -2, Gravity.START));
         paneTitle.setText(secTitles.get(i));
         status.setText("");
         for (int k = 0; k < navItems.size(); k++)
@@ -371,7 +374,7 @@ public class LoginActivity extends Activity {
         final EditText e = new EditText(this);
         e.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD);
         e.setHint(tr("كلمة سر التطبيق", "App password"));
-        new AlertDialog.Builder(this)
+        new AlertDialog.Builder(this, R.style.BabyDialog)
                 .setTitle(tr("إعدادات غرفة طفلي", "Baby's Room settings"))
                 .setMessage(tr("نسيت كلمة السر؟ أطفئ switch.baby_room_kiosk_lock من Home Assistant، فتُفتح الإعدادات مرة واحدة بلا كلمة سر.",
                         "Forgot the password? Turn off switch.baby_room_kiosk_lock in Home Assistant; the settings then open once without it."))
@@ -438,7 +441,7 @@ public class LoginActivity extends Activity {
         }
         button(l, tr("إلغاء وضع المالك نهائياً (يرجع الهاتف عادياً)", "Remove device owner for good (the phone becomes normal)"), new View.OnClickListener() {
             public void onClick(View v) {
-                new AlertDialog.Builder(LoginActivity.this)
+                new AlertDialog.Builder(LoginActivity.this, R.style.BabyDialog)
                         .setMessage(tr("سيتوقف القفل، ويمكن حذف التطبيق. لإعادته يلزم أمر الحاسوب مرة أخرى. متابعة؟", "The lock stops and the app can be uninstalled. Turning it back on needs the computer command again. Continue?"))
                         .setPositiveButton(tr("نعم، ألغِه", "Yes, remove it"), new DialogInterface.OnClickListener() {
                             public void onClick(DialogInterface d, int w) {
@@ -464,7 +467,7 @@ public class LoginActivity extends Activity {
         box.setPadding(dp(16), dp(8), dp(16), 0);
         box.addView(a);
         box.addView(b);
-        new AlertDialog.Builder(this)
+        new AlertDialog.Builder(this, R.style.BabyDialog)
                 .setTitle(tr("كلمة سر التطبيق", "App password"))
                 .setMessage(tr("تحمي إعدادات الهاتف، وتدخل بها إلى صفحة الإعدادات على الويب. اخترها بنفسك واحفظها.",
                         "It protects the phone's settings and signs you in to the web settings page. Choose it yourself and keep it."))
@@ -538,14 +541,15 @@ public class LoginActivity extends Activity {
         } else {
             text(l, tr("اضغط على أي زر لاختيار الكيان من قائمة Home Assistant. التغيير يظهر على اللوحة فوراً.", "Tap a button to pick the entity from Home Assistant. The panel changes at once."), 13).setTextColor(MUTED);
             for (final String[] role : Prefs.ROLES) {
-                text(l, roleLabel(role), 15).setTextColor(MUTED);
-                final Button b = newButton();
-                b.setAllCaps(false);
-                showEntity(b, role[0]);
-                b.setOnClickListener(new View.OnClickListener() {
-                    public void onClick(View v) { pickEntity(role, b); }
+                final TextView[] b = new TextView[1];
+                b[0] = valueRow(l, roleLabel(role), new View.OnClickListener() {
+                    public void onClick(View v) { pickEntity(role, b[0]); }
                 });
-                l.addView(b, new LinearLayout.LayoutParams(-1, -2));
+                b[0].setSingleLine(true);
+                b[0].setEllipsize(android.text.TextUtils.TruncateAt.MIDDLE);
+                b[0].setMaxWidth(dp(300));
+                if (Build.VERSION.SDK_INT >= 17) b[0].setTextDirection(View.TEXT_DIRECTION_LTR);
+                showEntity(b[0], role[0]);
             }
         }
         babyName = field(l, tr("اسم الطفل (يظهر في البطاقة)", "Baby's name (shown on the card)"), Prefs.babyName(this), InputType.TYPE_TEXT_VARIATION_NORMAL);
@@ -635,7 +639,7 @@ public class LoginActivity extends Activity {
         android.widget.ListView lv = new android.widget.ListView(this);
         lv.setAdapter(ad);
         box.addView(lv, new LinearLayout.LayoutParams(-1, dp(300)));
-        final AlertDialog dlg = new AlertDialog.Builder(this)
+        final AlertDialog dlg = new AlertDialog.Builder(this, R.style.BabyDialog)
                 .setTitle(tr("إضافة كيان للوحة", "Add an entity to the panel"))
                 .setView(box)
                 .setNegativeButton(tr("إلغاء", "Cancel"), null)
@@ -660,7 +664,7 @@ public class LoginActivity extends Activity {
         in.setHint("switch.fan");
         in.setSingleLine(true);
         in.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);
-        new AlertDialog.Builder(this)
+        new AlertDialog.Builder(this, R.style.BabyDialog)
                 .setTitle(tr("معرّف الكيان", "Entity id"))
                 .setView(in)
                 .setPositiveButton(tr("التالي", "Next"), new DialogInterface.OnClickListener() {
@@ -683,7 +687,7 @@ public class LoginActivity extends Activity {
         in.setText(current);
         in.setHint(tr("اتركه فارغاً لاستعمال اسم Home Assistant", "Leave empty to use the Home Assistant name"));
         in.setSingleLine(true);
-        new AlertDialog.Builder(this)
+        new AlertDialog.Builder(this, R.style.BabyDialog)
                 .setTitle(tr("الاسم على اللوحة (اختياري)", "Name on the panel (optional)"))
                 .setMessage(id)
                 .setView(in)
@@ -705,7 +709,7 @@ public class LoginActivity extends Activity {
         String[] opts = idx > 0
                 ? new String[]{tr("تغيير الاسم", "Rename"), tr("حذف من اللوحة", "Remove from the panel"), tr("نقل إلى الأعلى", "Move up")}
                 : new String[]{tr("تغيير الاسم", "Rename"), tr("حذف من اللوحة", "Remove from the panel")};
-        new AlertDialog.Builder(this)
+        new AlertDialog.Builder(this, R.style.BabyDialog)
                 .setTitle(e.optString("id"))
                 .setItems(opts, new DialogInterface.OnClickListener() {
                     public void onClick(DialogInterface d, int which) {
@@ -735,13 +739,13 @@ public class LoginActivity extends Activity {
         recreate();
     }
 
-    private void showEntity(Button b, String role) {
+    private void showEntity(TextView b, String role) {
         String id = Prefs.entity(this, role);
         b.setText(id.length() == 0 ? tr("— لم يُختر بعد —", "— not chosen yet —")
-                : Prefs.NONE.equals(id) ? tr("— بدون (البطاقة مخفية) —", "— None (card hidden) —") : id);
+                : Prefs.NONE.equals(id) ? tr("بدون", "None") : id);
     }
 
-    private void pickEntity(final String[] role, final Button b) {
+    private void pickEntity(final String[] role, final TextView b) {
         b.setEnabled(false);
         b.setText(tr("جارٍ جلب القائمة من Home Assistant…", "Getting the list from Home Assistant…"));
         new Thread(new Runnable() {
@@ -792,7 +796,7 @@ public class LoginActivity extends Activity {
         }).start();
     }
 
-    private void showPicker(final String[] role, final Button b, final List<String[]> items) {
+    private void showPicker(final String[] role, final TextView b, final List<String[]> items) {
         final boolean optional = Prefs.optionalRole(role[0]);
         final List<String> labels = new ArrayList<>();
         labels.add(tr("✎ كتابة المعرّف يدوياً", "✎ Type the entity id"));
@@ -800,7 +804,7 @@ public class LoginActivity extends Activity {
                 : tr("— بدون (إخفاء البطاقة) —", "— None (hide the card) —"));
         for (String[] it : items) labels.add(it[1]);
         final int skip = optional ? 2 : 1;
-        new AlertDialog.Builder(this)
+        new AlertDialog.Builder(this, R.style.BabyDialog)
                 .setTitle(roleLabel(role))
                 .setItems(labels.toArray(new String[0]), new DialogInterface.OnClickListener() {
                     public void onClick(DialogInterface d, int which) {
@@ -813,12 +817,12 @@ public class LoginActivity extends Activity {
                 .show();
     }
 
-    private void typeEntity(final String[] role, final Button b) {
+    private void typeEntity(final String[] role, final TextView b) {
         final EditText e = new EditText(this);
         e.setText(Prefs.entity(this, role[0]));
         e.setSingleLine(true);
         e.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_URI);
-        new AlertDialog.Builder(this)
+        new AlertDialog.Builder(this, R.style.BabyDialog)
                 .setTitle(roleLabel(role))
                 .setView(e)
                 .setPositiveButton(tr("حفظ", "Save"), new DialogInterface.OnClickListener() {
@@ -828,7 +832,7 @@ public class LoginActivity extends Activity {
                 .show();
     }
 
-    private void chooseEntity(String role, String id, Button b) {
+    private void chooseEntity(String role, String id, TextView b) {
         Prefs.setEntity(this, role, id);
         showEntity(b, role);
         status.setText(tr("تم الحفظ ✓", "Saved ✓"));
@@ -880,10 +884,7 @@ public class LoginActivity extends Activity {
         plus.setTag("+");
         minus.setOnClickListener(step);
         plus.setOnClickListener(step);
-        row.addView(plus);
-        row.addView(mins);
-        row.addView(minus);
-        l.addView(row);
+        stepRow(l, row, mins, minus, plus);
         check(l, tr("إظهار اللوحة عند حمل الهاتف أو تحريكه (حتى في وضع الليل)", "Show the panel when the phone is picked up or moved (also at night)"), Prefs.wakeOnPickup(this),
                 new CompoundButton.OnCheckedChangeListener() {
                     public void onCheckedChanged(CompoundButton b, boolean on) { Prefs.setWakeOnPickup(LoginActivity.this, on); layoutChanged(); }
@@ -933,10 +934,7 @@ public class LoginActivity extends Activity {
         plus.setTag("+");
         minus.setOnClickListener(step);
         plus.setOnClickListener(step);
-        row.addView(plus);
-        row.addView(val);
-        row.addView(minus);
-        l.addView(row);
+        stepRow(l, row, val, minus, plus);
         check(l, tr("تهدئة تلقائية: عند البكاء يعمل آخر صوت نوم لمدة 30 دقيقة (إن لم يكن صوت يعمل)",
                 "Auto soothe: when crying starts, play the last sleep sound for 30 minutes (if nothing is playing)"), Prefs.autoSoothe(this),
                 new CompoundButton.OnCheckedChangeListener() {
@@ -997,14 +995,11 @@ public class LoginActivity extends Activity {
     /** Colour theme of the panel, screensavers, web page and this screen. */
     private void themeSettings(LinearLayout l) {
         section(l, tr("الثيم", "Theme"));
-        final Button b = newButton();
-        b.setAllCaps(false);
-        b.setText("🎨 " + Prefs.themeName(this, Prefs.themeIndex(this)) + "  ▾");
-        b.setOnClickListener(new View.OnClickListener() {
+        TextView b = valueRow(l, tr("ألوان التطبيق", "App colours"), new View.OnClickListener() {
             public void onClick(View v) {
                 String[] names = new String[Prefs.THEMES.length];
                 for (int i = 0; i < names.length; i++) names[i] = Prefs.themeName(LoginActivity.this, i);
-                new AlertDialog.Builder(LoginActivity.this)
+                new AlertDialog.Builder(LoginActivity.this, R.style.BabyDialog)
                         .setTitle(tr("ثيم التطبيق", "App theme"))
                         .setSingleChoiceItems(names, Prefs.themeIndex(LoginActivity.this), new DialogInterface.OnClickListener() {
                             public void onClick(DialogInterface d, int which) {
@@ -1019,7 +1014,7 @@ public class LoginActivity extends Activity {
                         .show();
             }
         });
-        l.addView(b, new LinearLayout.LayoutParams(-1, -2));
+        b.setText("🎨 " + Prefs.themeName(this, Prefs.themeIndex(this)) + "  ▾");
     }
 
     /** ESPHome encryption key: shown here to paste in Home Assistant. */
@@ -1105,7 +1100,7 @@ public class LoginActivity extends Activity {
     }
 
     private void confirm(String msg, final Runnable yes) {
-        new AlertDialog.Builder(this).setMessage(msg)
+        new AlertDialog.Builder(this, R.style.BabyDialog).setMessage(msg)
                 .setPositiveButton(tr("متابعة", "Continue"), new DialogInterface.OnClickListener() {
                     public void onClick(DialogInterface d, int w) { yes.run(); }
                 })
@@ -1133,14 +1128,13 @@ public class LoginActivity extends Activity {
 
     /** A button that shows the current value and opens a list to pick another. */
     private void choice(LinearLayout l, final String prefix, final String title, final String[] keys, final String[] names, final Prefs.Getter g) {
-        final Button b = newButton();
+        final TextView[] b = new TextView[1];
         final Runnable show = new Runnable() {
-            public void run() { b.setText(prefix + names[Math.max(0, Prefs.index(keys, g.get()))] + "  ▾"); }
+            public void run() { b[0].setText(names[Math.max(0, Prefs.index(keys, g.get()))] + "  ▾"); }
         };
-        show.run();
-        b.setOnClickListener(new View.OnClickListener() {
+        b[0] = valueRow(l, prefix.replaceAll("[:\\s]+$", ""), new View.OnClickListener() {
             public void onClick(View v) {
-                new AlertDialog.Builder(LoginActivity.this)
+                new AlertDialog.Builder(LoginActivity.this, R.style.BabyDialog)
                         .setTitle(title)
                         .setSingleChoiceItems(names, Math.max(0, Prefs.index(keys, g.get())), new DialogInterface.OnClickListener() {
                             public void onClick(DialogInterface d, int which) {
@@ -1154,26 +1148,22 @@ public class LoginActivity extends Activity {
                         .show();
             }
         });
-        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, -2);
-        lp.topMargin = dp(8);
-        l.addView(b, lp);
+        show.run();
     }
 
     /** Which screensaver design is shown (also a select in Home Assistant). */
     private void saverStyleSettings(LinearLayout l) {
-        final Button b = newButton();
-        b.setAllCaps(false);
+        final TextView[] b = new TextView[1];
         final Runnable show = new Runnable() {
             public void run() {
-                b.setText(tr("التصميم: ", "Design: ") + Prefs.saverName(LoginActivity.this, Prefs.saverIndex(Prefs.saverStyle(LoginActivity.this))) + "  ▾");
+                b[0].setText(Prefs.saverName(LoginActivity.this, Prefs.saverIndex(Prefs.saverStyle(LoginActivity.this))) + "  ▾");
             }
         };
-        show.run();
-        b.setOnClickListener(new View.OnClickListener() {
+        b[0] = valueRow(l, tr("التصميم", "Design"), new View.OnClickListener() {
             public void onClick(View v) {
                 String[] names = new String[Prefs.SAVER_STYLES.length];
                 for (int i = 0; i < names.length; i++) names[i] = Prefs.saverName(LoginActivity.this, i);
-                new AlertDialog.Builder(LoginActivity.this)
+                new AlertDialog.Builder(LoginActivity.this, R.style.BabyDialog)
                         .setTitle(tr("تصميم شاشة التوقف", "Screensaver design"))
                         .setSingleChoiceItems(names, Prefs.saverIndex(Prefs.saverStyle(LoginActivity.this)), new DialogInterface.OnClickListener() {
                             public void onClick(DialogInterface d, int which) {
@@ -1187,7 +1177,7 @@ public class LoginActivity extends Activity {
                         .show();
             }
         });
-        l.addView(b, new LinearLayout.LayoutParams(-1, -2));
+        show.run();
         button(l, tr("معاينة شاشة التوقف الآن", "Preview the screensaver now"), new View.OnClickListener() {
             public void onClick(View v) {
                 startActivity(new Intent(LoginActivity.this, MainActivity.class).putExtra("saver", true)
@@ -1218,24 +1208,120 @@ public class LoginActivity extends Activity {
     private CompoundButton check(LinearLayout l, String label, boolean on, CompoundButton.OnCheckedChangeListener cl) {
         LinearLayout row = new LinearLayout(this);
         row.setGravity(Gravity.CENTER_VERTICAL);
-        row.setPadding(0, dp(8), 0, dp(8));
+        row.setMinimumHeight(dp(54));
+        row.setPadding(0, dp(6), 0, dp(6));
+        TextView t = new TextView(this);
+        t.setText(label);
+        t.setTextColor(INK);
+        t.setTextSize(16);
+        t.setPadding(0, 0, 0, 0);
+        row.addView(t, new LinearLayout.LayoutParams(0, -2, 1));
+        final Switch c = new Switch(this);
+        c.setChecked(on);
+        styleSwitch(c);
+        c.setOnCheckedChangeListener(cl);
+        LinearLayout.LayoutParams sl = new LinearLayout.LayoutParams(-2, -2);
+        sl.setMarginStart(dp(16));
+        row.addView(c, sl);
+        row.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) { c.toggle(); }
+        });
+        divider(l);
+        row.setTag("row");
+        l.addView(row);
+        return c;
+    }
+
+    /** A setting row: its name on one side, the current value (tap to change) on the other. @return the value text. */
+    private TextView valueRow(LinearLayout l, String label, View.OnClickListener cl) {
+        LinearLayout row = new LinearLayout(this);
+        row.setGravity(Gravity.CENTER_VERTICAL);
+        row.setMinimumHeight(dp(54));
+        row.setPadding(0, dp(6), 0, dp(6));
         TextView t = new TextView(this);
         t.setText(label);
         t.setTextColor(INK);
         t.setTextSize(16);
         row.addView(t, new LinearLayout.LayoutParams(0, -2, 1));
-        final Switch c = new Switch(this);
-        c.setChecked(on);
-        int[][] st = {{android.R.attr.state_checked}, {}};
-        c.setThumbTintList(new ColorStateList(st, new int[]{TITLE, Color.rgb(0xF4, 0xF1, 0xF3)}));
-        c.setTrackTintList(new ColorStateList(st, new int[]{withAlpha(TITLE, 0x88), withAlpha(MUTED, 0x66)}));
-        c.setOnCheckedChangeListener(cl);
-        row.addView(c);
-        row.setOnClickListener(new View.OnClickListener() {
-            public void onClick(View v) { c.toggle(); }
-        });
+        TextView v = new TextView(this);
+        v.setTextColor(TITLE);
+        v.setTextSize(15);
+        v.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
+        v.setPadding(dp(14), dp(8), dp(14), dp(8));
+        v.setBackground(round(withAlpha(TITLE, 0x18), dp(12)));
+        LinearLayout.LayoutParams vl = new LinearLayout.LayoutParams(-2, -2);
+        vl.setMarginStart(dp(16));
+        row.addView(v, vl);
+        row.setOnClickListener(cl);
+        divider(l);
+        row.setTag("row");
         l.addView(row);
-        return c;
+        return v;
+    }
+
+    /** A row with a label (that shows the value) and − / + buttons at its end. */
+    private void stepRow(LinearLayout l, LinearLayout row, TextView label, Button minus, Button plus) {
+        row.removeAllViews();
+        row.setGravity(Gravity.CENTER_VERTICAL);
+        row.setMinimumHeight(dp(54));
+        row.setPadding(0, dp(6), 0, dp(6));
+        label.setPadding(0, 0, 0, 0);
+        row.addView(label, new LinearLayout.LayoutParams(0, -2, 1));
+        for (Button b : new Button[]{minus, plus}) {
+            b.setTextSize(20);
+            b.setPadding(0, 0, 0, 0);
+            b.setBackground(round(withAlpha(TITLE, 0x18), dp(22)));
+            b.setTextColor(TITLE);
+            LinearLayout.LayoutParams bl = new LinearLayout.LayoutParams(dp(44), dp(44));
+            bl.setMarginStart(dp(10));
+            row.addView(b, bl);
+        }
+        divider(l);
+        row.setTag("row");
+        l.addView(row);
+    }
+
+    /** A thin line between two setting rows (none above the first row after a heading). */
+    private void divider(LinearLayout l) {
+        if (l.getChildCount() == 0) return;
+        if (!"row".equals(l.getChildAt(l.getChildCount() - 1).getTag())) return;
+        View d = new View(this);
+        d.setBackgroundColor(withAlpha(MUTED, 0x2A));
+        l.addView(d, new LinearLayout.LayoutParams(-1, Math.max(1, dp(1) / 2)));
+    }
+
+    /** The same rounded switch on every Android version (the old theme drew only the word ON / OFF). */
+    private void styleSwitch(Switch c) {
+        c.setShowText(false);
+        c.setTextOn("");
+        c.setTextOff("");
+        int off = Color.rgb(0xCF, 0xC6, 0xCC);
+        int[][] st = {{android.R.attr.state_checked}, {}};
+        android.graphics.drawable.StateListDrawable track = new android.graphics.drawable.StateListDrawable();
+        track.addState(st[0], pill(TITLE, 0, 0));
+        track.addState(st[1], pill(off, 0, 0));
+        android.graphics.drawable.StateListDrawable thumb = new android.graphics.drawable.StateListDrawable();
+        thumb.addState(st[0], knob(TITLE));
+        thumb.addState(st[1], knob(off));
+        c.setTrackDrawable(track);
+        c.setThumbDrawable(thumb);
+        c.setSwitchMinWidth(dp(54));
+        c.setThumbTextPadding(0);
+    }
+    private GradientDrawable pill(int color, int w, int h) {
+        GradientDrawable g = new GradientDrawable();
+        g.setColor(color);
+        g.setCornerRadius(dp(15));
+        g.setSize(dp(54), dp(30));
+        return g;
+    }
+    private GradientDrawable knob(int ring) {
+        GradientDrawable g = new GradientDrawable();
+        g.setShape(GradientDrawable.OVAL);
+        g.setColor(Color.WHITE);
+        g.setStroke(dp(3), ring);
+        g.setSize(dp(30), dp(30));
+        return g;
     }
 
     private final Runnable refreshInfo = new Runnable() {
