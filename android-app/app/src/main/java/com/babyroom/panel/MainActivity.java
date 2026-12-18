@@ -39,6 +39,7 @@ public class MainActivity extends Activity implements RoomService.Ui {
         RoomService.start(this);
         origin = Prefs.origin(Prefs.baseUrl(this));
         pendingSaver = getIntent() != null && getIntent().getBooleanExtra("saver", false);
+        pendingPreview = pendingSaver && getIntent().getBooleanExtra("preview", false);
 
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON
                 | WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED
@@ -71,7 +72,7 @@ public class MainActivity extends Activity implements RoomService.Ui {
 
             @Override
             public void onPageFinished(WebView v, String url) {
-                if (pendingSaver) { pendingSaver = false; h.postDelayed(new Runnable() { public void run() { showScreensaver(); } }, 1500); }
+                if (pendingSaver) { pendingSaver = false; h.postDelayed(new Runnable() { public void run() { showScreensaver(pendingPreview); } }, 1500); }
             }
 
             @SuppressWarnings("deprecation")
@@ -253,19 +254,22 @@ public class MainActivity extends Activity implements RoomService.Ui {
     protected void onNewIntent(Intent intent) {
         super.onNewIntent(intent);
         if (intent.getBooleanExtra("wake", false)) wake();
-        if (intent.getBooleanExtra("saver", false)) showScreensaver();
+        if (intent.getBooleanExtra("saver", false)) showScreensaver(intent.getBooleanExtra("preview", false));
     }
 
     /** Set when Home Assistant asked to show the screensaver before the page had loaded. */
-    private boolean pendingSaver;
+    private boolean pendingSaver, pendingPreview;
 
     /** "Show Screensaver" from Home Assistant or the settings: show it now with the chosen style. */
     @Override
-    public void showScreensaver() {
+    public void showScreensaver() { showScreensaver(false); }
+
+    /** preview: opened from the settings, and a tap on it goes back there. */
+    private void showScreensaver(final boolean preview) {
         h.post(new Runnable() {
             public void run() {
                 if (Prefs.night(MainActivity.this)) peekFromNight();
-                js("window.roomShowSaver && window.roomShowSaver()");
+                js("window.roomShowSaver && window.roomShowSaver(" + preview + ")");
             }
         });
     }

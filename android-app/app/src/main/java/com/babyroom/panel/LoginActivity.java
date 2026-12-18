@@ -62,10 +62,15 @@ public class LoginActivity extends Activity {
         View root = buildScreen();
         setContentView(root);
         h.post(refreshInfo);
+        if (previewAt != 0) {
+            if (System.currentTimeMillis() - previewAt > 5 * 60000L) sessionOpen = false;
+            previewAt = 0;
+        }
         if (sessionOpen) {
             // Already unlocked: the screen was only rebuilt after a change (recreate).
         } else if (Kiosk.needsPin(this)) {
             root.setVisibility(View.INVISIBLE);
+            getWindow().setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(BG));
             askPin(root);
         } else if (Prefs.pinBypass(this)) {
             sessionOpen = true;
@@ -368,13 +373,15 @@ public class LoginActivity extends Activity {
 
     /** Unlocked with the password until this screen is closed (survives recreate()). */
     private static boolean sessionOpen;
+    /** When the screensaver preview was opened: coming back from it within 5 minutes needs no password. */
+    private static long previewAt;
 
     /** The settings are behind the app password. */
     private void askPin(final View content) {
         final EditText e = new EditText(this);
         e.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD);
         e.setHint(tr("كلمة سر التطبيق", "App password"));
-        new AlertDialog.Builder(this, R.style.BabyDialog)
+        new Dlg()
                 .setTitle(tr("إعدادات غرفة طفلي", "Baby's Room settings"))
                 .setMessage(tr("نسيت كلمة السر؟ أطفئ switch.baby_room_kiosk_lock من Home Assistant، فتُفتح الإعدادات مرة واحدة بلا كلمة سر.",
                         "Forgot the password? Turn off switch.baby_room_kiosk_lock in Home Assistant; the settings then open once without it."))
@@ -386,6 +393,7 @@ public class LoginActivity extends Activity {
                             sessionOpen = true;
                             content.setVisibility(View.VISIBLE);
                         } else if (Prefs.loggedIn(LoginActivity.this)) {
+                            toast(tr("كلمة السر غير صحيحة.", "Wrong password."));
                             finish();
                         } else {
                             askPin(content);
@@ -441,7 +449,7 @@ public class LoginActivity extends Activity {
         }
         button(l, tr("إلغاء وضع المالك نهائياً (يرجع الهاتف عادياً)", "Remove device owner for good (the phone becomes normal)"), new View.OnClickListener() {
             public void onClick(View v) {
-                new AlertDialog.Builder(LoginActivity.this, R.style.BabyDialog)
+                new Dlg()
                         .setMessage(tr("سيتوقف القفل، ويمكن حذف التطبيق. لإعادته يلزم أمر الحاسوب مرة أخرى. متابعة؟", "The lock stops and the app can be uninstalled. Turning it back on needs the computer command again. Continue?"))
                         .setPositiveButton(tr("نعم، ألغِه", "Yes, remove it"), new DialogInterface.OnClickListener() {
                             public void onClick(DialogInterface d, int w) {
@@ -467,7 +475,7 @@ public class LoginActivity extends Activity {
         box.setPadding(dp(16), dp(8), dp(16), 0);
         box.addView(a);
         box.addView(b);
-        new AlertDialog.Builder(this, R.style.BabyDialog)
+        new Dlg()
                 .setTitle(tr("كلمة سر التطبيق", "App password"))
                 .setMessage(tr("تحمي إعدادات الهاتف، وتدخل بها إلى صفحة الإعدادات على الويب. اخترها بنفسك واحفظها.",
                         "It protects the phone's settings and signs you in to the web settings page. Choose it yourself and keep it."))
@@ -554,7 +562,7 @@ public class LoginActivity extends Activity {
         }
         babyName = field(l, tr("اسم الطفل (يظهر في البطاقة)", "Baby's name (shown on the card)"), Prefs.babyName(this), InputType.TYPE_TEXT_VARIATION_NORMAL);
         birth = field(l, tr("تاريخ الميلاد (سنة-شهر-يوم، مثل 2025-01-31)", "Birth date (year-month-day, e.g. 2025-01-31)"), Prefs.birth(this), InputType.TYPE_TEXT_VARIATION_NORMAL);
-        text(l, tr("الاسم والتاريخ يُحفظان بزر الحفظ في الأعلى.", "The name and date are saved with the save button at the top."), 13).setTextColor(MUTED);
+        text(l, tr("الاسم والتاريخ يُحفظان بزر «حفظ وفتح اللوحة» في الأسفل.", "The name and date are saved with the \u201cSave and open the panel\u201d button below."), 13).setTextColor(MUTED);
     }
 
     // ------------------------------------------------------------------ extra entities
@@ -591,7 +599,7 @@ public class LoginActivity extends Activity {
                             String err = null;
                             try { items = EntityList.any(LoginActivity.this); }
                             catch (HaAuth.AuthException e) { err = e.getMessage(); }
-                            catch (Exception e) { err = tr("تعذّر الاتصال بـ Home Assistant: ", "Cannot reach Home Assistant: ") + e.getMessage(); }
+                            catch (Exception e) { err = netError(e); }
                             final List<JSONObject> fItems = items;
                             final String fErr = err;
                             h.post(new Runnable() {
@@ -639,7 +647,7 @@ public class LoginActivity extends Activity {
         android.widget.ListView lv = new android.widget.ListView(this);
         lv.setAdapter(ad);
         box.addView(lv, new LinearLayout.LayoutParams(-1, dp(300)));
-        final AlertDialog dlg = new AlertDialog.Builder(this, R.style.BabyDialog)
+        final AlertDialog dlg = new Dlg()
                 .setTitle(tr("إضافة كيان للوحة", "Add an entity to the panel"))
                 .setView(box)
                 .setNegativeButton(tr("إلغاء", "Cancel"), null)
@@ -664,7 +672,7 @@ public class LoginActivity extends Activity {
         in.setHint("switch.fan");
         in.setSingleLine(true);
         in.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);
-        new AlertDialog.Builder(this, R.style.BabyDialog)
+        new Dlg()
                 .setTitle(tr("معرّف الكيان", "Entity id"))
                 .setView(in)
                 .setPositiveButton(tr("التالي", "Next"), new DialogInterface.OnClickListener() {
@@ -687,7 +695,7 @@ public class LoginActivity extends Activity {
         in.setText(current);
         in.setHint(tr("اتركه فارغاً لاستعمال اسم Home Assistant", "Leave empty to use the Home Assistant name"));
         in.setSingleLine(true);
-        new AlertDialog.Builder(this, R.style.BabyDialog)
+        new Dlg()
                 .setTitle(tr("الاسم على اللوحة (اختياري)", "Name on the panel (optional)"))
                 .setMessage(id)
                 .setView(in)
@@ -709,7 +717,7 @@ public class LoginActivity extends Activity {
         String[] opts = idx > 0
                 ? new String[]{tr("تغيير الاسم", "Rename"), tr("حذف من اللوحة", "Remove from the panel"), tr("نقل إلى الأعلى", "Move up")}
                 : new String[]{tr("تغيير الاسم", "Rename"), tr("حذف من اللوحة", "Remove from the panel")};
-        new AlertDialog.Builder(this, R.style.BabyDialog)
+        new Dlg()
                 .setTitle(e.optString("id"))
                 .setItems(opts, new DialogInterface.OnClickListener() {
                     public void onClick(DialogInterface d, int which) {
@@ -781,15 +789,15 @@ public class LoginActivity extends Activity {
                 } catch (HaAuth.AuthException e) {
                     err = e.getMessage();
                 } catch (Exception e) {
-                    err = tr("تعذّر الاتصال بـ Home Assistant: ", "Cannot reach Home Assistant: ") + e.getMessage();
+                    err = netError(e);
                 }
                 final String fErr = err;
                 h.post(new Runnable() {
                     public void run() {
                         b.setEnabled(true);
                         showEntity(b, role[0]);
-                        if (fErr != null) { status.setText(fErr); return; }
-                        showPicker(role, b, items);
+                        status.setText(fErr == null ? "" : fErr);
+                        showPicker(role, b, items);   /* without the list it still offers typing the id, or None */
                     }
                 });
             }
@@ -804,7 +812,7 @@ public class LoginActivity extends Activity {
                 : tr("— بدون (إخفاء البطاقة) —", "— None (hide the card) —"));
         for (String[] it : items) labels.add(it[1]);
         final int skip = optional ? 2 : 1;
-        new AlertDialog.Builder(this, R.style.BabyDialog)
+        new Dlg()
                 .setTitle(roleLabel(role))
                 .setItems(labels.toArray(new String[0]), new DialogInterface.OnClickListener() {
                     public void onClick(DialogInterface d, int which) {
@@ -822,7 +830,7 @@ public class LoginActivity extends Activity {
         e.setText(Prefs.entity(this, role[0]));
         e.setSingleLine(true);
         e.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_URI);
-        new AlertDialog.Builder(this, R.style.BabyDialog)
+        new Dlg()
                 .setTitle(roleLabel(role))
                 .setView(e)
                 .setPositiveButton(tr("حفظ", "Save"), new DialogInterface.OnClickListener() {
@@ -999,7 +1007,7 @@ public class LoginActivity extends Activity {
             public void onClick(View v) {
                 String[] names = new String[Prefs.THEMES.length];
                 for (int i = 0; i < names.length; i++) names[i] = Prefs.themeName(LoginActivity.this, i);
-                new AlertDialog.Builder(LoginActivity.this, R.style.BabyDialog)
+                new Dlg()
                         .setTitle(tr("ثيم التطبيق", "App theme"))
                         .setSingleChoiceItems(names, Prefs.themeIndex(LoginActivity.this), new DialogInterface.OnClickListener() {
                             public void onClick(DialogInterface d, int which) {
@@ -1100,7 +1108,7 @@ public class LoginActivity extends Activity {
     }
 
     private void confirm(String msg, final Runnable yes) {
-        new AlertDialog.Builder(this, R.style.BabyDialog).setMessage(msg)
+        new Dlg().setMessage(msg)
                 .setPositiveButton(tr("متابعة", "Continue"), new DialogInterface.OnClickListener() {
                     public void onClick(DialogInterface d, int w) { yes.run(); }
                 })
@@ -1134,7 +1142,7 @@ public class LoginActivity extends Activity {
         };
         b[0] = valueRow(l, prefix.replaceAll("[:\\s]+$", ""), new View.OnClickListener() {
             public void onClick(View v) {
-                new AlertDialog.Builder(LoginActivity.this, R.style.BabyDialog)
+                new Dlg()
                         .setTitle(title)
                         .setSingleChoiceItems(names, Math.max(0, Prefs.index(keys, g.get())), new DialogInterface.OnClickListener() {
                             public void onClick(DialogInterface d, int which) {
@@ -1163,7 +1171,7 @@ public class LoginActivity extends Activity {
             public void onClick(View v) {
                 String[] names = new String[Prefs.SAVER_STYLES.length];
                 for (int i = 0; i < names.length; i++) names[i] = Prefs.saverName(LoginActivity.this, i);
-                new AlertDialog.Builder(LoginActivity.this, R.style.BabyDialog)
+                new Dlg()
                         .setTitle(tr("تصميم شاشة التوقف", "Screensaver design"))
                         .setSingleChoiceItems(names, Prefs.saverIndex(Prefs.saverStyle(LoginActivity.this)), new DialogInterface.OnClickListener() {
                             public void onClick(DialogInterface d, int which) {
@@ -1180,7 +1188,8 @@ public class LoginActivity extends Activity {
         show.run();
         button(l, tr("معاينة شاشة التوقف الآن", "Preview the screensaver now"), new View.OnClickListener() {
             public void onClick(View v) {
-                startActivity(new Intent(LoginActivity.this, MainActivity.class).putExtra("saver", true)
+                previewAt = System.currentTimeMillis();   /* a tap on the preview brings the settings back */
+                startActivity(new Intent(LoginActivity.this, MainActivity.class).putExtra("saver", true).putExtra("preview", true)
                         .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP | Intent.FLAG_ACTIVITY_NEW_TASK));
                 finish();
             }
@@ -1196,6 +1205,25 @@ public class LoginActivity extends Activity {
     }
 
     private String tr(String ar, String en) { return Prefs.tr(this, ar, en); }
+
+    /** Every dialog of the settings: the app's colours, and right to left in Arabic. */
+    private class Dlg extends AlertDialog.Builder {
+        Dlg() { super(LoginActivity.this, R.style.BabyDialog); }
+        @Override public AlertDialog create() {
+            AlertDialog d = super.create();
+            if (Build.VERSION.SDK_INT >= 17 && d.getWindow() != null)
+                d.getWindow().getDecorView().setLayoutDirection(Prefs.en(LoginActivity.this)
+                        ? View.LAYOUT_DIRECTION_LTR : View.LAYOUT_DIRECTION_RTL);
+            return d;
+        }
+    }
+
+    /** Home Assistant could not be reached: say it plainly (the details go to the log). */
+    private String netError(Exception e) {
+        android.util.Log.w("BabyRoom", "Home Assistant not reached", e);
+        return tr("تعذّر الوصول إلى Home Assistant. تأكد أن الجهاز على شبكة البيت وأن العنوان صحيح.",
+                "Home Assistant cannot be reached. Check that this device is on the home Wi-Fi and the address is right.");
+    }
 
     private void layoutChanged() {
         RoomService s = RoomService.instance;
@@ -1345,7 +1373,7 @@ public class LoginActivity extends Activity {
 
     @Override
     protected void onDestroy() {
-        if (isFinishing()) { sessionOpen = false; selSection = 0; }
+        if (isFinishing() && previewAt == 0) { sessionOpen = false; selSection = 0; }
         h.removeCallbacksAndMessages(null);
         super.onDestroy();
     }
@@ -1388,7 +1416,7 @@ public class LoginActivity extends Activity {
                 String err = null, auth = null;
                 try { auth = HaAuth.login(base, u, pw); }
                 catch (HaAuth.AuthException e) { err = e.getMessage(); }
-                catch (Exception e) { err = tr("تعذّر الاتصال بـ Home Assistant: ", "Cannot reach Home Assistant: ") + e.getMessage(); }
+                catch (Exception e) { err = netError(e); }
                 final String fErr = err, fAuth = auth;
                 h.post(new Runnable() {
                     public void run() {

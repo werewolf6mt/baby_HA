@@ -1759,12 +1759,16 @@ function moveSaver() {
 }
 function userActive() {
   lastTouch = Date.now();
-  if (saverOn) showSaver(false);
+  if (saverOn) {
+    showSaver(false);
+    if (saverPreview) { saverPreview = false; if (window.APP && APP.openSettings) APP.openSettings(); }
+  }
 }
 /* يستدعيه التطبيق عند حمل الهاتف أو تحريكه */
 window.roomWake = function () { userActive(); };
 /* معاينة شاشة توقف الآن (من التطبيق أو HA) */
-window.roomShowSaver = function () { lastTouch = 0; if (saverOn) setSaverStyle(pickStyle()); else showSaver(true); };
+var saverPreview = false;   /* opened from the app's settings: a tap goes back there */
+window.roomShowSaver = function (preview) { saverPreview = !!preview; lastTouch = 0; if (saverOn) setSaverStyle(pickStyle()); else showSaver(true); };
 
 /* يستدعيه التطبيق عند تغيير العناصر أو شاشة التوقف من Home Assistant أو من الهاتف */
 window.roomApplyLayout = function (json) {
