@@ -182,6 +182,8 @@ public class LoginActivity extends Activity {
         });
         addSection("🖥️", 0xFF3E9E8A, tr("الشاشة", "Screen"), tr("ما يظهر، شاشة التوقف", "What shows, screensaver"), new Part() {
             public void build(LinearLayout l) { displaySettings(l); }
+        }, new Part() {
+            public void build(LinearLayout l) { dateSettings(l); }
         });
         addSection("👂", 0xFF8C6BD1, tr("كاشف البكاء", "Cry detector"), tr("يستمع للغرفة ويخبر HA", "Listens and tells HA"), new Part() {
             public void build(LinearLayout l) { crySettings(l); }
@@ -1107,6 +1109,52 @@ public class LoginActivity extends Activity {
                 })
                 .setNegativeButton(tr("إلغاء", "Cancel"), null)
                 .show();
+    }
+
+    /** How the date is written on the panel and the screensaver, and the Hijri date on or off. */
+    private void dateSettings(LinearLayout l) {
+        section(l, tr("📅 التاريخ", "📅 Date"));
+        choice(l, tr("الشكل: ", "Format: "), tr("شكل التاريخ", "Date format"), Prefs.DATE_FMTS,
+                Prefs.en(this) ? Prefs.DATE_NAMES_EN : Prefs.DATE_NAMES_AR, new Prefs.Getter() {
+                    public String get() { return Prefs.dateFmt(LoginActivity.this); }
+                    public void set(String v) { Prefs.setDateFmt(LoginActivity.this, v); }
+                });
+        choice(l, tr("أسماء الأشهر: ", "Arabic months: "), tr("أسماء الأشهر بالعربية", "Arabic month names"), Prefs.MONTH_SETS,
+                Prefs.en(this) ? Prefs.MONTH_NAMES_EN : Prefs.MONTH_NAMES_AR, new Prefs.Getter() {
+                    public String get() { return Prefs.monthSet(LoginActivity.this); }
+                    public void set(String v) { Prefs.setMonthSet(LoginActivity.this, v); }
+                });
+        check(l, tr("إظهار التاريخ الهجري", "Show the Hijri date"), Prefs.hijri(this), new CompoundButton.OnCheckedChangeListener() {
+            public void onCheckedChanged(CompoundButton b, boolean on) { Prefs.setHijri(LoginActivity.this, on); layoutChanged(); }
+        });
+    }
+
+    /** A button that shows the current value and opens a list to pick another. */
+    private void choice(LinearLayout l, final String prefix, final String title, final String[] keys, final String[] names, final Prefs.Getter g) {
+        final Button b = newButton();
+        final Runnable show = new Runnable() {
+            public void run() { b.setText(prefix + names[Math.max(0, Prefs.index(keys, g.get()))] + "  ▾"); }
+        };
+        show.run();
+        b.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) {
+                new AlertDialog.Builder(LoginActivity.this)
+                        .setTitle(title)
+                        .setSingleChoiceItems(names, Math.max(0, Prefs.index(keys, g.get())), new DialogInterface.OnClickListener() {
+                            public void onClick(DialogInterface d, int which) {
+                                g.set(keys[which]);
+                                show.run();
+                                layoutChanged();
+                                d.dismiss();
+                            }
+                        })
+                        .setNegativeButton(tr("إلغاء", "Cancel"), null)
+                        .show();
+            }
+        });
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, -2);
+        lp.topMargin = dp(8);
+        l.addView(b, lp);
     }
 
     /** Which screensaver design is shown (also a select in Home Assistant). */

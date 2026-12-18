@@ -162,6 +162,16 @@
       <div class="hint" data-i="photo_hint"></div>
     </div>
 
+    <!-- التاريخ -->
+    <div class="card">
+      <h2>📅 <span data-i="date"></span></h2>
+      <label class="f" data-i="date_fmt"></label>
+      <div class="chips" id="dateFmts"></div>
+      <label class="f" data-i="month_set"></label>
+      <div class="chips" id="monthSets"></div>
+      <div class="row" style="margin-top:6px"><span class="l">🌙 <span data-i="hijri"></span></span><div class="tg" id="tHijri"></div></div>
+    </div>
+
     <!-- الشاشة -->
     <div class="card">
       <h2>🖼️ <span data-i="screen"></span></h2>
@@ -225,6 +235,7 @@ var L = {
   ar: {
     title: "غرفة طفلي", login_sub: "اكتب كلمة سر التطبيق التي اخترتها على الهاتف.", login: "دخول", logout: "خروج",
     look: "المظهر", lang: "اللغة", theme: "الثيم", theme_hint: "يتغيّر لون اللوحة وشاشات التوقف وهذه الصفحة فوراً. يمكن تغييره من Home Assistant أيضاً (select.…_theme).",
+    date: "التاريخ", date_fmt: "شكل التاريخ", month_set: "أسماء الأشهر", hijri: "إظهار التاريخ الهجري",
     saver: "شاشة التوقف", saver_on: "تشغيل شاشة التوقف", saver_after: "تظهر بعد (دقيقة):", design: "التصميم", preview: "👁️ أظهرها الآن على الهاتف",
     photo_hint: "صورة الطفل تُقرأ من /config/www/baby_photo.jpg في Home Assistant.",
     screen: "الشاشة", brightness: "الإضاءة", night: "وضع الليل", pickup: "إظهار اللوحة عند حمل الهاتف", reload: "🔄 إعادة تحميل اللوحة",
@@ -253,6 +264,7 @@ var L = {
   en: {
     title: "Baby's Room", login_sub: "Enter the app password you chose on the phone.", login: "Sign in", logout: "Sign out",
     look: "Appearance", lang: "Language", theme: "Theme", theme_hint: "The panel, the screensavers and this page change colour at once. Also from Home Assistant (select.…_theme).",
+    date: "Date", date_fmt: "Date format", month_set: "Arabic month names", hijri: "Show the Hijri date",
     saver: "Screensaver", saver_on: "Use the screensaver", saver_after: "Shows after (min):", design: "Design", preview: "👁️ Show it now on the phone",
     photo_hint: "The baby photo is read from /config/www/baby_photo.jpg in Home Assistant.",
     screen: "Screen", brightness: "Brightness", night: "Night mode", pickup: "Show the panel when the phone is picked up", reload: "🔄 Reload the panel",
@@ -362,6 +374,13 @@ function render(d) {
   h = "";
   for (i = 0; i < d.styles.length; i++) h += '<span class="chip' + (d.styles[i].key === d.saverStyle ? " on" : "") + '" data-v="' + d.styles[i].key + '">' + esc(d.styles[i].name) + "</span>";
   $("styles").innerHTML = h;
+  h = "";
+  for (i = 0; i < d.dateFmts.length; i++) h += '<span class="chip' + (d.dateFmts[i].key === d.dateFmt ? " on" : "") + '" data-v="' + d.dateFmts[i].key + '" dir="auto">' + esc(d.dateFmts[i].name) + "</span>";
+  $("dateFmts").innerHTML = h;
+  h = "";
+  for (i = 0; i < d.monthSets.length; i++) h += '<span class="chip' + (d.monthSets[i].key === d.monthSet ? " on" : "") + '" data-v="' + d.monthSets[i].key + '">' + esc(d.monthSets[i].name) + "</span>";
+  $("monthSets").innerHTML = h;
+  tg("tHijri", d.hijri);
   h = "";
   for (i = 0; i < d.elements.length; i++) {
     h += '<div class="row"><span class="l">' + esc(d.elements[i].name) + '</span><div class="tg' + (d.elements[i].on ? " on" : "") + '" data-k="' + d.elements[i].key + '"></div></div>';
@@ -542,6 +561,9 @@ on("brightness", "input", function () { $("brTxt").textContent = this.value + "%
 on("brightness", "change", function () { set({ brightness: +this.value }); });
 on("tNight", "click", function () { set({ night: !S.night }); });
 on("tPickup", "click", function () { set({ pickup: !S.pickup }); });
+on("dateFmts", "click", function (e) { var v = chipVal(e); if (v) set({ dateFmt: v }); });
+on("monthSets", "click", function (e) { var v = chipVal(e); if (v) set({ monthSet: v }); });
+on("tHijri", "click", function () { set({ hijri: !S.hijri }); });
 on("tCry", "click", function () { if (S.cry) set({ cry: { on: !S.cry.on } }); });
 on("tSoothe", "click", function () { if (S.cry) set({ cry: { soothe: !S.cry.soothe } }); });
 on("crySens", "input", function () { $("crySensTxt").textContent = this.value + " / 10"; });

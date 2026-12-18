@@ -39,6 +39,11 @@ final class AppSettings {
         o.put("saverStyle", Prefs.saverStyle(c));
         o.put("styles", list(c, Prefs.SAVER_STYLES, Prefs.SAVER_NAMES_AR, Prefs.SAVER_NAMES_EN));
         o.put("pickup", Prefs.wakeOnPickup(c));
+        o.put("dateFmt", Prefs.dateFmt(c));
+        o.put("dateFmts", list(c, Prefs.DATE_FMTS, Prefs.DATE_NAMES_AR, Prefs.DATE_NAMES_EN));
+        o.put("monthSet", Prefs.monthSet(c));
+        o.put("monthSets", list(c, Prefs.MONTH_SETS, Prefs.MONTH_NAMES_AR, Prefs.MONTH_NAMES_EN));
+        o.put("hijri", Prefs.hijri(c));
         RoomService rs = RoomService.instance;
         if (rs != null) o.put("cry", rs.cryState());
         o.put("night", Prefs.night(c));
@@ -74,6 +79,12 @@ final class AppSettings {
         return a;
     }
 
+    /** The panel shows the date as just set. */
+    private static void dateChanged() {
+        RoomService.Ui u = RoomService.ui;
+        if (u != null) u.applyLayout();
+    }
+
     /** Applies the given settings. @return an error message, or null. */
     static String apply(Context c, JSONObject ch) throws Exception {
         RoomService s = RoomService.instance;
@@ -99,6 +110,9 @@ final class AppSettings {
                     break;
                 }
                 case "saver": s.onSwitchCommand(s.saver, ch.getBoolean(k)); break;
+                case "dateFmt": Prefs.setDateFmt(c, ch.getString(k)); dateChanged(); break;
+                case "monthSet": Prefs.setMonthSet(c, ch.getString(k)); dateChanged(); break;
+                case "hijri": Prefs.setHijri(c, ch.getBoolean(k)); dateChanged(); break;
                 case "pickup": s.onSwitchCommand(s.pickup, ch.getBoolean(k)); break;
                 case "cry": {
                     JSONObject cr = ch.getJSONObject(k);

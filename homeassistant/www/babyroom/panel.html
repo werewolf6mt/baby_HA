@@ -595,6 +595,8 @@ var CONFIG = {
   extras: [],
   /* style: baby | night | clock | balloons | photo | random */
   screensaver: { enabled: true, minutes: 2, style: "baby" },
+  /* the date: fmt = full | long | short | num | iso; Arabic month names = std (يناير) | levant (كانون الثاني) | maghreb (جانفي) */
+  date: { fmt: "long", months: "std", hijri: true },
   night: { start: "19:30", end: "07:00" },   // للمتصفح فقط
   volumeStep: 0.05
 };
@@ -1188,12 +1190,25 @@ function extrasTap(e) {
 
 var DAYS = { ar: ["الأحد", "الإثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت"],
              en: ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"] };
-var MONTHS = { ar: ["جانفي", "فيفري", "مارس", "أفريل", "ماي", "جوان", "جويلية", "أوت", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر"],
+var MONTH_SETS = {
+  std: ["يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو", "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر"],
+  levant: ["كانون الثاني", "شباط", "آذار", "نيسان", "أيار", "حزيران", "تموز", "آب", "أيلول", "تشرين الأول", "تشرين الثاني", "كانون الأول"],
+  maghreb: ["جانفي", "فيفري", "مارس", "أفريل", "ماي", "جوان", "جويلية", "أوت", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر"]
+};
+var MONTHS = { ar: MONTH_SETS.std,
                en: ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"] };
+function applyDateCfg() { MONTHS.ar = MONTH_SETS[CONFIG.date.months] || MONTH_SETS.std; }
+function pad2(n) { return (n < 10 ? "0" : "") + n; }
 function dateText(d) {
-  var L = isEn() ? "en" : "ar";
-  var s = isEn() ? DAYS.en[d.getDay()] + ", " + MONTHS.en[d.getMonth()] + " " + d.getDate()
-                 : DAYS.ar[d.getDay()] + " " + d.getDate() + " " + MONTHS.ar[d.getMonth()];
+  var L = isEn() ? "en" : "ar", f = CONFIG.date.fmt, en = isEn(), s;
+  var day = DAYS[L][d.getDay()], mon = MONTHS[L][d.getMonth()], dd = d.getDate(), y = d.getFullYear();
+  if (f === "num") s = pad2(dd) + "/" + pad2(d.getMonth() + 1) + "/" + y;
+  else if (f === "iso") s = y + "-" + pad2(d.getMonth() + 1) + "-" + pad2(dd);
+  else if (f === "short") s = en ? mon + " " + dd : dd + " " + mon;
+  else if (f === "full") s = en ? day + ", " + mon + " " + dd + ", " + y : day + " " + dd + " " + mon + " " + y;
+  else s = en ? day + ", " + mon + " " + dd : day + " " + dd + " " + mon;
+  if (f === "num" || f === "iso") s = '\u2066' + s + '\u2069';   /* keep the digits left to right in Arabic */
+  if (CONFIG.date.hijri === false) return s;
   try {
     s += " · " + new Intl.DateTimeFormat(L === "en" ? "en-u-ca-islamic-umalqura" : "ar-u-ca-islamic-umalqura-nu-latn",
       { day: "numeric", month: "long" }).format(d);
@@ -1688,6 +1703,12 @@ window.roomApplyLayout = function (json) {
     var c = typeof json === "string" ? JSON.parse(json) : json;
     if (c.show) for (var k in c.show) CONFIG.show[k] = !!c.show[k];
     if (c.theme && c.theme !== CONFIG.theme) { CONFIG.theme = c.theme; applyTheme(); }
+    if (c.date) {
+      if (c.date.fmt) CONFIG.date.fmt = c.date.fmt;
+      if (c.date.months) CONFIG.date.months = c.date.months;
+      if (c.date.hijri !== undefined) CONFIG.date.hijri = !!c.date.hijri;
+      applyDateCfg(); renderClock();
+    }
     if (c.screensaver) {
       if (c.screensaver.enabled !== undefined) CONFIG.screensaver.enabled = !!c.screensaver.enabled;
       if (c.screensaver.minutes) CONFIG.screensaver.minutes = +c.screensaver.minutes;

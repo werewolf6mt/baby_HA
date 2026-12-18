@@ -143,6 +143,23 @@ final class Prefs {
     /** Also the option names of the Home Assistant select. */
     static final String[] SAVER_NAMES_EN = {"Baby Face", "Night Sky", "Big Clock", "Balloons", "Baby Photo", "Random"};
     static String saverStyle(Context c) { return sp(c).getString("saver_style", "baby"); }
+
+    // ------------------------------------------------------------------ the date on the panel
+    static final String[] DATE_FMTS = {"full", "long", "short", "num", "iso"};
+    static final String[] DATE_NAMES_AR = {"الجمعة 18 ديسمبر 2026", "الجمعة 18 ديسمبر", "18 ديسمبر", "18/12/2026", "2026-12-18"};
+    static final String[] DATE_NAMES_EN = {"Friday, December 18, 2026", "Friday, December 18", "December 18", "18/12/2026", "2026-12-18"};
+    /** Arabic month names: Egypt and the Gulf, the Levant and Iraq, the Maghreb. */
+    static final String[] MONTH_SETS = {"std", "levant", "maghreb"};
+    static final String[] MONTH_NAMES_AR = {"يناير، فبراير، مارس…", "كانون الثاني، شباط، آذار…", "جانفي، فيفري، مارس…"};
+    static final String[] MONTH_NAMES_EN = {"Yanayir, Fibrayir… (Egypt, Gulf)", "Kanun al-Thani, Shubat… (Levant, Iraq)", "Janfi, Fifri… (Maghreb)"};
+    /** Reads and writes one string setting (for the settings screen's pickers). */
+    interface Getter { String get(); void set(String v); }
+    static String dateFmt(Context c) { return sp(c).getString("date_fmt", "long"); }
+    static void setDateFmt(Context c, String v) { if (index(DATE_FMTS, v) >= 0) sp(c).edit().putString("date_fmt", v).apply(); }
+    static String monthSet(Context c) { return sp(c).getString("month_set", "std"); }
+    static void setMonthSet(Context c, String v) { if (index(MONTH_SETS, v) >= 0) sp(c).edit().putString("month_set", v).apply(); }
+    static boolean hijri(Context c) { return sp(c).getBoolean("hijri", true); }
+    static void setHijri(Context c, boolean v) { sp(c).edit().putBoolean("hijri", v).apply(); }
     static void setSaverStyle(Context c, String v) { sp(c).edit().putString("saver_style", v).apply(); }
     static int saverIndex(String style) {
         for (int i = 0; i < SAVER_STYLES.length; i++) if (SAVER_STYLES[i].equals(style)) return i;
@@ -160,7 +177,9 @@ final class Prefs {
             sb.append(i == 0 ? "" : ",").append('"').append(ELEMENTS[i]).append("\":").append(shown(c, ELEMENTS[i]));
         }
         sb.append("},\"theme\":\"").append(theme(c)).append("\",\"screensaver\":{\"enabled\":").append(saver(c)).append(",\"minutes\":")
-                .append(saverMinutes(c)).append(",\"style\":\"").append(saverStyle(c)).append("\"}}");
+                .append(saverMinutes(c)).append(",\"style\":\"").append(saverStyle(c)).append("\"}")
+                .append(",\"date\":{\"fmt\":\"").append(dateFmt(c)).append("\",\"months\":\"").append(monthSet(c))
+                .append("\",\"hijri\":").append(hijri(c)).append("}}");
         return sb.toString();
     }
 
