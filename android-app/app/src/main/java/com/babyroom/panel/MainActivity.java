@@ -373,6 +373,10 @@ public class MainActivity extends Activity implements RoomService.Ui {
         @JavascriptInterface
         public String getLayout() { return trusted() ? Prefs.layoutJson(MainActivity.this) : "{}"; }
 
+        /** Night mode on (bedtime): the panel judges the room's light level by it. */
+        @JavascriptInterface
+        public boolean isNight() { return Prefs.night(MainActivity.this); }
+
         @JavascriptInterface
         public void setScreensaver(final boolean on) {
             if (!trusted()) return;

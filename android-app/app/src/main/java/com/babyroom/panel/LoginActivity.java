@@ -792,10 +792,11 @@ public class LoginActivity extends Activity {
     }
 
     private void showPicker(final String[] role, final Button b, final List<String[]> items) {
-        final boolean optional = "light".equals(role[0]);
+        final boolean optional = Prefs.optionalRole(role[0]);
         final List<String> labels = new ArrayList<>();
         labels.add(tr("✎ كتابة المعرّف يدوياً", "✎ Type the entity id"));
-        if (optional) labels.add(tr("— بدون (إخفاء أزرار الضوء) —", "— None (hide the light buttons) —"));
+        if (optional) labels.add("light".equals(role[0]) ? tr("— بدون (إخفاء أزرار الضوء) —", "— None (hide the light buttons) —")
+                : tr("— بدون (إخفاء البطاقة) —", "— None (hide the card) —"));
         for (String[] it : items) labels.add(it[1]);
         final int skip = optional ? 2 : 1;
         new AlertDialog.Builder(this)

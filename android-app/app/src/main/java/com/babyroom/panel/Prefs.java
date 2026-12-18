@@ -190,8 +190,14 @@ final class Prefs {
             {"hum", "حساس الرطوبة", "sensor", "humidity", ""},
             {"light", "ضوء غرفة طفلي", "light", "", ""},
             {"speaker", "السماعة (هذا الهاتف)", "media_player", "", ""},
+            {"co2", "حساس ثاني أكسيد الكربون (اختياري)", "sensor", "carbon_dioxide", ""},
+            {"noise", "حساس الضجيج (اختياري)", "sensor", "sound_pressure", ""},
+            {"lux", "حساس الإضاءة (اختياري)", "sensor", "illuminance", ""},
     };
-    static final String[] ROLE_NAMES_EN = {"Temperature sensor", "Humidity sensor", "Baby's room light", "Speaker (this phone)"};
+    static final String[] ROLE_NAMES_EN = {"Temperature sensor", "Humidity sensor", "Baby's room light", "Speaker (this phone)",
+            "CO₂ sensor (optional)", "Noise sensor (optional)", "Light level sensor (optional)"};
+    /** Roles that can be left empty: the panel then hides that card. */
+    static boolean optionalRole(String key) { return "light".equals(key) || "co2".equals(key) || "noise".equals(key) || "lux".equals(key); }
     static String roleName(Context c, int i) { return en(c) ? ROLE_NAMES_EN[i] : ROLES[i][1]; }
 
     static String entity(Context c, String role) {

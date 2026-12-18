@@ -420,6 +420,11 @@
       <div class="card" id="el-temp"></div>
       <div class="card" id="el-hum"></div>
     </div>
+    <div class="tiles" id="tiles2">
+      <div class="card" id="el-co2"></div>
+      <div class="card" id="el-noise"></div>
+      <div class="card" id="el-lux"></div>
+    </div>
   </div>
 
   <!-- العمود الثاني: الساعة، الضوء -->
@@ -576,6 +581,9 @@ var CONFIG = {
   temp: "sensor.baby_room_temperature",    // حساس الحرارة في غرفة الطفل
   hum: "sensor.baby_room_humidity",
   tMin: 20, tMax: 22, hMin: 40, hMax: 60,  // المدى المريح
+  /* optional sensors: a card each when set, and tips in "room comfort" */
+  co2: "", noise: "", lux: "",
+  co2Max: 1000, noiseMax: 50, luxNightMax: 10,   // ppm, dB, lux (at sleep time)
   light: "",
   speaker: "media_player.baby_room_speaker",
   /* أصوات النوم: داخل التطبيق يشغّلها الهاتف نفسه بلا إنترنت؛ في المتصفح عبر كيانات التطبيق في HA */
@@ -678,7 +686,7 @@ function withFreshToken(cb) {
 
 /* -------------------------- websocket -------------------------- */
 function watchedIds() {
-  var ids = [CONFIG.temp, CONFIG.hum, CONFIG.light, CONFIG.speaker, CONFIG.soundSelect, CONFIG.timerSelect,
+  var ids = [CONFIG.temp, CONFIG.hum, CONFIG.co2, CONFIG.noise, CONFIG.lux, CONFIG.light, CONFIG.speaker, CONFIG.soundSelect, CONFIG.timerSelect,
              CONFIG.timerLeft, CONFIG.crying, CONFIG.feedLast, CONFIG.feedCount, CONFIG.diaperLast, CONFIG.diaperCount, CONFIG.vaccines];
   for (var i = 0; i < CONFIG.extras.length; i++) ids.push(CONFIG.extras[i].id);
   return ids.filter(function (x) { return !!x; });
@@ -797,6 +805,10 @@ var I18N = {
     temp: "الحرارة", hum: "الرطوبة", offline: "غير متصل", missing: "غير موجود",
     ha_off: "⚠️ غير متصل بـ Home Assistant. تأكد أن الجهاز على نفس شبكة الواي فاي.",
     ideal: "مثالي", cold: "بارد", warm: "دافئ", dry: "جاف", humid: "رطب",
+    co2: "CO₂", noise: "الضجيج", lux: "الإضاءة", co2_ok: "هواء نقي", co2_hi: "هوِّ الغرفة", noise_ok: "هادئ", noise_hi: "صاخب",
+    lux_dim: "خافت", lux_ok: "مناسب", lux_hi: "مضيء للنوم",
+    tip_co2: "ثاني أكسيد الكربون مرتفع، افتح النافذة قليلاً.", tip_noise: "الغرفة صاخبة لنوم الطفل.",
+    tip_bright: "الغرفة مضيئة لوقت النوم، خفّف الضوء.",
     cf_ok: "الغرفة مريحة", cf_mid: "تحتاج تعديلاً بسيطاً", cf_bad: "الغرفة غير مريحة", cf_sensors: "بعض الحساسات غير متصلة",
     tip_cold: "الجو أبرد من المناسب، ارفع حرارة الغرفة قليلاً.", tip_warm: "الجو أدفأ من المناسب، برّد الغرفة أو خفّف ملابسها.",
     tip_dry: "الهواء جاف، جرّب مرطّب الهواء.", tip_humid: "الرطوبة مرتفعة، هوِّ الغرفة.", tip_sensors: "بعض الحساسات غير متصلة.",
@@ -837,6 +849,10 @@ var I18N = {
     temp: "Temp.", hum: "Humidity", offline: "Offline", missing: "Not found",
     ha_off: "⚠️ Not connected to Home Assistant. Check that this device is on the same Wi-Fi.",
     ideal: "Ideal", cold: "Cold", warm: "Warm", dry: "Dry", humid: "Humid",
+    co2: "CO₂", noise: "Noise", lux: "Light level", co2_ok: "Fresh air", co2_hi: "Air the room", noise_ok: "Quiet", noise_hi: "Loud",
+    lux_dim: "Dim", lux_ok: "Good", lux_hi: "Bright for sleep",
+    tip_co2: "CO₂ is high; open the window a little.", tip_noise: "The room is loud for the baby's sleep.",
+    tip_bright: "The room is bright for sleep time; dim the light.",
     cf_ok: "The room is comfortable", cf_mid: "Needs a small change", cf_bad: "The room is not comfortable", cf_sensors: "Some sensors are offline",
     tip_cold: "It is colder than ideal; warm the room a little.", tip_warm: "It is warmer than ideal; cool the room or use lighter clothes.",
     tip_dry: "The air is dry; try a humidifier.", tip_humid: "Humidity is high; air the room.", tip_sensors: "Some sensors are offline.",
@@ -902,6 +918,9 @@ function renderComfort() {
   }
   check(tv, CONFIG.tMin, CONFIG.tMax, 2, "tip_cold", "tip_warm");
   check(h, CONFIG.hMin, CONFIG.hMax, 10, "tip_dry", "tip_humid");
+  check(num(CONFIG.co2), 0, CONFIG.co2Max, 500, "", "tip_co2");
+  check(num(CONFIG.noise), 0, CONFIG.noiseMax, 10, "", "tip_noise");
+  if (sleepTime()) check(num(CONFIG.lux), 0, CONFIG.luxNightMax, 40, "", "tip_bright");
   var missing = tv === null || h === null;
   var view = [["😊", "cf_ok", "#DDF5E6", "#1F6B43"], ["🙂", "cf_mid", "#FFF0CC", "#7A5200"],
               ["😟", "cf_bad", "#FFD9DE", "#9B1C38"]][level];
@@ -910,6 +929,30 @@ function renderComfort() {
   $("cfIco").textContent = view[0]; $("cfIco").style.background = view[2];
   $("cfTitle").textContent = t(view[1]); $("cfTitle").style.color = view[3];
   $("cfText").textContent = tips.length ? tips.join(" ") : missing ? t("cf_text_na") : t("cf_text_ok");
+}
+
+/* bedtime: the app's night mode, else the night hours of the config */
+function sleepTime() {
+  if (APP && APP.isNight) { try { return !!APP.isNight(); } catch (e) {} }
+  var d = new Date(), m = d.getHours() * 60 + d.getMinutes(), a = minutes(CONFIG.night.start), b = minutes(CONFIG.night.end);
+  return a > b ? (m >= a || m < b) : (m >= a && m < b);
+}
+/* CO2, noise and light level: value, a word, and a bar with the good range */
+function tile2Html(kind, id, emoji, tint) {
+  var s = states[id], off = !s || s.s === "unavailable" || s.s === "unknown" || isNaN(parseFloat(s.s));
+  var head = '<div class="row"><span class="ico s" style="background:' + tint + '">' + emoji + '</span><span class="b" style="font-size:12px">' + t(kind) + "</span></div>";
+  if (off) return head + '<div class="b" style="font-size:14px;margin-top:10px;color:#8A4566">' + t(s || !connected ? "offline" : "missing") + "</div>";
+  var v = parseFloat(s.s), unit = s.a.unit_of_measurement || "", r, note, good;
+  if (kind === "co2") { r = [400, 2000, 400, CONFIG.co2Max]; good = v <= CONFIG.co2Max; note = good ? "co2_ok" : "co2_hi"; }
+  else if (kind === "noise") { r = [20, 80, 20, CONFIG.noiseMax]; good = v <= CONFIG.noiseMax; note = good ? "noise_ok" : "noise_hi"; }
+  else if (sleepTime()) { r = [0, 100, 0, CONFIG.luxNightMax]; good = v <= CONFIG.luxNightMax; note = good ? "lux_ok" : "lux_hi"; }
+  else { r = [0, 500, 50, 500]; good = v >= 50; note = good ? "lux_ok" : "lux_dim"; }
+  function pos(x) { return Math.min(100, Math.max(0, (x - r[0]) / (r[1] - r[0]) * 100)); }
+  return head +
+    '<div style="margin-top:6px"><span class="val ltr" style="font-size:22px">' + Math.round(v) + "<small>" + esc(unit) + "</small></span></div>" +
+    '<div class="b" style="font-size:11px;color:' + (good ? "#1F6B43" : "#7A5200") + '">' + t(note) + "</div>" +
+    '<div class="bar"><div class="ok" style="left:' + pos(r[2]) + "%;width:" + (pos(r[3]) - pos(r[2])) + '%"></div>' +
+      '<div class="dot" style="left:' + pos(v) + '%"></div></div>';
 }
 
 function tileHtml(kind, id, emoji, tint) {
@@ -1569,7 +1612,7 @@ function renderClock() {
 }
 
 /* --------------------- visibility (layout) --------------------- */
-var ELEMENTS = ["clock", "hero", "comfort", "temp", "hum", "light", "sounds", "growth", "extras", "care", "vaccines"];
+var ELEMENTS = ["clock", "hero", "comfort", "temp", "hum", "co2", "noise", "lux", "light", "sounds", "growth", "extras", "care", "vaccines"];
 /* the care card shows only once Home Assistant has its helpers (the baby_room.yaml package) */
 function careReady() { return !!(states[CONFIG.feedLast] || states[CONFIG.diaperLast]); }
 function isShown(k) {
@@ -1577,6 +1620,7 @@ function isShown(k) {
   if (k === "extras") return !!(CONFIG.extras && CONFIG.extras.length > 0);
   if (k === "care") return careReady();
   if (k === "vaccines") return !!CONFIG.vaccines;   /* always, with a note when HA or the list is missing */
+  if (k === "co2" || k === "noise" || k === "lux") return !!CONFIG[k];
   return true;
 }
 
@@ -1587,7 +1631,8 @@ function applyVisibility() {
     if (isShown(ELEMENTS[i])) el.className = el.className.replace(/\s*hide/g, "");
     else if (el.className.indexOf("hide") < 0) el.className += " hide";
   }
-  var cols = { col1: ["hero", "comfort", "temp", "hum"], col2: ["clock", "light", "care", "extras"], col3: ["sounds", "vaccines"], rowB: ["growth"] };
+  $("tiles2").style.display = isShown("co2") || isShown("noise") || isShown("lux") ? "" : "none";
+  var cols = { col1: ["hero", "comfort", "temp", "hum", "co2", "noise", "lux"], col2: ["clock", "light", "care", "extras"], col3: ["sounds", "vaccines"], rowB: ["growth"] };
   for (var c in cols) {
     var any = false;
     for (var j = 0; j < cols[c].length; j++) if (isShown(cols[c][j])) any = true;
@@ -1737,6 +1782,9 @@ function render() {
   renderHero(); renderComfort();
   $("el-temp").innerHTML = tileHtml("temp", CONFIG.temp, "🌡️", "#FFE0EA");
   $("el-hum").innerHTML = tileHtml("hum", CONFIG.hum, "💧", "#DDEFFF");
+  if (CONFIG.co2) $("el-co2").innerHTML = tile2Html("co2", CONFIG.co2, "🌫️", "#E6F4EA");
+  if (CONFIG.noise) $("el-noise").innerHTML = tile2Html("noise", CONFIG.noise, "🔊", "#F1E6FF");
+  if (CONFIG.lux) $("el-lux").innerHTML = tile2Html("lux", CONFIG.lux, "☀️", "#FFF3C9");
   renderLight(); renderSounds(); renderGrowth(); renderExtras(); renderClock(); renderCry(); renderCare(); vaxWatch();
   /* content height changed (new data, other language) → fit the screen again */
   var h = $("app").offsetHeight;
