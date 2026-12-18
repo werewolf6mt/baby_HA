@@ -1,5 +1,6 @@
 package com.babyroom.panel;
 
+import org.json.JSONObject;
 import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.content.Intent;
@@ -428,6 +429,23 @@ public class MainActivity extends Activity implements RoomService.Ui {
             h.post(new Runnable() {
                 public void run() { if (RoomService.instance != null) r.run(); }
             });
+        }
+
+        /** "Create the list" on the vaccines card: adds a Local To-do list in Home Assistant.
+         *  Answers with window.vaxCreated(ok, message). */
+        @JavascriptInterface
+        public void createTodoList(final String name) {
+            if (!trusted() || name == null || name.trim().length() == 0) return;
+            new Thread(new Runnable() {
+                public void run() {
+                    String msg = "";
+                    boolean ok = false;
+                    try { HaAuth.createTodoList(MainActivity.this, name.trim()); ok = true; }
+                    catch (HaAuth.AuthException e) { msg = e.getMessage(); }
+                    catch (Exception e) { msg = Prefs.tr(MainActivity.this, "تعذّر الاتصال بـ Home Assistant", "Could not reach Home Assistant"); }
+                    js("window.vaxCreated && window.vaxCreated(" + ok + "," + JSONObject.quote(msg) + ")");
+                }
+            }).start();
         }
 
         @JavascriptInterface

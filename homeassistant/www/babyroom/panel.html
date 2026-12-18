@@ -126,7 +126,13 @@
   .vx-dots i.done { background: #8FD6AE; border-color: #8FD6AE; }
   .vx-dots i.late { background: #F27B8F; border-color: #F27B8F; }
   .vx-dots i.next { background: #C79BF2; border-color: #C79BF2; -webkit-transform: scale(1.3); transform: scale(1.3); }
+  /* not connected to Home Assistant: a clear note at the top, so empty cards are not mistaken for missing features */
+  #haOff { display: none; position: fixed; top: 8px; left: 50%; z-index: 3; -webkit-transform: translateX(-50%); transform: translateX(-50%);
+    max-width: 92%; padding: 7px 16px; border-radius: 16px; font-size: 13px; font-weight: 700; text-align: center;
+    background: #FFF1D6; color: #8A4B00; box-shadow: 0 3px 12px rgba(0,0,0,.18); }
   .vx-hint { font-size: 11px; margin-top: 6px; opacity: .8; }
+  .vx-hint.err { color: #C0392B; opacity: 1; }
+  .chip.vx-make { display: inline-block; margin-top: 8px; padding: 7px 14px; font-weight: 700; font-size: 12px; }
   /* جدول اللقاحات كاملاً */
   #vax { position: fixed; left: 0; top: 0; right: 0; bottom: 0; display: none; z-index: 4; overflow-y: auto; -webkit-overflow-scrolling: touch;
     background: #FFF1F6; background: linear-gradient(160deg, #FFE3EE 0%, #FFF6FA 50%, #EFE3FF 100%); color: #6B2D4A; padding: 16px 20px 24px; }
@@ -537,6 +543,7 @@
 </div>
 
 <!-- جدول اللقاحات كاملاً -->
+<div id="haOff"></div>
 <div id="vax"><div id="vaxIn">
   <div class="top"><h2>💉 <span data-t="vx_title"></span></h2><div class="x tapable" id="vaxClose">✕</div></div>
   <div class="sum" id="vaxSum"></div>
@@ -721,7 +728,7 @@ function connect() {
 }
 function applyCompressed(e) {
   var id, k;
-  if (e.a) for (id in e.a) states[id] = { s: e.a[id].s, a: e.a[id].a || {} };
+  if (e.a) { statesIn = true; for (id in e.a) states[id] = { s: e.a[id].s, a: e.a[id].a || {} }; }
   if (e.c) for (id in e.c) {
     var st = states[id]; if (!st) continue;
     var ch = e.c[id];
@@ -738,7 +745,20 @@ function call(domain, service, data) {
   if (!ws || !connected) return;
   ws.send(JSON.stringify({ id: msgId++, type: "call_service", domain: domain, service: service, service_data: data || {} }));
 }
-function setConn(ok) { connected = ok; $("conn").className = "conn " + (ok ? "ok" : "bad"); }
+var offSince = Date.now();
+function setConn(ok) {
+  connected = ok; $("conn").className = "conn " + (ok ? "ok" : "bad");
+  if (ok) offSince = 0; else if (!offSince) offSince = Date.now();
+  showHaOff();
+}
+/* after 10 s without Home Assistant (not at once: the first connection takes a moment) */
+function showHaOff() {
+  var off = !connected && offSince && Date.now() - offSince > 10000 && !saverOn;
+  var el = $("haOff");
+  if (off) el.textContent = t("ha_off");
+  el.style.display = off ? "block" : "none";
+}
+setInterval(showHaOff, 2000);
 
 
 /* --------------------------- اللغة / language --------------------------- */
@@ -752,6 +772,9 @@ var I18N = {
     c_min: "منذ {m} د", c_hm: "منذ {h} س {m} د", c_days: "منذ {d} يوم",
     vx_title: "اللقاحات", vx_next: "اللقاح القادم", vx_today: "اليوم", vx_tomorrow: "غداً", vx_all: "كل اللقاحات أُعطيت",
     vx_nodate: "بلا تاريخ", vx_birth: "عند الولادة", vx_given: "أُعطي ✓",
+    vx_nolist: "لا توجد قائمة لقاحات في Home Assistant بعد. اضغط الزر لإنشائها، ثم اختر جدول تركيا أو منظمة الصحة.",
+    vx_nolist_web: "لا توجد قائمة لقاحات في Home Assistant. أضف تكامل Local To-do باسم Baby Vaccines.",
+    vx_make: "➕ إنشاء قائمة اللقاحات", vx_making: "⏳ جارٍ الإنشاء…", vx_make_err: "تعذّر إنشاء القائمة",
     vx_empty: "القائمة فارغة. اضغط هنا واختر جدولاً: تركيا أو منظمة الصحة العالمية، أو أضفها يدوياً.",
     vx_pick: "اختر جدول اللقاحات", vx_tr: "جدول تركيا", vx_who: "منظمة الصحة العالمية", vx_manual: "قائمة يدوية",
     vx_tr_sub: "{n} لقاحاً · الجدول الأساسي لوزارة الصحة التركية", vx_who_sub: "{n} لقاحاً · الجدول العام للأطفال",
@@ -768,6 +791,7 @@ var I18N = {
     err_start: "تعذّر بدء الدخول", err_cred: "اسم المستخدم أو كلمة المرور غير صحيحة", err_token: "تعذّر الحصول على الرمز",
     err_short: "الرمز قصير جداً",
     temp: "الحرارة", hum: "الرطوبة", offline: "غير متصل", missing: "غير موجود",
+    ha_off: "⚠️ غير متصل بـ Home Assistant. تأكد أن الجهاز على نفس شبكة الواي فاي.",
     ideal: "مثالي", cold: "بارد", warm: "دافئ", dry: "جاف", humid: "رطب",
     cf_ok: "الغرفة مريحة", cf_mid: "تحتاج تعديلاً بسيطاً", cf_bad: "الغرفة غير مريحة", cf_sensors: "بعض الحساسات غير متصلة",
     tip_cold: "الجو أبرد من المناسب، ارفع حرارة الغرفة قليلاً.", tip_warm: "الجو أدفأ من المناسب، برّد الغرفة أو خفّف ملابسها.",
@@ -787,6 +811,9 @@ var I18N = {
     c_min: "{m} min ago", c_hm: "{h} h {m} min ago", c_days: "{d} d ago",
     vx_title: "Vaccines", vx_next: "Next vaccine", vx_today: "Today", vx_tomorrow: "Tomorrow", vx_all: "All vaccines given",
     vx_nodate: "No date", vx_birth: "At birth", vx_given: "Given ✓",
+    vx_nolist: "There is no vaccine list in Home Assistant yet. Tap the button to create it, then pick the Türkiye or WHO schedule.",
+    vx_nolist_web: "There is no vaccine list in Home Assistant. Add the Local To-do integration named Baby Vaccines.",
+    vx_make: "➕ Create the vaccine list", vx_making: "⏳ Creating…", vx_make_err: "Could not create the list",
     vx_empty: "The list is empty. Tap here and pick a schedule: Türkiye or the WHO, or add them yourself.",
     vx_pick: "Pick a vaccine schedule", vx_tr: "Türkiye schedule", vx_who: "World Health Organization", vx_manual: "My own list",
     vx_tr_sub: "{n} vaccines · the Ministry of Health's basic schedule", vx_who_sub: "{n} vaccines · the general schedule for children",
@@ -803,6 +830,7 @@ var I18N = {
     err_start: "Could not start sign-in", err_cred: "Wrong username or password", err_token: "Could not get a token",
     err_short: "The token is too short",
     temp: "Temp.", hum: "Humidity", offline: "Offline", missing: "Not found",
+    ha_off: "⚠️ Not connected to Home Assistant. Check that this device is on the same Wi-Fi.",
     ideal: "Ideal", cold: "Cold", warm: "Warm", dry: "Dry", humid: "Humid",
     cf_ok: "The room is comfortable", cf_mid: "Needs a small change", cf_bad: "The room is not comfortable", cf_sensors: "Some sensors are offline",
     tip_cold: "It is colder than ideal; warm the room a little.", tip_warm: "It is warmer than ideal; cool the room or use lighter clothes.",
@@ -900,7 +928,7 @@ function tileHtml(kind, id, emoji, tint) {
 function renderLight() {
   var s = states[CONFIG.light];
   var on = s && s.s === "on", pct = on ? Math.round((s.a.brightness || 255) / 2.55) : 0;
-  $("lightState").textContent = !CONFIG.light ? t("pick_light") : !s ? t("missing") : s.s === "unavailable" ? t("offline")
+  $("lightState").textContent = !CONFIG.light ? t("pick_light") : !s ? (connected ? t("missing") : t("offline")) : s.s === "unavailable" ? t("offline")
     : on ? t("light_on") + pct + "%" : t("light_off");
   $("lightBar").style.width = pct + "%";
   var chips = $("lightChips").children;
@@ -1222,7 +1250,9 @@ function careTap(kind) {
 /* ------------------- vaccines (a To-do list in Home Assistant) -------------------
    Each item is a vaccine: its name, its due date, and ✓ once given. The list is read live
    (todo/item/subscribe); older Home Assistant versions are read again when the list changes. */
-var vaxItems = null, vaxSubId = 0, vaxListId = 0, vaxSubOk = false, vaxSeen = "", vaxWasReady = false;
+var statesIn = false;   /* the first list of entities has arrived from HA */
+var vaxMade = "", vaxOpenWhenReady = false;   /* "" | "busy" | an error message, for the create-list button */
+var vaxItems = null, vaxSubId = 0, vaxListId = 0, vaxSubOk = false, vaxSeen = "", vaxWasReady = 0;
 var DAY = 86400000;
 function vaxSubscribe() {
   vaxSubId = 0; vaxSubOk = false; vaxSeen = "";
@@ -1249,10 +1279,17 @@ function vaxMessage(m) {
   return false;
 }
 /* without a live subscription: read the list again whenever its entity changes (its state = how many are left) */
+/* answer from the app after "Create the list" */
+window.vaxCreated = function (ok, msg) {
+  vaxMade = ok ? "busy" : (msg || t("vx_make_err"));   /* on success, wait for the new entity to arrive */
+  if (!ok) vaxOpenWhenReady = false;
+  renderVax();
+};
 function vaxWatch() {
   if (vaxSubOk || !connected || !CONFIG.vaccines) return;
   var s = states[CONFIG.vaccines], key = s ? s.s : "";
   if (key !== vaxSeen) { vaxSeen = key; if (s) vaxFetch(); else setVax(null); }
+  else if (!s) renderVax();
 }
 function vaxDate(s) {
   var m = /^(\d{4})-(\d\d)-(\d\d)/.exec(s || "");
@@ -1312,10 +1349,23 @@ function vaxNext() {
   return null;
 }
 function vaxCountDone() { var n = 0; for (var i = 0; i < vaxItems.length; i++) if (vaxItems[i].done) n++; return n; }
+/* connected, but Home Assistant has no vaccine list yet */
+function vaxNoList() { return !!(CONFIG.vaccines && connected && statesIn && !states[CONFIG.vaccines] && vaxItems === null); }
 function renderVax() {
-  var ready = vaxItems !== null;
-  if (ready !== vaxWasReady) { vaxWasReady = ready; applyVisibility(); }
-  if (!ready) { $("vax").style.display = "none"; return; }
+  var ready = vaxItems !== null, none = vaxNoList(), vis = ready ? 1 : none ? 2 : 0;
+  if (vis !== vaxWasReady) { vaxWasReady = vis; applyVisibility(); }
+  if (ready && vaxOpenWhenReady) { vaxOpenWhenReady = false; vaxMade = ""; vaxOpen(true); }
+  if (!ready) {
+    $("vax").style.display = "none";
+    if (none) {
+      $("vxProg").textContent = "";
+      var can = !!(window.RoomApp && RoomApp.createTodoList);
+      $("vxBody").innerHTML = '<div class="vx-hint">' + esc(t(can ? "vx_nolist" : "vx_nolist_web")) + "</div>" +
+        (can ? '<div class="chip on vx-make">' + esc(vaxMade === "busy" ? t("vx_making") : t("vx_make")) + "</div>" : "") +
+        (vaxMade && vaxMade !== "busy" ? '<div class="vx-hint err">' + esc(vaxMade) + "</div>" : "");
+    }
+    return;
+  }
   var total = vaxItems.length, done = vaxCountDone(), nx = vaxNext(), h = "", i;
   $("vxProg").textContent = total ? done + " / " + total + " ✓" : "";
   if (!total) h = '<div class="vx-hint">' + esc(t("vx_empty")) + "</div>";
@@ -1466,7 +1516,13 @@ function vaxPickTap(e) {
 }
 
 function vaxOpen(on) {
-  if (on && vaxItems === null) return;
+  if (on && vaxItems === null) {   /* no list yet: the card's button makes one */
+    if (vaxNoList() && vaxMade !== "busy" && window.RoomApp && RoomApp.createTodoList) {
+      vaxMade = "busy"; vaxOpenWhenReady = true; renderVax();
+      RoomApp.createTodoList("Baby Vaccines");
+    }
+    return;
+  }
   $("vax").style.display = on ? "block" : "none";
   if (on) { vaxPickShown = false; vaxPickMsg = ""; vaxPickAsk = ""; renderVaxList(); $("vax").scrollTop = 0; }
 }
@@ -1499,7 +1555,7 @@ function isShown(k) {
   if (CONFIG.show[k] === false) return false;
   if (k === "extras") return !!(CONFIG.extras && CONFIG.extras.length > 0);
   if (k === "care") return careReady();
-  if (k === "vaccines") return vaxItems !== null;
+  if (k === "vaccines") return vaxItems !== null || vaxNoList();
   return true;
 }
 
@@ -1539,7 +1595,7 @@ function fitToScreen() {
     app.style.webkitTransform = tr; app.style.transform = tr;
     /* tablets: the vaccine list and the screensaver grow with the panel (phones keep 1×) */
     uiScale = Math.min(2.2, Math.max(1, s));
-    $("vaxIn").style.zoom = uiScale;
+    $("vaxIn").style.zoom = uiScale; $("haOff").style.zoom = uiScale;
     if (saverOn) moveSaver();
   }, 60);
 }

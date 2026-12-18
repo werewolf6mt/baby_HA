@@ -12,6 +12,9 @@ import java.net.SocketException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.ThreadFactory;
 
 /**
  * ESPHome native API server — encrypted (Noise, like ESPHome's "api: encryption: key:") when a key is set,
@@ -55,6 +58,15 @@ public final class EspApiServer {
     private volatile boolean running;
     /** Noise pre-shared key, or null for plaintext. */
     private volatile byte[] psk;
+    /** State updates are written to the sockets here, never on the caller's thread: publish() is called from
+     *  the app's main thread, and Android closes an app that uses the network there. One thread keeps the order. */
+    private final ExecutorService sender = Executors.newSingleThreadExecutor(new ThreadFactory() {
+        public Thread newThread(Runnable r) {
+            Thread t = new Thread(r, "esphome-send");
+            t.setDaemon(true);
+            return t;
+        }
+    });
 
     public EspApiServer(DeviceInfo info, Handler handler) {
         this.info = info;
@@ -127,9 +139,12 @@ public final class EspApiServer {
 
     /** Push the current state of an entity to every client that subscribed to states. */
     public void publish(Entities.Entity e) {
-        if (e.stateType() < 0) return;
-        byte[] payload = e.state();
-        for (Conn c : conns) if (c.subscribed) c.send(e.stateType(), payload);
+        final int type = e.stateType();
+        if (type < 0 || conns.isEmpty()) return;
+        final byte[] payload = e.state();   // the state as it is now, read on the caller's thread
+        sender.execute(new Runnable() {
+            public void run() { for (Conn c : conns) if (c.subscribed) c.send(type, payload); }
+        });
     }
 
     // =========================================================================================

@@ -96,11 +96,28 @@ final class HaAuth {
         }
     }
 
+    /** Adds a "Local To-do" list to Home Assistant (as the signed-in user, who must be an admin).
+     *  The list "Baby Vaccines" becomes todo.baby_vaccines. Background thread. */
+    static void createTodoList(android.content.Context c, String name) throws Exception {
+        String token = accessToken(c), base = Prefs.origin(Prefs.baseUrl(c)) + "api/config/config_entries/flow";
+        JSONObject f = post(base, new JSONObject().put("handler", "local_todo").put("show_advanced_options", false).toString(),
+                "application/json", token);
+        String id = f.optString("flow_id");
+        if (id.length() == 0) throw new AuthException(Prefs.trs("تعذّر إنشاء القائمة", "Could not create the list"));
+        JSONObject r = post(base + "/" + id, new JSONObject().put("todo_list_name", name).toString(), "application/json", token);
+        if (!"create_entry".equals(r.optString("type")))
+            throw new AuthException(Prefs.trs("تعذّر إنشاء القائمة", "Could not create the list") + " (" + r.optString("reason", r.optString("type")) + ")");
+    }
+
     private static JSONObject postJson(String url, JSONObject body) throws Exception {
         return post(url, body.toString(), "application/json");
     }
 
     private static JSONObject post(String url, String body, String type) throws Exception {
+        return post(url, body, type, null);
+    }
+
+    private static JSONObject post(String url, String body, String type, String token) throws Exception {
         HttpURLConnection c = (HttpURLConnection) new URL(url).openConnection();
         try {
             c.setConnectTimeout(10000);
@@ -108,6 +125,7 @@ final class HaAuth {
             c.setRequestMethod("POST");
             c.setDoOutput(true);
             c.setRequestProperty("Content-Type", type);
+            if (token != null) c.setRequestProperty("Authorization", "Bearer " + token);
             OutputStream os = c.getOutputStream();
             os.write(body.getBytes("UTF-8"));
             os.close();
@@ -121,6 +139,7 @@ final class HaAuth {
                 is.close();
             }
             String txt = bo.toString("UTF-8");
+            if (code == 401 || code == 403) throw new AuthException(Prefs.trs("هذا يحتاج حساب مدير (admin) في Home Assistant", "This needs an admin account in Home Assistant"));
             if (code >= 400) throw new AuthException(Prefs.trs("خطأ من Home Assistant (", "Home Assistant error (") + code + ")");
             return txt.length() == 0 ? new JSONObject() : new JSONObject(txt);
         } finally {
