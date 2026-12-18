@@ -557,6 +557,8 @@ public class RoomService extends Service implements EspApiServer.Handler, Player
         boolean noiseLike = key != null && (key.startsWith(Sounds.APP)
                 || (key.startsWith(Sounds.GEN) && !key.equals(Sounds.GEN + "heart")));
         boolean pause = player.announcing() || (playing && !noiseLike);
+        // the waves recording has gull-like pitched stretches: a cry must stand clearly above it
+        cry.an.strict = playing && (Sounds.APP + "tide.ogg").equals(key);
         if (pause != cry.an.paused) {
             cry.an.paused = pause;
             if (pause) setCrying(false);
