@@ -17,7 +17,10 @@ import android.text.InputType;
 import android.view.Gravity;
 import android.view.View;
 import android.widget.Button;
-import android.widget.CheckBox;
+import android.content.res.ColorStateList;
+import android.graphics.drawable.GradientDrawable;
+import android.widget.FrameLayout;
+import android.widget.Switch;
 import android.widget.CompoundButton;
 import android.widget.EditText;
 import android.widget.LinearLayout;
@@ -55,83 +58,15 @@ public class LoginActivity extends Activity {
         TITLE = Prefs.color(this, 2);
         MUTED = Prefs.color(this, 3);
 
-        ScrollView sv = new ScrollView(this);
-        sv.setBackgroundColor(BG);
-        LinearLayout l = new LinearLayout(this);
-        l.setOrientation(LinearLayout.VERTICAL);
-        if (Build.VERSION.SDK_INT >= 17) l.setLayoutDirection(Prefs.en(this) ? View.LAYOUT_DIRECTION_LTR : View.LAYOUT_DIRECTION_RTL);
-        int p = dp(18);
-        l.setPadding(p, p, p, p);
-        sv.addView(l);
-
-        TextView title = text(l, tr("غرفة طفلي — الإعدادات", "Baby's Room — Settings"), 24);
-        title.setTextColor(TITLE);
-        info = text(l, "", 14);
-        info.setTextColor(MUTED);
-        passwordAndWeb(l);
-        languageSettings(l);
-        themeSettings(l);
-
-        url = field(l, tr("عنوان Home Assistant", "Home Assistant address"), Prefs.baseUrl(this), InputType.TYPE_TEXT_VARIATION_URI);
-        user = field(l, tr("اسم المستخدم", "Username"), "", InputType.TYPE_TEXT_VARIATION_NORMAL);
-        pass = field(l, tr("كلمة المرور", "Password"), "", InputType.TYPE_TEXT_VARIATION_PASSWORD);
-        name = field(l, tr("اسم الجهاز في Home Assistant (بالإنجليزية)", "Device name in Home Assistant (English letters)"), Prefs.deviceName(this), InputType.TYPE_TEXT_VARIATION_NORMAL);
-        page = field(l, tr("الصفحة المعروضة (اتركها فارغة = لوحة طفلي المدمجة في التطبيق)", "Page to show (leave empty = the baby's panel built into the app)"),
-                Prefs.builtInPage(this) ? "" : Prefs.page(this), InputType.TYPE_TEXT_VARIATION_URI);
-
-        status = text(l, "", 16);
-        status.setTextColor(Color.rgb(0xC2, 0x18, 0x5B));
-
-        go = button(l, Prefs.loggedIn(this) ? tr("حفظ وفتح اللوحة", "Save and open the panel") : tr("دخول", "Sign in"), new View.OnClickListener() {
-            public void onClick(View v) { submit(); }
-        });
-        if (Prefs.loggedIn(this)) {
-            text(l, tr("اترك كلمة المرور فارغة للإبقاء على الدخول الحالي.", "Leave the password empty to keep the current sign-in."), 13).setTextColor(MUTED);
-            button(l, tr("تسجيل خروج", "Sign out"), new View.OnClickListener() {
-                public void onClick(View v) {
-                    Prefs.setAuth(LoginActivity.this, "");
-                    startActivity(new Intent(LoginActivity.this, SetupActivity.class)
-                            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK));
-                    finish();
-                    status.setText(tr("تم تسجيل الخروج", "Signed out"));
-                    go.setText(tr("دخول", "Sign in"));
-                }
-            });
-        }
-        button(l, tr("إعادة معالج الإعداد", "Run the setup wizard again"), new View.OnClickListener() {
-            public void onClick(View v) { startActivity(new Intent(LoginActivity.this, SetupActivity.class)); finish(); }
-        });
-        entitySettings(l);
-        extrasSettings(l);
-        displaySettings(l);
-        crySettings(l);
-        encryptionSettings(l);
-        webSettings(l);
-        kioskSettings(l);
-
-        button(l, tr("إيقاف تحسين البطارية لهذا التطبيق", "Turn off battery optimization for this app"), new View.OnClickListener() {
-            public void onClick(View v) { askBatteryExemption(); }
-        });
-        if (Compat.needsOverlayPermission()) {
-            button(l, tr("السماح بالظهور فوق التطبيقات (لتفتح اللوحة وحدها بعد التشغيل وعند حمل الهاتف)",
-                    "Allow display over other apps (so the panel opens by itself after a restart and when picked up)"), new View.OnClickListener() {
-                public void onClick(View v) { Compat.requestOverlayPermission(LoginActivity.this); }
-            });
-        }
-        button(l, tr("فتح إعدادات أندرويد", "Open Android settings"), new View.OnClickListener() {
-            public void onClick(View v) {
-                if (Kiosk.active(LoginActivity.this)) { status.setText(tr("الهاتف مقفل: استعمل \"خروج مؤقت إلى أندرويد\" في الأسفل", "The phone is locked: use \"Leave to Android for a while\" below")); return; }
-                startActivity(new Intent(Settings.ACTION_SETTINGS));
-            }
-        });
-
-        setContentView(sv);
+        CARD = cardColor(BG);
+        View root = buildScreen();
+        setContentView(root);
         h.post(refreshInfo);
         if (sessionOpen) {
             // Already unlocked: the screen was only rebuilt after a change (recreate).
         } else if (Kiosk.needsPin(this)) {
-            sv.setVisibility(View.INVISIBLE);
-            askPin(sv);
+            root.setVisibility(View.INVISIBLE);
+            askPin(root);
         } else if (Prefs.pinBypass(this)) {
             sessionOpen = true;
             // Opened without the password once, after the reset from Home Assistant: choose a new one now.
@@ -144,6 +79,287 @@ public class LoginActivity extends Activity {
             if (!Prefs.hasPassword(this)) setPin();
         }
     }
+
+    // ------------------------------------------------------------------ two-pane layout
+    /** One part of a section: draws into its own card. */
+    private interface Part { void build(LinearLayout card); }
+
+    /** The section shown on the right (kept across recreate(), e.g. after a language change). */
+    private static int selSection = 0;
+    private final List<View> secViews = new ArrayList<View>();
+    private final List<View> navItems = new ArrayList<View>();
+    private final List<String> secTitles = new ArrayList<String>();
+    private LinearLayout navList;
+    private FrameLayout pane;
+    private ScrollView paneScroll;
+    private TextView paneTitle;
+
+    /** Sections on the left, the chosen one on the right, each in white cards (like a tablet settings app). */
+    private View buildScreen() {
+        boolean en = Prefs.en(this);
+        LinearLayout root = new LinearLayout(this);
+        root.setOrientation(LinearLayout.HORIZONTAL);
+        root.setBackgroundColor(BG);
+        if (Build.VERSION.SDK_INT >= 17) root.setLayoutDirection(en ? View.LAYOUT_DIRECTION_LTR : View.LAYOUT_DIRECTION_RTL);
+
+        // ---- left: title, web address, the list of sections
+        LinearLayout nav = new LinearLayout(this);
+        nav.setOrientation(LinearLayout.VERTICAL);
+        nav.setPadding(dp(14), dp(16), dp(14), dp(16));
+        LinearLayout head = new LinearLayout(this);
+        head.setGravity(Gravity.CENTER_VERTICAL);
+        TextView t = new TextView(this);
+        t.setText(tr("الإعدادات", "Settings"));
+        t.setTextSize(26);
+        t.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
+        t.setTextColor(INK);
+        head.addView(t, new LinearLayout.LayoutParams(0, -2, 1));
+        TextView x = new TextView(this);
+        x.setText("✕");
+        x.setTextSize(22);
+        x.setTextColor(INK);
+        x.setGravity(Gravity.CENTER);
+        x.setContentDescription(tr("إغلاق", "Close"));
+        x.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) {
+                startActivity(new Intent(LoginActivity.this, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_NEW_TASK));
+                finish();
+            }
+        });
+        head.addView(x, new LinearLayout.LayoutParams(dp(44), dp(44)));
+        nav.addView(head);
+        if (Prefs.webEnabled(this)) {
+            TextView w = new TextView(this);
+            w.setText("💻 " + webAddress());
+            w.setTextSize(13);
+            w.setTextColor(MUTED);
+            w.setTextIsSelectable(true);
+            if (Build.VERSION.SDK_INT >= 17) w.setTextDirection(View.TEXT_DIRECTION_LTR);
+            w.setPadding(dp(4), 0, dp(4), dp(10));
+            nav.addView(w);
+        }
+        navList = new LinearLayout(this);
+        navList.setOrientation(LinearLayout.VERTICAL);
+        nav.addView(navList);
+        ScrollView navScroll = new ScrollView(this);
+        navScroll.addView(nav);
+        int w = getResources().getDisplayMetrics().widthPixels;
+        root.addView(navScroll, new LinearLayout.LayoutParams(Math.max(dp(210), Math.min(dp(340), w * 32 / 100)), -1));
+
+        // ---- right: the section's title, a message line, its cards
+        LinearLayout right = new LinearLayout(this);
+        right.setOrientation(LinearLayout.VERTICAL);
+        right.setPadding(dp(8), dp(16), dp(18), 0);
+        paneTitle = new TextView(this);
+        paneTitle.setTextSize(22);
+        paneTitle.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
+        paneTitle.setTextColor(INK);
+        paneTitle.setPadding(dp(4), dp(4), dp(4), dp(10));
+        right.addView(paneTitle);
+        status = new TextView(this);
+        status.setTextSize(15);
+        status.setTextColor(Color.rgb(0xC2, 0x18, 0x5B));
+        status.setPadding(dp(4), 0, dp(4), dp(8));
+        right.addView(status);
+        paneScroll = new ScrollView(this);
+        pane = new FrameLayout(this);
+        pane.setPadding(0, 0, 0, dp(24));
+        paneScroll.addView(pane);
+        right.addView(paneScroll, new LinearLayout.LayoutParams(-1, 0, 1));
+        root.addView(right, new LinearLayout.LayoutParams(0, -1, 1));
+
+        // ---- the sections (all built now, so every field exists for "Save")
+        addSection("🏠", 0xFF4F7CC9, "Home Assistant", tr("العنوان، الدخول، اسم الجهاز", "Address, sign-in, device name"), new Part() {
+            public void build(LinearLayout l) { accountSettings(l); }
+        });
+        addSection("👶", 0xFFE0709E, tr("الطفل والكيانات", "Baby & entities"), tr("الاسم، الميلاد، الحساسات", "Name, birth date, sensors"), new Part() {
+            public void build(LinearLayout l) {
+                entitySettings(l);
+                go2(l);
+            }
+        }, new Part() {
+            public void build(LinearLayout l) { extrasSettings(l); }
+        });
+        addSection("🖥️", 0xFF3E9E8A, tr("الشاشة", "Screen"), tr("ما يظهر، شاشة التوقف", "What shows, screensaver"), new Part() {
+            public void build(LinearLayout l) { displaySettings(l); }
+        });
+        addSection("👂", 0xFF8C6BD1, tr("كاشف البكاء", "Cry detector"), tr("يستمع للغرفة ويخبر HA", "Listens and tells HA"), new Part() {
+            public void build(LinearLayout l) { crySettings(l); }
+        });
+        addSection("🎨", 0xFFE08A3C, tr("اللغة والمظهر", "Language & look"), tr("العربية / English، الثيم", "العربية / English, theme"), new Part() {
+            public void build(LinearLayout l) { languageSettings(l); }
+        }, new Part() {
+            public void build(LinearLayout l) { themeSettings(l); }
+        });
+        addSection("🔒", 0xFFC0544A, tr("كلمة السر والقفل", "Password & lock"), tr("كلمة سر التطبيق، وضع القفل", "App password, lock mode"), new Part() {
+            public void build(LinearLayout l) { passwordAndWeb(l); }
+        }, new Part() {
+            public void build(LinearLayout l) { kioskSettings(l); }
+        });
+        addSection("🔌", 0xFF3B8FB8, tr("الاتصال", "Connection"), tr("صفحة الويب، تشفير ESPHome", "Web page, ESPHome encryption"), new Part() {
+            public void build(LinearLayout l) { webSettings(l); }
+        }, new Part() {
+            public void build(LinearLayout l) { encryptionSettings(l); }
+        });
+        addSection("📱", 0xFF6B7A8F, tr("الجهاز", "Device"), tr("الحالة، البطارية، الأذونات", "Status, battery, permissions"), new Part() {
+            public void build(LinearLayout l) { deviceSettings(l); }
+        });
+        showSection(Math.min(selSection, secViews.size() - 1));
+        return root;
+    }
+
+    private void addSection(String emoji, int color, String title, String sub, Part... parts) {
+        final int idx = secViews.size();
+        LinearLayout sec = new LinearLayout(this);
+        sec.setOrientation(LinearLayout.VERTICAL);
+        for (Part p : parts) {
+            LinearLayout card = new LinearLayout(this);
+            card.setOrientation(LinearLayout.VERTICAL);
+            card.setBackground(round(CARD, dp(18)));
+            card.setPadding(dp(18), dp(10), dp(18), dp(14));
+            p.build(card);
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, -2);
+            lp.bottomMargin = dp(12);
+            sec.addView(card, lp);
+        }
+        secViews.add(sec);
+        secTitles.add(emoji + "  " + title);
+
+        LinearLayout item = new LinearLayout(this);
+        item.setGravity(Gravity.CENTER_VERTICAL);
+        item.setPadding(dp(10), dp(9), dp(10), dp(9));
+        TextView ic = new TextView(this);
+        ic.setText(emoji);
+        ic.setTextSize(18);
+        ic.setGravity(Gravity.CENTER);
+        GradientDrawable dot = new GradientDrawable();
+        dot.setShape(GradientDrawable.OVAL);
+        dot.setColor(color);
+        ic.setBackground(dot);
+        item.addView(ic, new LinearLayout.LayoutParams(dp(40), dp(40)));
+        LinearLayout tx = new LinearLayout(this);
+        tx.setOrientation(LinearLayout.VERTICAL);
+        tx.setPadding(dp(12), 0, dp(4), 0);
+        TextView a = new TextView(this);
+        a.setText(title);
+        a.setTextSize(16);
+        a.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
+        a.setTextColor(INK);
+        tx.addView(a);
+        TextView b = new TextView(this);
+        b.setText(sub);
+        b.setTextSize(12);
+        b.setTextColor(MUTED);
+        tx.addView(b);
+        item.addView(tx, new LinearLayout.LayoutParams(0, -2, 1));
+        item.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) { showSection(idx); }
+        });
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, -2);
+        lp.bottomMargin = dp(2);
+        navList.addView(item, lp);
+        navItems.add(item);
+    }
+
+    private void showSection(int i) {
+        selSection = i;
+        pane.removeAllViews();
+        pane.addView(secViews.get(i));
+        paneTitle.setText(secTitles.get(i));
+        status.setText("");
+        for (int k = 0; k < navItems.size(); k++)
+            navItems.get(k).setBackground(k == i ? round(withAlpha(TITLE, 0x26), dp(16)) : null);
+        paneScroll.scrollTo(0, 0);
+    }
+
+    /** Address, sign-in, device name and page. */
+    private void accountSettings(LinearLayout l) {
+        url = field(l, tr("عنوان Home Assistant", "Home Assistant address"), Prefs.baseUrl(this), InputType.TYPE_TEXT_VARIATION_URI);
+        user = field(l, tr("اسم المستخدم", "Username"), "", InputType.TYPE_TEXT_VARIATION_NORMAL);
+        pass = field(l, tr("كلمة المرور", "Password"), "", InputType.TYPE_TEXT_VARIATION_PASSWORD);
+        name = field(l, tr("اسم الجهاز في Home Assistant (بالإنجليزية)", "Device name in Home Assistant (English letters)"), Prefs.deviceName(this), InputType.TYPE_TEXT_VARIATION_NORMAL);
+        page = field(l, tr("الصفحة المعروضة (اتركها فارغة = لوحة طفلي المدمجة في التطبيق)", "Page to show (leave empty = the baby's panel built into the app)"),
+                Prefs.builtInPage(this) ? "" : Prefs.page(this), InputType.TYPE_TEXT_VARIATION_URI);
+        go = button(l, Prefs.loggedIn(this) ? tr("حفظ وفتح اللوحة", "Save and open the panel") : tr("دخول", "Sign in"), new View.OnClickListener() {
+            public void onClick(View v) { submit(); }
+        });
+        style(go, true);
+        if (Prefs.loggedIn(this)) {
+            text(l, tr("اترك كلمة المرور فارغة للإبقاء على الدخول الحالي.", "Leave the password empty to keep the current sign-in."), 13).setTextColor(MUTED);
+            button(l, tr("تسجيل خروج", "Sign out"), new View.OnClickListener() {
+                public void onClick(View v) {
+                    Prefs.setAuth(LoginActivity.this, "");
+                    startActivity(new Intent(LoginActivity.this, SetupActivity.class)
+                            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK));
+                    finish();
+                }
+            });
+        }
+        button(l, tr("إعادة معالج الإعداد", "Run the setup wizard again"), new View.OnClickListener() {
+            public void onClick(View v) { startActivity(new Intent(LoginActivity.this, SetupActivity.class)); finish(); }
+        });
+    }
+
+    /** The baby's name and birth date are saved with the same button as the address. */
+    private void go2(LinearLayout l) {
+        style(button(l, tr("حفظ وفتح اللوحة", "Save and open the panel"), new View.OnClickListener() {
+            public void onClick(View v) { submit(); }
+        }), true);
+    }
+
+    /** Status of the service, battery and permissions. */
+    private void deviceSettings(LinearLayout l) {
+        info = text(l, "", 14);
+        info.setLineSpacing(dp(3), 1f);
+        button(l, tr("إيقاف تحسين البطارية لهذا التطبيق", "Turn off battery optimization for this app"), new View.OnClickListener() {
+            public void onClick(View v) { askBatteryExemption(); }
+        });
+        if (Compat.needsOverlayPermission()) {
+            button(l, tr("السماح بالظهور فوق التطبيقات (لتفتح اللوحة وحدها بعد التشغيل وعند حمل الهاتف)",
+                    "Allow display over other apps (so the panel opens by itself after a restart and when picked up)"), new View.OnClickListener() {
+                public void onClick(View v) { Compat.requestOverlayPermission(LoginActivity.this); }
+            });
+        }
+        button(l, tr("فتح إعدادات أندرويد", "Open Android settings"), new View.OnClickListener() {
+            public void onClick(View v) {
+                if (Kiosk.active(LoginActivity.this)) { status.setText(tr("الهاتف مقفل: استعمل \"خروج مؤقت إلى أندرويد\" في قسم كلمة السر والقفل", "The phone is locked: use \"Leave to Android for a while\" in Password & lock")); return; }
+                startActivity(new Intent(Settings.ACTION_SETTINGS));
+            }
+        });
+    }
+
+    // ------------------------------------------------------------------ look
+    /** Colour of the cards: white on light themes, a little lighter than the background on the dark one. */
+    private int CARD;
+
+    private static int cardColor(int bg) {
+        double lum = (0.299 * Color.red(bg) + 0.587 * Color.green(bg) + 0.114 * Color.blue(bg)) / 255;
+        if (lum > 0.5) return Color.WHITE;
+        return Color.rgb(Math.min(255, Color.red(bg) + 22), Math.min(255, Color.green(bg) + 22), Math.min(255, Color.blue(bg) + 26));
+    }
+
+    private static int withAlpha(int c, int a) { return (c & 0x00FFFFFF) | (a << 24); }
+
+    private static GradientDrawable round(int color, int radius) {
+        GradientDrawable g = new GradientDrawable();
+        g.setColor(color);
+        g.setCornerRadius(radius);
+        return g;
+    }
+
+    /** Rounded buttons: filled for the main action, soft for the others. */
+    private Button style(Button b, boolean primary) {
+        b.setAllCaps(false);
+        b.setTextSize(15);
+        b.setTextColor(primary ? Color.WHITE : TITLE);
+        b.setBackground(round(primary ? TITLE : withAlpha(TITLE, 0x1F), dp(22)));
+        b.setPadding(dp(16), dp(8), dp(16), dp(8));
+        b.setMinHeight(dp(46));
+        b.setStateListAnimator(null);
+        return b;
+    }
+
+    private Button newButton() { return style(new Button(this), false); }
 
     /** Unlocked with the password until this screen is closed (survives recreate()). */
     private static boolean sessionOpen;
@@ -321,7 +537,7 @@ public class LoginActivity extends Activity {
             text(l, tr("اضغط على أي زر لاختيار الكيان من قائمة Home Assistant. التغيير يظهر على اللوحة فوراً.", "Tap a button to pick the entity from Home Assistant. The panel changes at once."), 13).setTextColor(MUTED);
             for (final String[] role : Prefs.ROLES) {
                 text(l, roleLabel(role), 15).setTextColor(MUTED);
-                final Button b = new Button(this);
+                final Button b = newButton();
                 b.setAllCaps(false);
                 showEntity(b, role[0]);
                 b.setOnClickListener(new View.OnClickListener() {
@@ -348,7 +564,7 @@ public class LoginActivity extends Activity {
             final int idx = i;
             JSONObject e = ex.optJSONObject(i);
             String name = e.optString("name", "");
-            Button b = new Button(this);
+            Button b = newButton();
             b.setAllCaps(false);
             b.setText((name.length() > 0 ? name + "\n" : "") + e.optString("id"));
             b.setOnClickListener(new View.OnClickListener() {
@@ -646,7 +862,7 @@ public class LoginActivity extends Activity {
             public void run() { mins.setText(tr("تظهر بعد ", "Shows after ") + Math.round(Prefs.saverMinutes(LoginActivity.this)) + tr(" دقيقة بلا لمس", " min without touch")); }
         };
         showMins.run();
-        Button minus = new Button(this), plus = new Button(this);
+        Button minus = newButton(), plus = newButton();
         minus.setText("−");
         plus.setText("+");
         View.OnClickListener step = new View.OnClickListener() {
@@ -700,7 +916,7 @@ public class LoginActivity extends Activity {
             }
         };
         show.run();
-        Button minus = new Button(this), plus = new Button(this);
+        Button minus = newButton(), plus = newButton();
         minus.setText("−");
         plus.setText("+");
         View.OnClickListener step = new View.OnClickListener() {
@@ -749,15 +965,18 @@ public class LoginActivity extends Activity {
         final String[] codes = {"ar", "en"};
         for (int i = 0; i < 2; i++) {
             final String code = codes[i];
-            Button b = new Button(this);
+            Button b = newButton();
             b.setAllCaps(false);
             boolean cur = code.equals(Prefs.lang(this));
             b.setText((cur ? "✓ " : "") + Prefs.LANG_OPTIONS[i]);
+            if (cur) style(b, true);
             b.setEnabled(!cur);
             b.setOnClickListener(new View.OnClickListener() {
                 public void onClick(View v) { setLanguage(code); }
             });
-            row.addView(b, new LinearLayout.LayoutParams(0, -2, 1));
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, -2, 1);
+            lp.setMargins(dp(4), dp(4), dp(4), dp(4));
+            row.addView(b, lp);
         }
         l.addView(row);
     }
@@ -774,7 +993,7 @@ public class LoginActivity extends Activity {
     /** Colour theme of the panel, screensavers, web page and this screen. */
     private void themeSettings(LinearLayout l) {
         section(l, tr("الثيم", "Theme"));
-        final Button b = new Button(this);
+        final Button b = newButton();
         b.setAllCaps(false);
         b.setText("🎨 " + Prefs.themeName(this, Prefs.themeIndex(this)) + "  ▾");
         b.setOnClickListener(new View.OnClickListener() {
@@ -875,9 +1094,10 @@ public class LoginActivity extends Activity {
     }
 
     private void section(LinearLayout l, String title) {
-        TextView t = text(l, title, 20);
+        TextView t = text(l, title, 17);
         t.setTextColor(TITLE);
-        t.setPadding(0, dp(18), 0, dp(4));
+        t.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
+        t.setPadding(0, dp(8), 0, dp(4));
     }
 
     private void confirm(String msg, final Runnable yes) {
@@ -891,7 +1111,7 @@ public class LoginActivity extends Activity {
 
     /** Which screensaver design is shown (also a select in Home Assistant). */
     private void saverStyleSettings(LinearLayout l) {
-        final Button b = new Button(this);
+        final Button b = newButton();
         b.setAllCaps(false);
         final Runnable show = new Runnable() {
             public void run() {
@@ -944,14 +1164,27 @@ public class LoginActivity extends Activity {
         if (u != null) u.applyLayout();
     }
 
-    private CheckBox check(LinearLayout l, String label, boolean on, CompoundButton.OnCheckedChangeListener cl) {
-        CheckBox c = new CheckBox(this);
-        c.setText(label);
-        c.setTextColor(INK);
-        c.setTextSize(16);
+    /** A setting with a switch at the end of the row; the whole row toggles it. */
+    private CompoundButton check(LinearLayout l, String label, boolean on, CompoundButton.OnCheckedChangeListener cl) {
+        LinearLayout row = new LinearLayout(this);
+        row.setGravity(Gravity.CENTER_VERTICAL);
+        row.setPadding(0, dp(8), 0, dp(8));
+        TextView t = new TextView(this);
+        t.setText(label);
+        t.setTextColor(INK);
+        t.setTextSize(16);
+        row.addView(t, new LinearLayout.LayoutParams(0, -2, 1));
+        final Switch c = new Switch(this);
         c.setChecked(on);
+        int[][] st = {{android.R.attr.state_checked}, {}};
+        c.setThumbTintList(new ColorStateList(st, new int[]{TITLE, Color.rgb(0xF4, 0xF1, 0xF3)}));
+        c.setTrackTintList(new ColorStateList(st, new int[]{withAlpha(TITLE, 0x88), withAlpha(MUTED, 0x66)}));
         c.setOnCheckedChangeListener(cl);
-        l.addView(c);
+        row.addView(c);
+        row.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) { c.toggle(); }
+        });
+        l.addView(row);
         return c;
     }
 
@@ -976,7 +1209,7 @@ public class LoginActivity extends Activity {
 
     @Override
     protected void onDestroy() {
-        if (isFinishing()) sessionOpen = false;
+        if (isFinishing()) { sessionOpen = false; selSection = 0; }
         h.removeCallbacksAndMessages(null);
         super.onDestroy();
     }
@@ -1083,17 +1316,21 @@ public class LoginActivity extends Activity {
         e.setSingleLine(true);
         e.setTextColor(INK);
         e.setInputType(InputType.TYPE_CLASS_TEXT | variation);
+        GradientDrawable g = round(withAlpha(MUTED, 0x14), dp(12));
+        g.setStroke(dp(1), withAlpha(MUTED, 0x44));
+        e.setBackground(g);
+        e.setPadding(dp(12), dp(10), dp(12), dp(10));
         if (Build.VERSION.SDK_INT >= 17) e.setTextDirection(View.TEXT_DIRECTION_LTR);
         l.addView(e);
         return e;
     }
 
     private Button button(LinearLayout l, String s, View.OnClickListener cl) {
-        Button b = new Button(this);
+        Button b = newButton();
         b.setText(s);
         b.setOnClickListener(cl);
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, -2);
-        lp.topMargin = dp(8);
+        lp.topMargin = dp(10);
         l.addView(b, lp);
         return b;
     }
