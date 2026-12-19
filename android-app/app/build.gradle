@@ -10,8 +10,8 @@ android {
         applicationId 'com.babyroom.panel'
         minSdk 21          // Android 5.0+ (Galaxy J7 SM-J700H runs 6.0.1)
         targetSdk 28       // old-device friendly; the app is sideloaded, not published
-        versionCode 9
-        versionName '1.7.1'
+        versionCode 10
+        versionName '1.8'
         buildConfigField 'long', 'BUILD_TIME', System.currentTimeMillis() + 'L'
     }
 

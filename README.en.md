@@ -123,6 +123,10 @@ The app's settings on the tablet (behind the app password: long-press the top-le
 |---|---|
 | ![](screenshots/en/settings-look.png) | ![](screenshots/en/settings-themes.png) |
 
+The backup card on the web page:
+
+<img src="screenshots/en/backup.png" width="420">
+
 - **It appears in Home Assistant as an ESPHome device**, discovered automatically and added through the ESPHome integration. It provides these entities:
 
 | Entity | What it does |

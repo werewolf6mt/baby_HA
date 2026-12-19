@@ -123,6 +123,10 @@
 |---|---|
 | ![](screenshots/settings-look.png) | ![](screenshots/settings-themes.png) |
 
+بطاقة النسخ الاحتياطي في صفحة الويب:
+
+<img src="screenshots/backup.png" width="420">
+
 - **يظهر في Home Assistant كجهاز ESPHome**، يُكتشف تلقائياً ويُضاف من تكامل ESPHome. يعطي هذه الكيانات:
 
 | الكيان | العمل |
