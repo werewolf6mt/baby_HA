@@ -33,6 +33,7 @@ import java.util.Locale;
 public class SetupActivity extends Activity {
     private final Handler h = new Handler(Looper.getMainLooper());
     private WebView web;
+    private static final int REQ_OPEN = 42;
 
     @SuppressLint({"SetJavaScriptEnabled", "AddJavascriptInterface"})
     @Override
@@ -90,6 +91,25 @@ public class SetupActivity extends Activity {
                 else web.loadUrl("javascript:" + code);
             }
         });
+    }
+
+    @Override
+    protected void onActivityResult(int req, int result, Intent data) {
+        super.onActivityResult(req, result, data);
+        if (req != REQ_OPEN || result != RESULT_OK || data == null || data.getData() == null) return;
+        final Uri uri = data.getData();
+        new Thread(new Runnable() {
+            public void run() {
+                try {
+                    String note = Backup.restore(SetupActivity.this, Backup.read(SetupActivity.this, uri));
+                    callback("restore", true, note);
+                } catch (Backup.Bad e) {
+                    callback("restore", false, e.getMessage());
+                } catch (Exception e) {
+                    callback("restore", false, Prefs.tr(SetupActivity.this, "تعذّرت قراءة الملف", "Could not read the file"));
+                }
+            }
+        }).start();
     }
 
     private void callback(String kind, boolean ok, String data) {
@@ -243,6 +263,20 @@ public class SetupActivity extends Activity {
             Prefs.setLang(SetupActivity.this, lang);
             RoomService s = RoomService.instance;
             if (s != null) { s.publishLayout(); s.updateNotification(); }
+        }
+
+        /** Settings from a backup file, on the wizard's first page (a new or reset device). */
+        @JavascriptInterface
+        public void restoreFile() {
+            h.post(new Runnable() {
+                public void run() {
+                    try {
+                        startActivityForResult(Backup.openIntent(), REQ_OPEN);
+                    } catch (Exception e) {
+                        callback("restore", false, Prefs.tr(SetupActivity.this, "لا يوجد تطبيق ملفات على هذا الجهاز. استعمل النسخ الاحتياطي من صفحة الويب", "This device has no files app. Use the backup on the web page"));
+                    }
+                }
+            });
         }
 
         @JavascriptInterface

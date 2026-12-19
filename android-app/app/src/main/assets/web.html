@@ -235,6 +235,18 @@
       <div class="row" style="margin-top:6px"><span class="l" data-i="enc_on"></span><div class="tg" id="tEnc"></div></div>
       <div class="hint" id="encHint"></div>
     </div>
+
+    <!-- النسخ الاحتياطي -->
+    <div class="card">
+      <h2>💾 <span data-i="backup"></span></h2>
+      <div class="hint" style="margin-top:0" data-i="backup_p"></div>
+      <div class="chips" style="margin-top:10px">
+        <button class="btn main" id="bBackup" data-i="backup_save"></button>
+        <button class="btn" id="bRestore" data-i="backup_open"></button>
+      </div>
+      <input type="file" id="restFile" accept=".json,application/json" style="display:none">
+      <div class="hint" data-i="backup_hint"></div>
+    </div>
   </div>
 </div>
 
@@ -275,6 +287,10 @@ var L = {
     enc_on: "تشفير الاتصال مع Home Assistant", enc_yes: "مفعّل", enc_no: "متوقف — الاتصال غير مشفّر",
     enc_hint_on: "عند إضافة الجهاز في Home Assistant (أو عندما يطلب المفتاح) الصق هذا المفتاح. بعد \"مفتاح جديد\" يطلبه Home Assistant من جديد.",
     enc_hint_off: "بلا تشفير اترك حقل المفتاح فارغاً في Home Assistant. ننصح بتشغيله.",
+    backup: "النسخ الاحتياطي", backup_p: "ملف صغير فيه إعدادات التطبيق: الطفل، والكيانات، وما يظهر على الشاشة، والثيم، واللغة، والوحدات، وكاشف البكاء.",
+    backup_save: "💾 حفظ نسخة احتياطية", backup_open: "📂 استعادة نسخة",
+    backup_hint: "لا يشمل الملف: الدخول إلى Home Assistant، وكلمة سر التطبيق، ومفتاح تشفير ESPHome، وملفات الأصوات التي أضفتها. أما سجل الرضاعة والوزن واللقاحات فمحفوظ في Home Assistant نفسه.",
+    backup_from: "تاريخ النسخة: ", backup_q: "ستحل إعداداتها محل الإعدادات الحالية. متابعة؟", backup_done: "تمت استعادة الإعدادات ✓", backup_bad: "هذا الملف ليس نسخة احتياطية من تطبيق غرفة طفلي",
     new_key_q: "سيتوقف اتصال Home Assistant حتى تلصق المفتاح الجديد فيه. متابعة؟", enc_off_q: "إيقاف التشفير؟ سيطلب Home Assistant إعادة الإعداد بلا مفتاح.",
     close: "إغلاق", use: "استعمال", search: "بحث…", loading: "جارٍ جلب القائمة من Home Assistant…", nothing: "لا توجد كيانات من هذا النوع.", no_light: "— بدون ضوء —", no_sensor: "— بدون (البطاقة مخفية) —",
     saved: "تم الحفظ ✓", copied: "تم النسخ ✓", wrong: "خطأ", offline: "تعذّر الاتصال بالهاتف",
@@ -305,6 +321,10 @@ var L = {
     enc_on: "Encrypt the connection to Home Assistant", enc_yes: "On", enc_no: "Off — the connection is not encrypted",
     enc_hint_on: "When adding the device in Home Assistant (or when it asks for the key), paste this key. After \"New key\" Home Assistant asks for it again.",
     enc_hint_off: "Without encryption leave the key empty in Home Assistant. Turning it on is recommended.",
+    backup: "Backup", backup_p: "A small file with the app's settings: the baby, the entities, what shows on the screen, the theme, the language, the units and the cry detector.",
+    backup_save: "💾 Save a backup", backup_open: "📂 Restore a backup",
+    backup_hint: "Not in the file: the Home Assistant sign-in, the app password, the ESPHome encryption key and the sound files you added. The feeding log, weight and vaccines are kept in Home Assistant itself.",
+    backup_from: "Backup from: ", backup_q: "Its settings replace the current ones. Continue?", backup_done: "Settings restored ✓", backup_bad: "This file is not a Baby's Room backup",
     new_key_q: "Home Assistant disconnects until you paste the new key in it. Continue?", enc_off_q: "Turn encryption off? Home Assistant will ask to set the device up without a key.",
     close: "Close", use: "Use", search: "Search…", loading: "Getting the list from Home Assistant…", nothing: "No entities of this kind.", no_light: "— No light —", no_sensor: "— None (card hidden) —",
     saved: "Saved ✓", copied: "Copied ✓", wrong: "Error", offline: "Cannot reach the phone",
@@ -630,6 +650,32 @@ on("pickList", "click", function (e) {
   if (!el || !el.getAttribute) return; var n = +el.getAttribute("data-n"); pick(n === -2 ? "none" : n < 0 ? "" : pickItems[n].id);
 });
 on("bBaby", "click", function () { set({ baby: { name: $("bName").value, birth: $("bDate").value } }); });
+on("bBackup", "click", function () {
+  api("GET", "/api/backup", null, function (d) {
+    if (!d.text) { toast(d.error || t("wrong"), true); return; }
+    var a = document.createElement("a"), u = URL.createObjectURL(new Blob([d.text], { type: "application/json" }));
+    a.href = u; a.download = d.name; document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    setTimeout(function () { URL.revokeObjectURL(u); }, 10000);
+  });
+});
+on("bRestore", "click", function () { $("restFile").value = ""; $("restFile").click(); });
+on("restFile", "change", function () {
+  var f = this.files[0]; if (!f) return;
+  if (f.size > 60000) { toast(t("backup_bad"), true); return; }
+  var r = new FileReader();
+  r.onload = function () {
+    var b = null; try { b = JSON.parse(String(r.result).replace(/^\uFEFF/, "")); } catch (e) {}
+    if (!b || b.app !== "com.babyroom.panel" || !b.settings) { toast(t("backup_bad"), true); return; }
+    if (!confirm(t("backup_from") + (b.created || "?") + "\n" + t("backup_q"))) return;
+    api("POST", "/api/restore", b, function (d) {
+      if (d.error) { toast(d.error, true); return; }
+      toast((t("backup_done") + " " + (d.note || "")).trim());
+      setTimeout(load, 1500);   /* a new device name restarts the service: the page may then ask to sign in again */
+    });
+  };
+  r.onerror = function () { toast(t("backup_bad"), true); };
+  r.readAsText(f);
+});
 on("bShowKey", "click", function () { keyShown = !keyShown; render(S); });
 on("bCopy", "click", function () {
   var k = S.key;

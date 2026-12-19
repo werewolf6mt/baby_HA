@@ -136,6 +136,7 @@
       <!-- 0: ترحيب -->
       <div class="page welcome" data-k="st0" data-e="👋">
         <div class="langs" id="langs"><span data-l="ar">العربية</span><span data-l="en">English</span><span data-l="tr">Türkçe</span><span data-l="de">Deutsch</span><span data-l="fr">Français</span><span data-l="es">Español</span></div>
+        <div class="msg" id="restMsg" style="margin-bottom:10px"></div>
         <div class="face">👶<span class="bow">🎀</span></div>
         <h1 style="margin-top:8px" data-i="w_h"></h1>
         <p class="sub" data-i="w_p"></p>
@@ -144,7 +145,7 @@
           <span class="feat" data-i="f3"></span><span class="feat" data-i="f4"></span>
           <span class="feat" data-i="f5"></span>
         </div>
-        <div class="hint" id="webHint0" style="margin-top:10px"></div>
+        <div class="hint" id="webHint0" style="margin-top:6px"></div>
       </div>
 
       <!-- 1: Home Assistant -->
@@ -256,6 +257,7 @@
     </div>
     <div id="foot">
       <span class="btn" id="bBack" data-i="b_back"></span>
+      <span class="btn" id="bRestore" style="margin:0 8px" data-i="b_restore"></span>
       <span class="grow"></span>
       <span class="btn" id="bSkip" style="margin:0 8px" data-i="b_skip"></span>
       <span class="btn main" id="bNext"></span>
@@ -292,6 +294,7 @@ var L = {
     p_h: "🔑 كلمة سر التطبيق", p_p: "اخترها بنفسك (4 أحرف أو أرقام على الأقل). تحمي إعدادات الهاتف، وتدخل بها إلى صفحة الإعدادات على الويب.",
     l_p1: "كلمة السر", l_p2: "أعد كتابتها", p_short: "كلمة السر 4 أحرف أو أرقام على الأقل", p_diff: "الكلمتان غير متطابقتين",
     p_set: "كلمة سر التطبيق محفوظة ✓ (تُغيَّر من الإعدادات)",
+    b_restore: "📂 عندي نسخة احتياطية: استعادتها", rest_ok: "تمت استعادة الإعدادات ✓ تابع الخطوات لتسجيل الدخول.",
     web0: "💻 صفحة الإعدادات على الويب: ", web0b: " — تدخلها بكلمة سر التطبيق التي تختارها بعد قليل.",
     e_h: "ماذا تعرض اللوحة؟", e_p: "اضغط على أي سطر لاختيار الكيان من قائمة Home Assistant. ما فيه baby أو nursery أو bedroom يظهر أولاً.",
     s_h: "الشاشة", s_p: "اختر ما يظهر على اللوحة. يمكنك تغييره لاحقاً من الإعدادات، أو من Home Assistant.",
@@ -340,6 +343,7 @@ var L = {
     p_h: "🔑 App password", p_p: "Choose it yourself (at least 4 characters). It protects the phone's settings and signs you in to the web settings page.",
     l_p1: "Password", l_p2: "Type it again", p_short: "The password needs at least 4 characters", p_diff: "The two passwords differ",
     p_set: "App password saved ✓ (change it in the settings)",
+    b_restore: "📂 I have a backup: restore it", rest_ok: "Settings restored ✓ Go on with the steps to sign in.",
     web0: "💻 Web settings page: ", web0b: " — sign in with the app password you choose in a moment.",
     e_h: "What does the panel show?", e_p: "Tap a row to pick the entity from Home Assistant. Ids with baby, nursery or bedroom come first.",
     s_h: "Screen", s_p: "Choose what the panel shows. You can change it later in the settings or from Home Assistant.",
@@ -428,6 +432,7 @@ function renderSteps() {
   $("steps").innerHTML = h;
 }
 function renderFoot() {
+  $("bRestore").style.display = step === 0 ? "" : "none";
   $("bBack").style.visibility = step === 0 ? "hidden" : "visible";
   $("bSkip").style.display = skippable() ? "" : "none";
   var last = step === pages.length - 1;
@@ -574,6 +579,16 @@ function renderHa() {
 
 /* ------------------------------ callbacks from the app ------------------------------ */
 window.onSetup = function (kind, ok, data) {
+  if (kind === "restore") {
+    if (ok) {
+      /* the restored values take the place of what the fields had */
+      var f = ["url", "dev", "bName", "bDate"]; for (var i = 0; i < f.length; i++) $(f[i]).value = "";
+      state(); lang = S.lang === "ar" || LANGS[S.lang] ? S.lang : "en"; applyLang(); show(0);
+    }
+    msg("restMsg", ok ? (t("rest_ok") + " " + data) : data, ok ? "good" : "err");
+    $("body").scrollTop = 0;
+    return;
+  }
   if (kind === "login") {
     if (ok) { $("pass").value = ""; state(); msg("loginMsg", t("logged"), "good"); renderFoot(); setTimeout(function () { show(2); }, 600); }
     else msg("loginMsg", data, "err");
@@ -590,6 +605,7 @@ function init() {
   state();
   lang = S.lang === "ar" || LANGS[S.lang] ? S.lang : "en";
   applyLang();
+  tap($("bRestore"), function () { msg("restMsg", ""); APP.restoreFile(); });
   tap($("langs"), function (e) {
     var l = e.target.getAttribute && e.target.getAttribute("data-l");
     if (!l || l === lang) return;

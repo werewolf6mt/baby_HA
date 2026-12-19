@@ -159,6 +159,16 @@ final class WebSettingsServer {
             JSONObject r = new JSONObject().put("state", AppSettings.state(ctx));
             if (err != null) r.put("error", err);
             json(out, 200, r);
+        } else if ("GET".equals(method) && "/api/backup".equals(path)) {
+            json(out, 200, new JSONObject().put("name", Backup.fileName()).put("text", Backup.create(ctx).toString(2)));
+        } else if ("POST".equals(method) && "/api/restore".equals(path)) {
+            JSONObject r = new JSONObject();
+            try {
+                r.put("note", Backup.restore(ctx, Backup.parse(ctx, body)));
+            } catch (Backup.Bad e) {
+                r.put("error", e.getMessage());
+            }
+            json(out, 200, r);
         } else if ("GET".equals(method) && "/api/entities".equals(path)) {
             String role = param(query, "role");
             try {

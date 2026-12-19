@@ -17,7 +17,7 @@ final class Prefs {
     static final String DEFAULT_NAME = "Baby Room";
     static final int API_PORT = 6053;
 
-    private static SharedPreferences sp(Context c) {
+    static SharedPreferences sp(Context c) {
         return c.getApplicationContext().getSharedPreferences("babyroom", Context.MODE_PRIVATE);
     }
 

@@ -215,6 +215,9 @@ public class LoginActivity extends Activity {
         addSection("📱", 0xFF6B7A8F, tr("الجهاز", "Device"), tr("الحالة، البطارية، الأذونات", "Status, battery, permissions"), new Part() {
             public void build(LinearLayout l) { deviceSettings(l); }
         });
+        addSection("💾", 0xFF5B8C5A, tr("النسخ الاحتياطي", "Backup"), tr("حفظ الإعدادات واستعادتها", "Save and restore the settings"), new Part() {
+            public void build(LinearLayout l) { backupSettings(l); }
+        });
         showSection(Math.min(selSection, secViews.size() - 1));
         return root;
     }
@@ -336,6 +339,85 @@ public class LoginActivity extends Activity {
             public void onClick(View v) {
                 if (Kiosk.active(LoginActivity.this)) { status.setText(tr("الهاتف مقفل: استعمل \"خروج مؤقت إلى أندرويد\" في قسم كلمة السر والقفل", "The phone is locked: use \"Leave to Android for a while\" in Password & lock")); return; }
                 startActivity(new Intent(Settings.ACTION_SETTINGS));
+            }
+        });
+    }
+
+    // ------------------------------------------------------------------ backup
+    private static final int REQ_SAVE = 41, REQ_OPEN = 42;
+
+    private void backupSettings(LinearLayout l) {
+        section(l, tr("حفظ نسخة", "Save a backup"));
+        text(l, tr("ملف صغير فيه إعدادات التطبيق: الطفل، والكيانات، وما يظهر على الشاشة، والثيم، واللغة، والوحدات، وكاشف البكاء.",
+                "A small file with the app's settings: the baby, the entities, what shows on the screen, the theme, the language, the units and the cry detector."), 14);
+        style(button(l, tr("💾 حفظ نسخة احتياطية", "💾 Save a backup"), new View.OnClickListener() {
+            public void onClick(View v) { pickFile(Backup.saveIntent(), REQ_SAVE); }
+        }), true);
+        section(l, tr("استعادة نسخة", "Restore a backup"));
+        button(l, tr("📂 اختيار ملف النسخة", "📂 Choose the backup file"), new View.OnClickListener() {
+            public void onClick(View v) { pickFile(Backup.openIntent(), REQ_OPEN); }
+        });
+        text(l, tr("لا يشمل الملف: الدخول إلى Home Assistant، وكلمة سر التطبيق، ومفتاح تشفير ESPHome، وملفات الأصوات التي أضفتها. أما سجل الرضاعة والوزن واللقاحات فمحفوظ في Home Assistant نفسه.",
+                "Not in the file: the Home Assistant sign-in, the app password, the ESPHome encryption key and the sound files you added. The feeding log, weight and vaccines are kept in Home Assistant itself."), 13)
+                .setTextColor(MUTED);
+    }
+
+    private void pickFile(Intent i, int req) {
+        if (Kiosk.inLockTask(this)) {
+            status.setText(tr("الهاتف مقفل: استعمل النسخ الاحتياطي من صفحة الويب، أو \"خروج مؤقت إلى أندرويد\" في قسم كلمة السر والقفل",
+                    "The phone is locked: use the backup on the web page, or \"Leave to Android for a while\" in Password & lock"));
+            return;
+        }
+        try {
+            startActivityForResult(i, req);
+        } catch (Exception e) {
+            status.setText(tr("لا يوجد تطبيق ملفات على هذا الجهاز. استعمل النسخ الاحتياطي من صفحة الويب", "This device has no files app. Use the backup on the web page"));
+        }
+    }
+
+    @Override
+    protected void onActivityResult(final int req, int result, Intent data) {
+        super.onActivityResult(req, result, data);
+        if (result != RESULT_OK || data == null || data.getData() == null || (req != REQ_SAVE && req != REQ_OPEN)) return;
+        if (!sessionOpen) { toast(tr("أُغلقت الإعدادات. افتحها وحاول مرة أخرى", "The settings were closed. Open them and try again")); return; }
+        final Uri uri = data.getData();
+        new Thread(new Runnable() {
+            public void run() {
+                String err = null;
+                org.json.JSONObject read = null;
+                try {
+                    if (req == REQ_SAVE) Backup.write(LoginActivity.this, uri);
+                    else read = Backup.read(LoginActivity.this, uri);
+                } catch (Backup.Bad e) {
+                    err = e.getMessage();
+                } catch (Exception e) {
+                    err = req == REQ_SAVE ? tr("تعذّر حفظ الملف", "Could not save the file") : tr("تعذّرت قراءة الملف", "Could not read the file");
+                }
+                final String fErr = err;
+                final org.json.JSONObject b = read;
+                h.post(new Runnable() {
+                    public void run() {
+                        if (isFinishing()) return;
+                        if (fErr != null) status.setText(fErr);
+                        else if (b == null) toast(tr("حُفظت النسخة ✓", "Backup saved ✓"));
+                        else askRestore(b);
+                    }
+                });
+            }
+        }).start();
+    }
+
+    private void askRestore(final org.json.JSONObject b) {
+        confirm(tr("تاريخ النسخة: ", "Backup from: ") + "\u200E" + b.optString("created", "?") + "\u200E\n"
+                + tr("ستحل إعداداتها محل الإعدادات الحالية. متابعة؟", "Its settings replace the current ones. Continue?"), new Runnable() {
+            public void run() {
+                try {
+                    String note = Backup.restore(LoginActivity.this, b);
+                    toast((tr("تمت استعادة الإعدادات ✓", "Settings restored ✓") + " " + note).trim());
+                    recreate();
+                } catch (Backup.Bad e) {
+                    status.setText(e.getMessage());
+                }
             }
         });
     }

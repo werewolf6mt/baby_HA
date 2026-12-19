@@ -42,6 +42,8 @@ What it does:
   Pick one in the phone's settings, the setup wizard or HA (`select.baby_room_screensaver_style`).
 - **11 color themes**: Pink (the original), Sky Blue, Mint, Peach, Lavender, Lemon, Ocean, Sand, and three dark ones: Dark, Dark Blue and Dark Green. Change it from the phone's settings, the web page or HA (`select.baby_room_theme`). It covers the panel, the screensavers and the settings.
 - **A web settings page**: open `http://<phone address>:8080` from a computer or your phone, and sign in with the app password you chose. The address shows on the wizard's first page and at the top of the settings screen. It has every setting and the encryption key.
+- **💾 Backup and restore**: save the app's settings (the baby, entities, what shows on the screen, theme, language, units, screensaver and cry detector) to a small file, and restore them on the same device or a new one: from the **Backup** section in the settings, the web page, or the wizard's first page.
+  - The file never holds the Home Assistant sign-in, the app password or the ESPHome key: on a new device you sign in and choose a password as usual. Your own sound files are not in it either. The feeding log, weight and vaccines live in Home Assistant, so Home Assistant's own backup covers them.
 - **An encrypted connection to Home Assistant** (ESPHome's official Noise encryption), with a key created on the phone.
 - **Six languages: Arabic, English, Turkish, German, French and Spanish**, for the panel, screensavers, setup wizard, settings and notification. Change it from the phone or HA (`select.baby_room_language`). The first time, it follows the phone's language. All translations are in `homeassistant/www/babyroom/lang.js`.
 - **Picking up or moving the phone shows the panel** right away, from the screensaver or night mode, even when the screen is off.
@@ -282,6 +284,7 @@ Open the **غرفة طفلي** app (its icon name is Arabic, "Baby's Room"), and
 - **Screensaver**: on/off, the **design**, a **Preview the screensaver now** button, and after how many minutes (− and +).
 - **Show the panel when the phone is picked up or moved**.
 - **Cry detector**: on/off, sensitivity, auto-soothe.
+- **Backup**: save the settings to a file, or restore them from one. In kiosk mode use it from the web page.
 
 The app starts by itself after the phone restarts.
 
@@ -395,6 +398,7 @@ Source files:
 - `LoginActivity`: the settings, and picking entities from the HA list.
 - `esphome/Noise.java`: ESPHome encryption (Noise_NNpsk0_25519_ChaChaPoly_SHA256) written fully in Java, because Android 6 doesn't provide X25519 or ChaCha20.
 - `WebSettingsServer`, `AppSettings` and `assets/web.html`: the web settings page (port 8080).
+- `Backup`: saves the settings to a file and restores them.
 - `EntityList`: fetches the suitable entities from HA and sorts them.
 - `Compat`: differences between Android versions and devices.
 - `BootReceiver`: starts the app after the phone boots.
