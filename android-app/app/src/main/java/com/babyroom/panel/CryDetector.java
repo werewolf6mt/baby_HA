@@ -64,47 +64,84 @@ final class CryDetector {
         thread = null;
     }
 
+    /** How long a muted microphone is given before it is opened anew, in frames (10 s). */
+    private static final int RETRY = 100;
+
+    /** The microphone, already recording, or null. */
+    private static AudioRecord open() {
+        int min = AudioRecord.getMinBufferSize(RATE, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT);
+        int size = Math.max(min, FRAME * 2 * 4);
+        int[] sources = {MediaRecorder.AudioSource.MIC, MediaRecorder.AudioSource.DEFAULT};
+        for (int src : sources) {
+            AudioRecord rec = null;
+            try {
+                rec = new AudioRecord(src, RATE, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT, size);
+                if (rec.getState() == AudioRecord.STATE_INITIALIZED) {
+                    rec.startRecording();
+                    return rec;
+                }
+            } catch (Exception e) {
+                Log.w(TAG, "microphone source " + src, e);
+            }
+            if (rec != null) rec.release();
+        }
+        return null;
+    }
+
+    private static void release(AudioRecord rec) {
+        try { rec.stop(); } catch (Exception ignored) {}
+        rec.release();
+    }
+
     private void loop() {
         AudioRecord rec = null;
         boolean crying = false, blocked = false;
         int silentFrames = 0, levelFrames = 0;
         double levelSum = 0;
         try {
-            int min = AudioRecord.getMinBufferSize(RATE, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT);
-            int size = Math.max(min, FRAME * 2 * 4);
-            int[] sources = {MediaRecorder.AudioSource.MIC, MediaRecorder.AudioSource.DEFAULT};
-            for (int src : sources) {
-                try {
-                    rec = new AudioRecord(src, RATE, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT, size);
-                    if (rec.getState() == AudioRecord.STATE_INITIALIZED) break;
-                    rec.release();
-                } catch (Exception e) {
-                    Log.w(TAG, "microphone source " + src, e);
-                }
-                rec = null;
-            }
-            if (rec == null) { postBlocked(true); Log.w(TAG, "no microphone"); return; }
-            rec.startRecording();
-            Log.i(TAG, "listening");
+            rec = open();
+            if (rec == null) { blocked = true; postBlocked(true); Log.w(TAG, "no microphone"); }
+            else Log.i(TAG, "listening");
             short[] buf = new short[FRAME];
             while (running) {
+                // Android keeps a recording silent for good when it began while the app was not on screen (after
+                // an update or a restart), or another app had the microphone: open a new one until it hears again
+                if (rec == null || (blocked && silentFrames >= RETRY)) {
+                    if (rec != null) release(rec);
+                    else Thread.sleep(RETRY * 100L);
+                    rec = null;
+                    silentFrames = 0;
+                    rec = open();
+                    if (rec == null) continue;
+                }
                 int got = 0;
                 while (got < FRAME && running) {
                     int r = rec.read(buf, got, FRAME - got);
-                    if (r <= 0) { Thread.sleep(50); break; }
+                    if (r < 0) {                             // the microphone broke off
+                        release(rec);
+                        rec = null;
+                        if (!blocked) { blocked = true; postBlocked(true); }
+                        break;
+                    }
+                    if (r == 0) { Thread.sleep(50); break; }
                     got += r;
                 }
                 if (got < FRAME) continue;
                 boolean silent = true;
                 for (short s : buf) if (s != 0) { silent = false; break; }
                 silentFrames = silent ? silentFrames + 1 : 0;
-                boolean nowBlocked = silentFrames > 50;     // 5 s of exact zeros: the mic is muted for us
-                if (nowBlocked != blocked) { blocked = nowBlocked; postBlocked(blocked); }
+                // 5 s of exact zeros: the mic is muted for us; after that it stays so until a real sound
+                boolean nowBlocked = silent && (blocked || silentFrames > 50);
+                if (nowBlocked != blocked) {
+                    blocked = nowBlocked;
+                    if (!blocked) an.relearn();              // the muted time says nothing about the room
+                    postBlocked(blocked);
+                }
                 boolean c = an.feed(buf);
                 if (c != crying) { crying = c; postCrying(c); }
                 levelSum += an.level; levelFrames++;
                 if (levelFrames >= 50) {                     // the level every 5 s
-                    postLevel((float) (levelSum / levelFrames));
+                    if (!blocked) postLevel((float) (levelSum / levelFrames));
                     levelSum = 0; levelFrames = 0;
                 }
             }
@@ -112,10 +149,7 @@ final class CryDetector {
         } catch (Exception e) {
             Log.w(TAG, "cry detector stopped", e);
         } finally {
-            if (rec != null) {
-                try { rec.stop(); } catch (Exception ignored) {}
-                rec.release();
-            }
+            if (rec != null) release(rec);
             if (crying) postCrying(false);
             Log.i(TAG, "stopped listening");
         }
@@ -150,6 +184,16 @@ final class CryDetector {
         private final int[] lagAt = new int[200];            // and its pitch (autocorrelation lag)
         private int cryPos;
         private boolean crying;
+
+        /** Forget the background and the cries so far, and learn the room again. */
+        void relearn() {
+            histN = histPos = 0;
+            floor = 30;
+            Arrays.fill(cry, false);
+            Arrays.fill(lagAt, 0);
+            pending = -1;
+            crying = false;
+        }
 
         boolean feed(short[] pcm) {
             // band-pass about 250-3500 Hz: drops rumble, hum and the heartbeat sound's thump

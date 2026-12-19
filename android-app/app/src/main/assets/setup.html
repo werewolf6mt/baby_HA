@@ -135,7 +135,7 @@
 
       <!-- 0: ترحيب -->
       <div class="page welcome" data-k="st0" data-e="👋">
-        <div class="langs" id="langs"><span data-l="ar">العربية</span><span data-l="en">English</span></div>
+        <div class="langs" id="langs"><span data-l="ar">العربية</span><span data-l="en">English</span><span data-l="tr">Türkçe</span><span data-l="de">Deutsch</span><span data-l="fr">Français</span><span data-l="es">Español</span></div>
         <div class="face">👶<span class="bow">🎀</span></div>
         <h1 style="margin-top:8px" data-i="w_h"></h1>
         <p class="sub" data-i="w_p"></p>
@@ -269,6 +269,7 @@
   <div id="pickList"></div>
 </div></div>
 
+<script src="lang.js"></script>
 <script>
 var APP = window.SetupApp;
 var S = {};              // state from the app
@@ -377,9 +378,15 @@ var L = {
   }
 };
 var lang = "ar";
-function t(k) { return (L[lang] && L[lang][k] !== undefined) ? L[lang][k] : L.ar[k]; }
+/* Arabic and English are here; the other languages are translated from English by lang.js. */
+var LANGS = window.BR_LANG || {};
+function t(k) {
+  if (lang === "ar" || L.en[k] === undefined) return L.ar[k] || k;
+  var d = LANGS[lang], s = L.en[k];
+  return d && d[s] !== undefined ? d[s] : s;
+}
 function applyLang() {
-  document.documentElement.setAttribute("dir", lang === "en" ? "ltr" : "rtl");
+  document.documentElement.setAttribute("dir", lang === "ar" ? "rtl" : "ltr");
   document.documentElement.setAttribute("lang", lang);
   var els = document.querySelectorAll("[data-i]");
   for (var i = 0; i < els.length; i++) els[i].innerHTML = t(els[i].getAttribute("data-i"));
@@ -581,7 +588,7 @@ window.onSetup = function (kind, ok, data) {
 function init() {
   pages = document.querySelectorAll(".page");
   state();
-  lang = S.lang === "en" ? "en" : "ar";
+  lang = S.lang === "ar" || LANGS[S.lang] ? S.lang : "en";
   applyLang();
   tap($("langs"), function (e) {
     var l = e.target.getAttribute && e.target.getAttribute("data-l");

@@ -138,6 +138,10 @@ final class WebSettingsServer {
             send(out, 200, "text/html; charset=utf-8", asset("web.html"));
             return;
         }
+        if ("GET".equals(method) && "/lang.js".equals(path)) {
+            send(out, 200, "application/javascript; charset=utf-8", asset("lang.js"));
+            return;
+        }
         if (!path.startsWith("/api/")) { send(out, 404, "text/plain", "not found".getBytes(UTF8)); return; }
 
         if ("POST".equals(method) && "/api/login".equals(path)) {

@@ -8,12 +8,12 @@ import android.util.Log;
 import java.util.Random;
 
 /**
- * Sleep sounds made by the phone itself, with no files and no network: white, pink and brown
- * noise, rhythmic shushing, a slow heartbeat and ocean-like waves. They never end and never
+ * Sleep sounds made by the phone itself, with no files and no network: white and pink
+ * noise, a vacuum cleaner, rhythmic shushing, a slow heartbeat and ocean-like waves. They never end and never
  * repeat, so there is no gap when they "loop". Fades in at the start and when the gain changes.
  */
 final class SoundGen {
-    static final String[] KINDS = {"white", "pink", "brown", "shush", "heart", "waves"};
+    static final String[] KINDS = {"white", "pink", "vacuum", "shush", "heart", "waves"};
 
     private static final int RATE = 22050;
     private static final String TAG = "BabyRoomPlayer";
@@ -88,6 +88,48 @@ final class SoundGen {
         private double b0, b1, b2, b3, b4, b5, b6;   // pink filter (Paul Kellet)
         private double brown, hp, prev;
         private long n;
+        // The vacuum cleaner, after the measured spectrum of a real one: a motor turning 74.5 times a second, heard
+        // at these multiples (about 150, 300, 370, 445, 600 Hz, and its fan's whistle at 2600 and 4300 Hz) ...
+        private static final int[] MOTOR = {2, 4, 5, 6, 8, 35, 58};
+        private static final double[] MOTOR_AMP = {0.075, 0.095, 0.133, 0.084, 0.028, 0.047, 0.013};
+        // ... over rushing air: noise in these bands
+        private static final double[] AIR_HZ = {110, 200, 330, 480, 700, 1000, 1500, 2200, 3300, 5000, 8000};
+        private static final double[] AIR_AMP = {-0.106, -0.346, 0.117, 0.577, 0.115, -0.027, -0.014, -0.166, 0.125, -0.060, 0.061};
+        private final double[] motor = new double[MOTOR.length], wobble = new double[MOTOR.length];
+        private final double[] air1 = new double[AIR_HZ.length], air2 = new double[AIR_HZ.length];
+        private double speed, w1, w2;
+
+        private double vacuum(double w) {
+            double out = 0;
+            for (int i = 0; i < AIR_HZ.length; i++) {        // band-pass filters, Q 1.3
+                double c = AIR_COS[i], al = AIR_AL[i];
+                double y = (al * (w - w2) + 2 * c * air1[i] - (1 - al) * air2[i]) / (1 + al);
+                air2[i] = air1[i];
+                air1[i] = y;
+                out += AIR_AMP[i] * y;
+            }
+            w2 = w1;
+            w1 = w;
+            // the load on the motor changes a little all the time: its speed and each tone's strength wander
+            speed += 0.0006 * (rnd.nextFloat() * 2 - 1 - speed);
+            double turn = 2 * Math.PI * 74.5 * (1 + speed) / RATE;
+            for (int i = 0; i < MOTOR.length; i++) {
+                wobble[i] += 0.002 * (rnd.nextFloat() * 2 - 1 - wobble[i]);
+                motor[i] += turn * MOTOR[i];
+                if (motor[i] > 2 * Math.PI) motor[i] -= 2 * Math.PI;
+                out += MOTOR_AMP[i] * (1 + 12 * wobble[i]) * Math.sin(motor[i]);
+            }
+            return Math.tanh(out);
+        }
+
+        private static final double[] AIR_COS = new double[AIR_HZ.length], AIR_AL = new double[AIR_HZ.length];
+        static {
+            for (int i = 0; i < AIR_HZ.length; i++) {
+                double w = 2 * Math.PI * AIR_HZ[i] / RATE;
+                AIR_COS[i] = Math.cos(w);
+                AIR_AL[i] = Math.sin(w) / 2.6;
+            }
+        }
 
         Synth(String kind) { this.kind = kind; }
 
@@ -118,9 +160,8 @@ final class SoundGen {
                     b6 = w * 0.115926;
                     return v;
                 }
-                case "brown":
-                    brown = (brown + 0.02 * w) / 1.02;
-                    return Math.tanh(brown * 5.0) * 0.9 + w * 0.06;   // soft-limited, with a touch of hiss so small speakers carry it
+                case "vacuum":
+                    return vacuum(w);
                 case "waves": {
                     brown = (brown + 0.02 * w) / 1.02;
                     double ph = (t % 9.0) / 9.0;             // a wave every ~9 s: swell, crash, wash back

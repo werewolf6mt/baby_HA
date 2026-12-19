@@ -13,6 +13,14 @@
   html.th-peach { --bg1: #FFE3CF; --bg2: #FFF4EA; --bg3: #FFE9EE; --ink: #6B3B22; --title: #8A3F14; --muted: #8A5A3F; --line: #F8D3BA; --a1: #F59A5B; --a2: #F27BA5; --shadow: rgba(220,120,60,.17); }
   html.th-dark { --bg1: #14101F; --bg2: #1B1530; --bg3: #211A38; --ink: #E9E0FF; --title: #F3D7FF; --muted: #B9A9D9;
     --card: rgba(42,33,66,.92); --line: #3A3058; --a1: #B76BE0; --a2: #7B7BEA; --chip: #3A3058; --shadow: rgba(0,0,0,.35); }
+  html.th-lavender { --bg1: #E4DBFF; --bg2: #F6F2FF; --bg3: #FFE6F4; --ink: #47356B; --title: #3B2670; --muted: #6A5890; --line: #D8CCF5; --a1: #8F6FE0; --a2: #D0699F; --shadow: rgba(120,90,200,.17); }
+  html.th-lemon { --bg1: #FFF0B8; --bg2: #FFFBEA; --bg3: #FFE9D2; --ink: #5C4A14; --title: #6B4E00; --muted: #77622C; --line: #F2DE9C; --a1: #C27C0E; --a2: #E0713F; --shadow: rgba(200,160,40,.17); }
+  html.th-ocean { --bg1: #C9EFF3; --bg2: #EBFAFB; --bg3: #DCE8FF; --ink: #0F4C5C; --title: #0B4453; --muted: #3A6C7A; --line: #B2E0E6; --a1: #1D96A5; --a2: #4F86E8; --shadow: rgba(20,130,150,.17); }
+  html.th-sand { --bg1: #EFE4D6; --bg2: #FBF7F1; --bg3: #F0E6E2; --ink: #574738; --title: #4A392A; --muted: #746251; --line: #E2D2BF; --a1: #AB7B4F; --a2: #C47C6E; --shadow: rgba(140,110,80,.17); }
+  html.th-navy { --bg1: #10161F; --bg2: #152030; --bg3: #1A2638; --ink: #E5EDFA; --title: #DDE8F9; --muted: #A9BCD9;
+    --card: rgba(33,46,66,.92); --line: #304058; --a1: #3F86E0; --a2: #2E9DB0; --chip: #304058; --shadow: rgba(0,0,0,.35); }
+  html.th-forest { --bg1: #101F1A; --bg2: #153026; --bg3: #1A382D; --ink: #E5FAF2; --title: #DDF9EF; --muted: #A9D9C7;
+    --card: rgba(33,66,54,.92); --line: #305849; --a1: #2E9668; --a2: #66922F; --chip: #305849; --shadow: rgba(0,0,0,.35); }
   * { box-sizing: border-box; }
   body { margin: 0; font-family: "Segoe UI", "Noto Sans Arabic", Roboto, Tahoma, sans-serif; color: var(--ink); min-height: 100vh;
     background: var(--bg1); background: linear-gradient(180deg, var(--bg1) 0%, var(--bg2) 45%, var(--bg3) 100%) fixed; }
@@ -28,7 +36,7 @@
   .pill.ok { color: #1F8A52; } .pill.bad { color: #C2185B; }
   .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 14px; }
   .card { min-width: 0; background: var(--card); border: 2px solid rgba(255,255,255,.6); border-radius: 22px; padding: 14px 16px; box-shadow: 0 6px 16px var(--shadow); }
-  html.th-dark .card { border-color: rgba(255,255,255,.06); }
+  html.th-dark .card, html.th-navy .card, html.th-forest .card { border-color: rgba(255,255,255,.06); }
   .card h2 { margin: 0 0 10px; font-size: 17px; color: var(--title); display: flex; align-items: center; gap: 8px; }
   .row { display: flex; align-items: center; gap: 10px; padding: 7px 0; border-top: 1px dashed var(--line); }
   .row:first-of-type { border-top: 0; }
@@ -80,19 +88,19 @@
   .snd { display: flex; align-items: center; gap: 8px; padding: 7px 0; border-top: 1px dashed var(--line); }
   .snd:first-child { border-top: 0; }
   .snd .ic { font-size: 20px; width: 28px; text-align: center; }
-  .snd .nm { flex: 1; min-width: 0; font-size: 14px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .snd .nm { flex: 1; min-width: 0; font-size: 14px; font-weight: 700; overflow: hidden; word-wrap: break-word; }
   .snd .sz { font-size: 11px; color: var(--muted); font-weight: 400; }
   .snd.on .nm { color: var(--a1); }
   .prog { height: 8px; border-radius: 6px; background: var(--line); overflow: hidden; margin-top: 8px; }
   .prog div { height: 100%; width: 0; background: linear-gradient(90deg, var(--a1), var(--a2)); transition: width .2s; }
-  .langs { display: flex; gap: 6px; justify-content: center; margin-bottom: 10px; }
+  .langs { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin-bottom: 10px; }
   .hide { display: none !important; }
   @media (max-width: 520px) { .grid { grid-template-columns: minmax(0, 1fr); } h1 { font-size: 20px; } }
 </style>
 </head>
 <body>
 <div id="login">
-  <div class="langs"><span class="chip" data-l="ar">العربية</span><span class="chip" data-l="en">English</span></div>
+  <div class="langs"><span class="chip" data-l="ar">العربية</span><span class="chip" data-l="en">English</span><span class="chip" data-l="tr">Türkçe</span><span class="chip" data-l="de">Deutsch</span><span class="chip" data-l="fr">Français</span><span class="chip" data-l="es">Español</span></div>
   <div class="card">
     <div class="face" style="margin:0 auto">👶<span class="bow">🎀</span></div>
     <h1 style="margin-top:10px" data-i="title"></h1>
@@ -116,7 +124,7 @@
     <div class="card">
       <h2>🎨 <span data-i="look"></span></h2>
       <label class="f" data-i="lang"></label>
-      <div class="chips" id="langChips"><span class="chip" data-v="ar">العربية</span><span class="chip" data-v="en">English</span></div>
+      <div class="chips" id="langChips"><span class="chip" data-v="ar">العربية</span><span class="chip" data-v="en">English</span><span class="chip" data-v="tr">Türkçe</span><span class="chip" data-v="de">Deutsch</span><span class="chip" data-v="fr">Français</span><span class="chip" data-v="es">Español</span></div>
       <label class="f" data-i="theme"></label>
       <div class="chips" id="themes"></div>
       <div class="hint" data-i="theme_hint"></div>
@@ -170,6 +178,15 @@
       <label class="f" data-i="month_set"></label>
       <div class="chips" id="monthSets"></div>
       <div class="row" style="margin-top:6px"><span class="l">🌙 <span data-i="hijri"></span></span><div class="tg" id="tHijri"></div></div>
+    </div>
+
+    <!-- وحدات القياس -->
+    <div class="card">
+      <h2>⚖️ <span data-i="units"></span></h2>
+      <label class="f" data-i="size_unit"></label>
+      <div class="chips" id="sizeUnits"></div>
+      <label class="f" data-i="temp_unit"></label>
+      <div class="chips" id="tempUnits"></div>
     </div>
 
     <!-- الشاشة -->
@@ -230,12 +247,14 @@
 
 <div id="toast"></div>
 
+<script src="lang.js"></script>
 <script>
 var L = {
   ar: {
     title: "غرفة طفلي", login_sub: "اكتب كلمة سر التطبيق التي اخترتها على الهاتف.", login: "دخول", logout: "خروج",
     look: "المظهر", lang: "اللغة", theme: "الثيم", theme_hint: "يتغيّر لون اللوحة وشاشات التوقف وهذه الصفحة فوراً. يمكن تغييره من Home Assistant أيضاً (select.…_theme).",
     date: "التاريخ", date_fmt: "شكل التاريخ", month_set: "أسماء الأشهر", hijri: "إظهار التاريخ الهجري",
+    units: "وحدات القياس", size_unit: "الوزن والطول", temp_unit: "الحرارة",
     saver: "شاشة التوقف", saver_on: "تشغيل شاشة التوقف", saver_after: "تظهر بعد (دقيقة):", design: "التصميم", preview: "👁️ أظهرها الآن على الهاتف",
     photo_hint: "صورة الطفل تُقرأ من /config/www/baby_photo.jpg في Home Assistant.",
     screen: "الشاشة", brightness: "الإضاءة", night: "وضع الليل", pickup: "إظهار اللوحة عند حمل الهاتف", reload: "🔄 إعادة تحميل اللوحة",
@@ -265,6 +284,7 @@ var L = {
     title: "Baby's Room", login_sub: "Enter the app password you chose on the phone.", login: "Sign in", logout: "Sign out",
     look: "Appearance", lang: "Language", theme: "Theme", theme_hint: "The panel, the screensavers and this page change colour at once. Also from Home Assistant (select.…_theme).",
     date: "Date", date_fmt: "Date format", month_set: "Arabic month names", hijri: "Show the Hijri date",
+    units: "Units", size_unit: "Weight and height", temp_unit: "Temperature",
     saver: "Screensaver", saver_on: "Use the screensaver", saver_after: "Shows after (min):", design: "Design", preview: "👁️ Show it now on the phone",
     photo_hint: "The baby photo is read from /config/www/baby_photo.jpg in Home Assistant.",
     screen: "Screen", brightness: "Brightness", night: "Night mode", pickup: "Show the panel when the phone is picked up", reload: "🔄 Reload the panel",
@@ -291,19 +311,27 @@ var L = {
     ha_ok: "HA connected", ha_no: "HA not connected", bat: "Battery", kiosk: "🔒 Locked"
   }
 };
-var lang = localStorage.getItem("babyroom_web_lang") || ((navigator.language || "ar").slice(0, 2) === "ar" ? "ar" : "en");
+var lang = localStorage.getItem("babyroom_web_lang") || (navigator.language || "en").slice(0, 2);
+if (lang !== "ar" && !(window.BR_LANG || {})[lang]) lang = "en";
 var S = null, token = sessionStorage.getItem("babyroom_web_token") || "", pickRole = null, pickItems = [], keyShown = false;
-var SW = { pink: ["#F27BA5", "#C79BF2"], blue: ["#5AA9F0", "#9B9BF2"], mint: ["#3FBF95", "#6BB7E8"], peach: ["#F59A5B", "#F27BA5"], dark: ["#2A2142", "#B76BE0"] };
+var SW = { pink: ["#F27BA5", "#C79BF2"], blue: ["#5AA9F0", "#9B9BF2"], mint: ["#3FBF95", "#6BB7E8"], peach: ["#F59A5B", "#F27BA5"], dark: ["#2A2142", "#B76BE0"],
+  lavender: ["#8F6FE0", "#D0699F"], lemon: ["#C27C0E", "#E0713F"], ocean: ["#1D96A5", "#4F86E8"], sand: ["#AB7B4F", "#C47C6E"], navy: ["#14243F", "#3F86E0"], forest: ["#12352A", "#2E9668"] };
 
 function $(id) { return document.getElementById(id); }
-function t(k) { return (L[lang] || L.ar)[k] || L.ar[k] || k; }
+/* Arabic and English are here; the other languages are translated from English by lang.js. */
+var LANGS = window.BR_LANG || {};
+function t(k) {
+  if (lang === "ar" || L.en[k] === undefined) return L.ar[k] || k;
+  var d = LANGS[lang], s = L.en[k];
+  return d && d[s] !== undefined ? d[s] : s;
+}
 function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return "&#" + c.charCodeAt(0) + ";"; }); }
 function toast(msg, err) {
   var el = $("toast"); el.textContent = msg; el.className = "on" + (err ? " err" : "");
   clearTimeout(toast.t); toast.t = setTimeout(function () { el.className = ""; }, 2200);
 }
 function applyLang() {
-  document.documentElement.lang = lang; document.documentElement.dir = lang === "en" ? "ltr" : "rtl";
+  document.documentElement.lang = lang; document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
   var els = document.querySelectorAll("[data-i]");
   for (var i = 0; i < els.length; i++) els[i].textContent = t(els[i].getAttribute("data-i"));
   $("pickSearch").placeholder = t("search");
@@ -381,6 +409,12 @@ function render(d) {
   for (i = 0; i < d.monthSets.length; i++) h += '<span class="chip' + (d.monthSets[i].key === d.monthSet ? " on" : "") + '" data-v="' + d.monthSets[i].key + '">' + esc(d.monthSets[i].name) + "</span>";
   $("monthSets").innerHTML = h;
   tg("tHijri", d.hijri);
+  h = "";
+  for (i = 0; i < d.sizeUnits.length; i++) h += '<span class="chip' + (d.sizeUnits[i].key === d.sizeUnit ? " on" : "") + '" data-v="' + d.sizeUnits[i].key + '" dir="auto">' + esc(d.sizeUnits[i].name) + "</span>";
+  $("sizeUnits").innerHTML = h;
+  h = "";
+  for (i = 0; i < d.tempUnits.length; i++) h += '<span class="chip' + (d.tempUnits[i].key === d.tempUnit ? " on" : "") + '" data-v="' + d.tempUnits[i].key + '" dir="auto">' + esc(d.tempUnits[i].name) + "</span>";
+  $("tempUnits").innerHTML = h;
   h = "";
   for (i = 0; i < d.elements.length; i++) {
     h += '<div class="row"><span class="l">' + esc(d.elements[i].name) + '</span><div class="tg' + (d.elements[i].on ? " on" : "") + '" data-k="' + d.elements[i].key + '"></div></div>';
@@ -565,6 +599,8 @@ on("tNight", "click", function () { set({ night: !S.night }); });
 on("tPickup", "click", function () { set({ pickup: !S.pickup }); });
 on("dateFmts", "click", function (e) { var v = chipVal(e); if (v) set({ dateFmt: v }); });
 on("monthSets", "click", function (e) { var v = chipVal(e); if (v) set({ monthSet: v }); });
+on("sizeUnits", "click", function (e) { var v = chipVal(e); if (v) set({ sizeUnit: v }); });
+on("tempUnits", "click", function (e) { var v = chipVal(e); if (v) set({ tempUnit: v }); });
 on("tHijri", "click", function () { set({ hijri: !S.hijri }); });
 on("tCry", "click", function () { if (S.cry) set({ cry: { on: !S.cry.on } }); });
 on("tSoothe", "click", function () { if (S.cry) set({ cry: { soothe: !S.cry.soothe } }); });

@@ -169,7 +169,9 @@ public class MainActivity extends Activity implements RoomService.Ui {
             is.close();
             embedded = true;
             String page = origin + "local/babyroom/panel.html";
-            web.loadDataWithBaseURL(page, bo.toString("UTF-8"), "text/html", "UTF-8", page);
+            // lang.js is in the app too, not on the server: put it inside the page
+            String html = bo.toString("UTF-8").replace("<script src=\"lang.js\"></script>", "<script>" + Lang.page(this) + "</script>");
+            web.loadDataWithBaseURL(page, html, "text/html", "UTF-8", page);
         } catch (Exception e) {
             embedded = false;
             web.loadUrl(Prefs.pageUrl(this));
@@ -439,8 +441,8 @@ public class MainActivity extends Activity implements RoomService.Ui {
             });
         }
 
-        /** "Create the list" on the vaccines card: adds a Local To-do list in Home Assistant.
-         *  Answers with window.vaxCreated(ok, message). */
+        /** "Create the list" on the vaccines card and the weight and height card: adds a Local To-do list in Home Assistant.
+         *  Answers with window.vaxCreated(ok, message, name). */
         @JavascriptInterface
         public void createTodoList(final String name) {
             if (!trusted() || name == null || name.trim().length() == 0) return;
@@ -451,7 +453,7 @@ public class MainActivity extends Activity implements RoomService.Ui {
                     try { HaAuth.createTodoList(MainActivity.this, name.trim()); ok = true; }
                     catch (HaAuth.AuthException e) { msg = e.getMessage(); }
                     catch (Exception e) { msg = Prefs.tr(MainActivity.this, "تعذّر الاتصال بـ Home Assistant", "Could not reach Home Assistant"); }
-                    js("window.vaxCreated && window.vaxCreated(" + ok + "," + JSONObject.quote(msg) + ")");
+                    js("window.vaxCreated && window.vaxCreated(" + ok + "," + JSONObject.quote(msg) + "," + JSONObject.quote(name.trim()) + ")");
                 }
             }).start();
         }

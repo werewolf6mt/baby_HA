@@ -74,6 +74,10 @@
   .light { background: #3B2A5C; border-color: #4A3870; color: #F6EEFF; }
   .light .bar2 { height: 7px; border-radius: 7px; background: rgba(255,255,255,.15); margin: 8px 0; direction: ltr; }
   .light .bar2 div { height: 100%; border-radius: 7px; background: #FFD36E; }
+  .lcs { display: -webkit-flex; display: flex; margin: 8px -2px -2px; }
+  .lcs span { -webkit-flex: 1; flex: 1; height: 34px; text-align: center; }
+  .lcs i { display: inline-block; width: 22px; height: 22px; margin-top: 3px; border-radius: 50%; border: 3px solid transparent; box-shadow: 0 0 0 1px rgba(255,255,255,.35); }
+  .lcs .on i { border-color: #3B2A5C; box-shadow: 0 0 0 3px #fff; }
   .chips { display: -webkit-flex; display: flex; margin: 0 -3px; }
   .chip { -webkit-flex: 1; flex: 1; margin: 0 3px; background: #fff; color: #6B2D4A; border-radius: 13px; text-align: center;
     padding: 6px 2px; font-size: 11px; font-weight: 700; }
@@ -86,7 +90,8 @@
   /* the sounds: one row you swipe sideways; the next card peeks in so you know there are more */
   #sounds { -webkit-flex-wrap: nowrap; flex-wrap: nowrap; overflow-x: auto; overflow-y: hidden; -webkit-overflow-scrolling: touch;
     padding-bottom: 6px; }
-  #sounds .chip { -webkit-flex: 0 0 29%; flex: 0 0 29%; padding: 12px 2px 10px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #sounds .chip { -webkit-flex: 0 0 29%; flex: 0 0 29%; padding: 12px 2px 10px; }
+  #sounds .chip .n { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; word-wrap: break-word; }
   #sounds .chip .e { font-size: 26px; line-height: 1.25; }
   #sounds::-webkit-scrollbar { height: 4px; }
   #sounds::-webkit-scrollbar-thumb { background: rgba(199,155,242,.6); border-radius: 4px; }
@@ -133,6 +138,80 @@
   .vx-hint { font-size: 11px; margin-top: 6px; opacity: .8; }
   .vx-hint.err { color: #C0392B; opacity: 1; }
   .chip.vx-make { display: inline-block; margin-top: 8px; padding: 7px 14px; font-weight: 700; font-size: 12px; }
+  /* الوزن والطول */
+  .ms-row { display: -webkit-flex; display: flex; margin: 8px -3px 0; }
+  .ms-t { -webkit-flex: 1; flex: 1; min-width: 0; margin: 0 3px; background: #fff; border-radius: 14px; padding: 7px 9px; box-shadow: 0 2px 6px rgba(214,90,140,.12); }
+  .ms-l { font-size: 11px; opacity: .85; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ms-v { font-size: 20px; font-weight: 700; line-height: 1.25; white-space: nowrap; }
+  .ms-v small { font-size: 12px; font-weight: 600; }
+  .ms-d { font-size: 11px; font-weight: 700; min-height: 14px; }
+  .ms-when { font-size: 11px; opacity: .8; white-space: nowrap; }
+  .ms-t svg, .ms-c svg { display: block; }
+  .ms-line { fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .ms-w .ms-line { stroke: #D6457F; } .ms-w .ms-dot { fill: #D6457F; }
+  .ms-h .ms-line { stroke: #7A55C7; } .ms-h .ms-dot { fill: #7A55C7; }
+  .ms-dot { stroke: #fff; stroke-width: 2; }
+  .ms-grid { stroke: #F0DDE6; stroke-width: 1; }
+  .ms-cross { stroke: #B98AA2; stroke-width: 1; }
+  .ms-ax { fill: #6B2D4A; opacity: .85; font-size: 11px; }
+  #ms { position: fixed; left: 0; top: 0; right: 0; bottom: 0; display: none; z-index: 4; overflow-y: auto; -webkit-overflow-scrolling: touch;
+    background: #FFF1F6; background: linear-gradient(160deg, #FFE3EE 0%, #FFF6FA 50%, #EFE3FF 100%); color: #6B2D4A; padding: 12px 20px 24px; }
+  #msIn { max-width: 860px; margin: 0 auto; }
+  #ms .top { display: -webkit-flex; display: flex; -webkit-align-items: center; align-items: center; margin-bottom: 10px; }
+  #ms h2 { margin: 0; font-size: 22px; color: #7A1F47; -webkit-flex: 1; flex: 1; min-width: 0; }
+  #ms .x { width: 44px; height: 44px; line-height: 44px; text-align: center; border-radius: 50%; background: #fff; font-size: 20px; font-weight: 700;
+    box-shadow: 0 3px 10px rgba(150,50,95,.18); -webkit-flex: none; flex: none; }
+  .ms-btn { display: inline-block; background: #D6457F; color: #fff; border-radius: 16px; padding: 0 18px; height: 44px; line-height: 44px; font-size: 15px;
+    font-weight: 700; text-align: center; margin: 0 10px; white-space: nowrap; }
+  .ms-btn.off { opacity: .45; }
+  .ms-cs { display: -webkit-flex; display: flex; margin: 0 -5px 8px; }
+  .ms-c { -webkit-flex: 1; flex: 1; min-width: 0; margin: 0 5px; background: #fff; border-radius: 18px; padding: 10px 12px; box-shadow: 0 3px 10px rgba(214,90,140,.14); }
+  .ms-c .ms-v { font-size: 26px; }
+  .ms-c .ms-l { font-size: 13px; font-weight: 700; }
+  .ms-c .ms-d { font-size: 12px; }
+  .ms-i { display: -webkit-flex; display: flex; -webkit-align-items: center; align-items: center; background: rgba(255,255,255,.88); border-radius: 16px;
+    padding: 6px 12px; margin-bottom: 7px; box-shadow: 0 3px 10px rgba(214,90,140,.12); }
+  .ms-i .grow { min-width: 0; }
+  .ms-i .vn { font-size: 15px; font-weight: 700; }
+  .ms-i .vd { font-size: 12px; opacity: .8; }
+  .ms-i .n { font-size: 16px; font-weight: 700; min-width: 92px; text-align: center; white-space: nowrap; }
+  .ms-i .n small { font-size: 12px; font-weight: 600; }
+  .ms-del { min-width: 44px; height: 40px; line-height: 40px; padding: 0 8px; text-align: center; border-radius: 12px; font-size: 15px; font-weight: 700; -webkit-flex: none; flex: none; }
+  .ms-del.ask { background: #FFD6DE; color: #B0213F; font-size: 12px; }
+  .ms-msg { font-size: 13px; font-weight: 700; min-height: 18px; margin: 4px 2px; color: #2E7D57; }
+  .ms-msg.err { color: #C0392B; }
+  .ms-f { display: -webkit-flex; display: flex; margin: 0 -6px; }
+  .ms-f > div { -webkit-flex: 1; flex: 1; min-width: 0; margin: 0 6px; }
+  .ms-in { display: -webkit-flex; display: flex; -webkit-align-items: center; align-items: center; background: #fff; border: 3px solid transparent; border-radius: 16px; padding: 0 12px;
+    height: 54px; margin-bottom: 8px; box-shadow: 0 3px 10px rgba(214,90,140,.14); }
+  .ms-in.on { border-color: #C79BF2; }
+  .ms-in .grow { font-size: 14px; font-weight: 700; }
+  .ms-in .v { font-size: 24px; font-weight: 700; direction: ltr; }
+  .ms-2 { display: -webkit-flex; display: flex; margin: 0 -4px; }
+  .ms-2 .ms-in { -webkit-flex: 1; flex: 1; min-width: 0; margin: 0 4px 8px; }
+  #ms.us .ms-i .n { min-width: 124px; }
+  .ms-in .u { font-size: 13px; margin: 0 6px; min-width: 20px; }
+  .ms-in.on .v:after { content: ""; display: inline-block; width: 2px; height: 22px; background: #C79BF2; margin-left: 2px; vertical-align: -3px; }
+  .ms-date { display: -webkit-flex; display: flex; -webkit-align-items: center; align-items: center; background: #fff; border-radius: 16px; height: 54px; margin-bottom: 8px;
+    box-shadow: 0 3px 10px rgba(214,90,140,.14); direction: ltr; }
+  .ms-date span { width: 40px; height: 54px; line-height: 54px; text-align: center; font-size: 20px; font-weight: 700; -webkit-flex: none; flex: none; }
+  .ms-date span.off { opacity: .25; }
+  .ms-date .grow { text-align: center; font-size: 14px; font-weight: 700; min-width: 0; line-height: 1.25; }
+  .ms-date small { font-weight: 400; font-size: 11px; }
+  .ms-k { direction: ltr; display: -webkit-flex; display: flex; -webkit-flex-wrap: wrap; flex-wrap: wrap; }
+  .ms-k span { width: 31.33%; margin: 0 1% 7px; height: 50px; line-height: 50px; text-align: center; background: #fff; border-radius: 14px; font-size: 22px; font-weight: 700;
+    box-shadow: 0 2px 6px rgba(214,90,140,.14); }
+  .ms-sv { display: block; margin: 0; height: 50px; line-height: 50px; }
+  .ms-empty { text-align: center; font-size: 15px; margin: 30px 0; }
+  html.th-dark .ms-t, html.th-dark .ms-c, html.th-dark .ms-i, html.th-dark .ms-in, html.th-dark .ms-date, html.th-dark .ms-k span, html.th-dark #ms .x { background: #2A2142; color: #E9E0FF; }
+  html.th-dark #ms { background: #17122A; color: #E9E0FF; }
+  html.th-dark #ms h2 { color: #F3D7FF; }
+  html.th-dark .ms-in.on { border-color: #B76BE0; }
+  html.th-dark .ms-w .ms-line { stroke: #E0689A; } html.th-dark .ms-w .ms-dot { fill: #E0689A; }
+  html.th-dark .ms-h .ms-line { stroke: #9070DC; } html.th-dark .ms-h .ms-dot { fill: #9070DC; }
+  html.th-dark .ms-dot { stroke: #2A2142; } html.th-dark .ms-grid { stroke: #3F345F; } html.th-dark .ms-cross { stroke: #8D7FB5; }
+  html.th-dark .ms-ax { fill: #E9E0FF; }
+  html.th-dark .ms-msg { color: #8FE0B4; } html.th-dark .ms-msg.err { color: #FF9DAE; }
   /* جدول اللقاحات كاملاً */
   #vax { position: fixed; left: 0; top: 0; right: 0; bottom: 0; display: none; z-index: 4; overflow-y: auto; -webkit-overflow-scrolling: touch;
     background: #FFF1F6; background: linear-gradient(160deg, #FFE3EE 0%, #FFF6FA 50%, #EFE3FF 100%); color: #6B2D4A; padding: 16px 20px 24px; }
@@ -325,6 +404,7 @@
   html.th-blue .vtrack div, html.th-blue .prog div { background: linear-gradient(90deg, #9B9BF2, #5AA9F0); }
   html.th-blue .growth { background: linear-gradient(135deg, #F4F9FF 0%, #E6EAFF 100%); }
   html.th-blue .status { color: #4C6A8C; }
+  html.th-blue .lcs .on i { border-color: #22355C; }
   html.th-blue .light { background: #22355C; border-color: #2E4675; }
   html.th-blue .sv-baby, html.th-blue .sv-photo, html.th-blue .sv-clock { background: #CFE6FF; background: linear-gradient(160deg, #CFE6FF 0%, #F0F8FF 50%, #E1E2FF 100%); color: #24466B; }
   html.th-blue .sv-baby .sTime, html.th-blue .sv-photo .sTime, html.th-blue .sv-clock .sTime, html.th-blue .sv-photo .pname { color: #1D3F73; }
@@ -340,6 +420,7 @@
   html.th-mint .vtrack div, html.th-mint .prog div { background: linear-gradient(90deg, #6BB7E8, #3FBF95); }
   html.th-mint .growth { background: linear-gradient(135deg, #F3FCF8 0%, #E3F3FF 100%); }
   html.th-mint .status { color: #3F7564; }
+  html.th-mint .lcs .on i { border-color: #1E4A44; }
   html.th-mint .light { background: #1E4A44; border-color: #2A5E57; }
   html.th-mint .sv-baby, html.th-mint .sv-photo, html.th-mint .sv-clock { background: #CCF1E2; background: linear-gradient(160deg, #CCF1E2 0%, #F0FBF6 50%, #DCEBFF 100%); color: #1F5A48; }
   html.th-mint .sv-baby .sTime, html.th-mint .sv-photo .sTime, html.th-mint .sv-clock .sTime, html.th-mint .sv-photo .pname { color: #17644D; }
@@ -355,6 +436,7 @@
   html.th-peach .vtrack div, html.th-peach .prog div { background: linear-gradient(90deg, #F27BA5, #F59A5B); }
   html.th-peach .growth { background: linear-gradient(135deg, #FFF8F2 0%, #FFEAF0 100%); }
   html.th-peach .status { color: #8A5A3F; }
+  html.th-peach .lcs .on i { border-color: #5A2E25; }
   html.th-peach .light { background: #5A2E25; border-color: #713C31; }
   html.th-peach .sv-baby, html.th-peach .sv-photo, html.th-peach .sv-clock { background: #FFDCC4; background: linear-gradient(160deg, #FFDCC4 0%, #FFF6EE 50%, #FFE4EA 100%); color: #6B3B22; }
   html.th-peach .sv-baby .sTime, html.th-peach .sv-photo .sTime, html.th-peach .sv-clock .sTime, html.th-peach .sv-photo .pname { color: #8A3F14; }
@@ -370,6 +452,7 @@
   html.th-dark .vtrack div, html.th-dark .prog div { background: linear-gradient(90deg, #7B7BEA, #B76BE0); }
   html.th-dark .growth { background: linear-gradient(135deg, #2A2142 0%, #262046 100%); }
   html.th-dark .status { color: #B9A9D9; }
+  html.th-dark .lcs .on i { border-color: #0F0B1A; }
   html.th-dark .light { background: #0F0B1A; border-color: #2A2142; }
   html.th-dark .sv-baby, html.th-dark .sv-photo, html.th-dark .sv-clock { background: #0E0B17; background: linear-gradient(160deg, #0E0B17 0%, #17122A 50%, #1D1636 100%); color: #E9E0FF; }
   html.th-dark .sv-baby .sTime, html.th-dark .sv-photo .sTime, html.th-dark .sv-clock .sTime, html.th-dark .sv-photo .pname { color: #F3D7FF; }
@@ -378,6 +461,178 @@
   html.th-dark .status .on { color: #7EE0A8; }
   html.th-dark #cfTitle { color: #F3D7FF !important; }
   html.th-dark .tiles .card .b { color: #E9E0FF !important; }
+  html.th-lavender, html.th-lavender body { color: #47356B; background: #E4DBFF; background: linear-gradient(180deg, #E4DBFF 0%, #F6F2FF 45%, #FFE6F4 100%); }
+  html.th-lavender .card { background: rgba(255,255,255,.84); border-color: rgba(255,255,255,.95); box-shadow: 0 6px 16px rgba(120,90,200,.17); }
+  html.th-lavender .hero { background: linear-gradient(135deg, #CDBBFF 0%, #DED2FF 50%, #FFD0E6 100%); }
+  html.th-lavender .hero #babyName, html.th-lavender .clock .t { color: #3B2670 !important; }
+  html.th-lavender .bar, html.th-lavender .vtrack, html.th-lavender .prog { background: #E5DDF7; }
+  html.th-lavender .bar .dot { background: #7E5BD6; }
+  html.th-lavender .chip, html.th-lavender .vbtn { background: #fff; color: #47356B; }
+  html.th-lavender .chip.on { background: #8F6FE0; background: linear-gradient(135deg, #8F6FE0, #D0699F); color: #fff; }
+  html.th-lavender .vtrack div, html.th-lavender .prog div { background: linear-gradient(90deg, #D0699F, #8F6FE0); }
+  html.th-lavender .growth { background: linear-gradient(135deg, #F9F6FF 0%, #FFEDF7 100%); }
+  html.th-lavender .status { color: #6A5890; }
+  html.th-lavender .lcs .on i { border-color: #33265C; }
+  html.th-lavender .light { background: #33265C; border-color: #45357A; }
+  html.th-lavender .sv-baby, html.th-lavender .sv-photo, html.th-lavender .sv-clock { background: #E4DBFF; background: linear-gradient(160deg, #E4DBFF 0%, #F6F2FF 50%, #FFE6F4 100%); color: #47356B; }
+  html.th-lavender .sv-baby .sTime, html.th-lavender .sv-photo .sTime, html.th-lavender .sv-clock .sTime, html.th-lavender .sv-photo .pname { color: #3B2670; }
+  html.th-lavender .sv-baby .sPills span, html.th-lavender .sv-photo .sPills span, html.th-lavender .sv-clock .sPills span { background: #fff; }
+  html.th-lemon, html.th-lemon body { color: #5C4A14; background: #FFF0B8; background: linear-gradient(180deg, #FFF0B8 0%, #FFFBEA 45%, #FFE9D2 100%); }
+  html.th-lemon .card { background: rgba(255,255,255,.84); border-color: rgba(255,255,255,.95); box-shadow: 0 6px 16px rgba(200,160,40,.17); }
+  html.th-lemon .hero { background: linear-gradient(135deg, #FFE08A 0%, #FFECB0 50%, #FFD7B0 100%); }
+  html.th-lemon .hero #babyName, html.th-lemon .clock .t { color: #6B4E00 !important; }
+  html.th-lemon .bar, html.th-lemon .vtrack, html.th-lemon .prog { background: #F8EBC2; }
+  html.th-lemon .bar .dot { background: #B87A00; }
+  html.th-lemon .chip, html.th-lemon .vbtn { background: #fff; color: #5C4A14; }
+  html.th-lemon .chip.on { background: #C27C0E; background: linear-gradient(135deg, #C27C0E, #E0713F); color: #fff; }
+  html.th-lemon .vtrack div, html.th-lemon .prog div { background: linear-gradient(90deg, #E0713F, #C27C0E); }
+  html.th-lemon .growth { background: linear-gradient(135deg, #FFFCF0 0%, #FFF0E0 100%); }
+  html.th-lemon .status { color: #77622C; }
+  html.th-lemon .lcs .on i { border-color: #4D3C12; }
+  html.th-lemon .light { background: #4D3C12; border-color: #655020; }
+  html.th-lemon .sv-baby, html.th-lemon .sv-photo, html.th-lemon .sv-clock { background: #FFF0B8; background: linear-gradient(160deg, #FFF0B8 0%, #FFFBEA 50%, #FFE9D2 100%); color: #5C4A14; }
+  html.th-lemon .sv-baby .sTime, html.th-lemon .sv-photo .sTime, html.th-lemon .sv-clock .sTime, html.th-lemon .sv-photo .pname { color: #6B4E00; }
+  html.th-lemon .sv-baby .sPills span, html.th-lemon .sv-photo .sPills span, html.th-lemon .sv-clock .sPills span { background: #fff; }
+  html.th-ocean, html.th-ocean body { color: #0F4C5C; background: #C9EFF3; background: linear-gradient(180deg, #C9EFF3 0%, #EBFAFB 45%, #DCE8FF 100%); }
+  html.th-ocean .card { background: rgba(255,255,255,.84); border-color: rgba(255,255,255,.95); box-shadow: 0 6px 16px rgba(20,130,150,.17); }
+  html.th-ocean .hero { background: linear-gradient(135deg, #8FDDE4 0%, #BDEDF0 50%, #BFD8FF 100%); }
+  html.th-ocean .hero #babyName, html.th-ocean .clock .t { color: #0B4453 !important; }
+  html.th-ocean .bar, html.th-ocean .vtrack, html.th-ocean .prog { background: #CDEBEE; }
+  html.th-ocean .bar .dot { background: #12909F; }
+  html.th-ocean .chip, html.th-ocean .vbtn { background: #fff; color: #0F4C5C; }
+  html.th-ocean .chip.on { background: #1D96A5; background: linear-gradient(135deg, #1D96A5, #4F86E8); color: #fff; }
+  html.th-ocean .vtrack div, html.th-ocean .prog div { background: linear-gradient(90deg, #4F86E8, #1D96A5); }
+  html.th-ocean .growth { background: linear-gradient(135deg, #F1FCFD 0%, #E4EEFF 100%); }
+  html.th-ocean .status { color: #3A6C7A; }
+  html.th-ocean .lcs .on i { border-color: #123F4E; }
+  html.th-ocean .light { background: #123F4E; border-color: #1E5565; }
+  html.th-ocean .sv-baby, html.th-ocean .sv-photo, html.th-ocean .sv-clock { background: #C9EFF3; background: linear-gradient(160deg, #C9EFF3 0%, #EBFAFB 50%, #DCE8FF 100%); color: #0F4C5C; }
+  html.th-ocean .sv-baby .sTime, html.th-ocean .sv-photo .sTime, html.th-ocean .sv-clock .sTime, html.th-ocean .sv-photo .pname { color: #0B4453; }
+  html.th-ocean .sv-baby .sPills span, html.th-ocean .sv-photo .sPills span, html.th-ocean .sv-clock .sPills span { background: #fff; }
+  html.th-sand, html.th-sand body { color: #574738; background: #EFE4D6; background: linear-gradient(180deg, #EFE4D6 0%, #FBF7F1 45%, #F0E6E2 100%); }
+  html.th-sand .card { background: rgba(255,255,255,.84); border-color: rgba(255,255,255,.95); box-shadow: 0 6px 16px rgba(140,110,80,.17); }
+  html.th-sand .hero { background: linear-gradient(135deg, #E3CDB2 0%, #EEDFCB 50%, #EBCFC4 100%); }
+  html.th-sand .hero #babyName, html.th-sand .clock .t { color: #4A392A !important; }
+  html.th-sand .bar, html.th-sand .vtrack, html.th-sand .prog { background: #EDE1D2; }
+  html.th-sand .bar .dot { background: #A06C40; }
+  html.th-sand .chip, html.th-sand .vbtn { background: #fff; color: #574738; }
+  html.th-sand .chip.on { background: #AB7B4F; background: linear-gradient(135deg, #AB7B4F, #C47C6E); color: #fff; }
+  html.th-sand .vtrack div, html.th-sand .prog div { background: linear-gradient(90deg, #C47C6E, #AB7B4F); }
+  html.th-sand .growth { background: linear-gradient(135deg, #FDFAF6 0%, #F8ECE8 100%); }
+  html.th-sand .status { color: #746251; }
+  html.th-sand .lcs .on i { border-color: #3F3226; }
+  html.th-sand .light { background: #3F3226; border-color: #564535; }
+  html.th-sand .sv-baby, html.th-sand .sv-photo, html.th-sand .sv-clock { background: #EFE4D6; background: linear-gradient(160deg, #EFE4D6 0%, #FBF7F1 50%, #F0E6E2 100%); color: #574738; }
+  html.th-sand .sv-baby .sTime, html.th-sand .sv-photo .sTime, html.th-sand .sv-clock .sTime, html.th-sand .sv-photo .pname { color: #4A392A; }
+  html.th-sand .sv-baby .sPills span, html.th-sand .sv-photo .sPills span, html.th-sand .sv-clock .sPills span { background: #fff; }
+  html.th-blue #vax, html.th-blue #ms { color: #24466B; background: #D6EBFF; background: linear-gradient(160deg, #D6EBFF 0%, #EEF7FF 50%, #E3E6FF 100%); }
+  html.th-blue #vax h2, html.th-blue #ms h2 { color: #1D3F73; } html.th-blue .vxg { color: #4C6A8C; } html.th-blue .ms-ax { fill: #24466B; } html.th-blue .ms-btn { background: #2F79CB; }
+  html.th-mint #vax, html.th-mint #ms { color: #1F5A48; background: #D3F3E6; background: linear-gradient(160deg, #D3F3E6 0%, #EEFBF5 50%, #E6F0FF 100%); }
+  html.th-mint #vax h2, html.th-mint #ms h2 { color: #17644D; } html.th-mint .vxg { color: #3F7564; } html.th-mint .ms-ax { fill: #1F5A48; } html.th-mint .ms-btn { background: #1E8F6A; }
+  html.th-peach #vax, html.th-peach #ms { color: #6B3B22; background: #FFE3CF; background: linear-gradient(160deg, #FFE3CF 0%, #FFF4EA 50%, #FFE9EE 100%); }
+  html.th-peach #vax h2, html.th-peach #ms h2 { color: #8A3F14; } html.th-peach .vxg { color: #8A5A3F; } html.th-peach .ms-ax { fill: #6B3B22; } html.th-peach .ms-btn { background: #CF5F29; }
+  html.th-lavender #vax, html.th-lavender #ms { color: #47356B; background: #E4DBFF; background: linear-gradient(160deg, #E4DBFF 0%, #F6F2FF 50%, #FFE6F4 100%); }
+  html.th-lavender #vax h2, html.th-lavender #ms h2 { color: #3B2670; } html.th-lavender .vxg { color: #6A5890; } html.th-lavender .ms-ax { fill: #47356B; } html.th-lavender .ms-btn { background: #7E5BD6; }
+  html.th-lemon #vax, html.th-lemon #ms { color: #5C4A14; background: #FFF0B8; background: linear-gradient(160deg, #FFF0B8 0%, #FFFBEA 50%, #FFE9D2 100%); }
+  html.th-lemon #vax h2, html.th-lemon #ms h2 { color: #6B4E00; } html.th-lemon .vxg { color: #77622C; } html.th-lemon .ms-ax { fill: #5C4A14; } html.th-lemon .ms-btn { background: #B87A00; }
+  html.th-ocean #vax, html.th-ocean #ms { color: #0F4C5C; background: #C9EFF3; background: linear-gradient(160deg, #C9EFF3 0%, #EBFAFB 50%, #DCE8FF 100%); }
+  html.th-ocean #vax h2, html.th-ocean #ms h2 { color: #0B4453; } html.th-ocean .vxg { color: #3A6C7A; } html.th-ocean .ms-ax { fill: #0F4C5C; } html.th-ocean .ms-btn { background: #12909F; }
+  html.th-sand #vax, html.th-sand #ms { color: #574738; background: #EFE4D6; background: linear-gradient(160deg, #EFE4D6 0%, #FBF7F1 50%, #F0E6E2 100%); }
+  html.th-sand #vax h2, html.th-sand #ms h2 { color: #4A392A; } html.th-sand .vxg { color: #746251; } html.th-sand .ms-ax { fill: #574738; } html.th-sand .ms-btn { background: #A06C40; }
+  html.th-navy .ms-t, html.th-navy .ms-c, html.th-navy .ms-i, html.th-navy .ms-in, html.th-navy .ms-date, html.th-navy .ms-k span, html.th-navy #ms .x { background: #212E42; color: #E5EDFA; }
+  html.th-navy #ms { background: #121C2A; color: #E5EDFA; }
+  html.th-navy #ms h2 { color: #DDE8F9; }
+  html.th-navy .ms-in.on { border-color: #3F86E0; }
+  html.th-navy .ms-w .ms-line { stroke: #E0689A; } html.th-navy .ms-w .ms-dot { fill: #E0689A; }
+  html.th-navy .ms-h .ms-line { stroke: #9070DC; } html.th-navy .ms-h .ms-dot { fill: #9070DC; }
+  html.th-navy .ms-dot { stroke: #212E42; } html.th-navy .ms-grid { stroke: #34455F; } html.th-navy .ms-cross { stroke: #7F95B5; }
+  html.th-navy .ms-ax { fill: #E5EDFA; }
+  html.th-navy .ms-msg { color: #8FE0B4; } html.th-navy .ms-msg.err { color: #FF9DAE; }
+  html.th-navy .vxo, html.th-navy #vaxMore span { background: #212E42; }
+  html.th-navy .vxo.ask { background: #304058; }
+  html.th-navy .vx-msg { color: #8FE0B4; }
+  html.th-navy #vax { background: #121C2A; color: #E5EDFA; }
+  html.th-navy #vax h2, html.th-navy .vxg { color: #DDE8F9; }
+  html.th-navy #vax .x, html.th-navy .vx-next { background: #304058; color: #E5EDFA; }
+  html.th-navy .vxi { background: #212E42; }
+  html.th-navy #vax .pbar { background: #304058; }
+  html.th-navy .vx-dots i { background: #212E42; border-color: #3E5270; }
+  html.th-navy .vx-dots i.done { background: #5CC08A; border-color: #5CC08A; }
+  html.th-navy .vx-dots i.late { background: #F27B8F; border-color: #F27B8F; }
+  html.th-navy .vx-dots i.next { background: #3F86E0; border-color: #3F86E0; }
+  html.th-navy .skill { background: #304058; }
+  html.th-navy, html.th-navy body { color: #E5EDFA; background: #10161F; background: linear-gradient(180deg, #10161F 0%, #152030 45%, #1A2638 100%); }
+  html.th-navy .card { background: rgba(33,46,66,.92); border-color: rgba(255,255,255,.08); box-shadow: 0 6px 16px rgba(0,0,0,.35); }
+  html.th-navy .hero { background: linear-gradient(135deg, #1F4E8C 0%, #26689A 50%, #1F3F7A 100%); }
+  html.th-navy .hero #babyName, html.th-navy .clock .t { color: #DDE8F9 !important; }
+  html.th-navy .bar, html.th-navy .vtrack, html.th-navy .prog { background: #304058; }
+  html.th-navy .bar .dot { background: #6DB6FF; }
+  html.th-navy .chip, html.th-navy .vbtn { background: #304058; color: #E5EDFA; }
+  html.th-navy .chip.on { background: #3F86E0; background: linear-gradient(135deg, #3F86E0, #2E9DB0); color: #fff; }
+  html.th-navy .vtrack div, html.th-navy .prog div { background: linear-gradient(90deg, #2E9DB0, #3F86E0); }
+  html.th-navy .growth { background: linear-gradient(135deg, #212E42 0%, #202F46 100%); }
+  html.th-navy .status { color: #A9BCD9; }
+  html.th-navy .lcs .on i { border-color: #0B111A; }
+  html.th-navy .light { background: #0B111A; border-color: #212E42; }
+  html.th-navy .sv-baby, html.th-navy .sv-photo, html.th-navy .sv-clock { background: #0B1017; background: linear-gradient(160deg, #0B1017 0%, #121C2A 50%, #162336 100%); color: #E5EDFA; }
+  html.th-navy .sv-baby .sTime, html.th-navy .sv-photo .sTime, html.th-navy .sv-clock .sTime, html.th-navy .sv-photo .pname { color: #DDE8F9; }
+  html.th-navy .sv-baby .sPills span, html.th-navy .sv-photo .sPills span, html.th-navy .sv-clock .sPills span { background: #304058; }
+  html.th-navy .face, html.th-navy .frame .ring { background: #212E42; border-color: #304058; }
+  html.th-navy .status .on { color: #7EE0A8; }
+  html.th-navy #cfTitle { color: #DDE8F9 !important; }
+  html.th-navy .tiles .card .b { color: #E5EDFA !important; }
+  html.th-forest .ms-t, html.th-forest .ms-c, html.th-forest .ms-i, html.th-forest .ms-in, html.th-forest .ms-date, html.th-forest .ms-k span, html.th-forest #ms .x { background: #214236; color: #E5FAF2; }
+  html.th-forest #ms { background: #122A21; color: #E5FAF2; }
+  html.th-forest #ms h2 { color: #DDF9EF; }
+  html.th-forest .ms-in.on { border-color: #2E9668; }
+  html.th-forest .ms-w .ms-line { stroke: #E0689A; } html.th-forest .ms-w .ms-dot { fill: #E0689A; }
+  html.th-forest .ms-h .ms-line { stroke: #9070DC; } html.th-forest .ms-h .ms-dot { fill: #9070DC; }
+  html.th-forest .ms-dot { stroke: #214236; } html.th-forest .ms-grid { stroke: #345F4F; } html.th-forest .ms-cross { stroke: #7FB5A1; }
+  html.th-forest .ms-ax { fill: #E5FAF2; }
+  html.th-forest .ms-msg { color: #8FE0B4; } html.th-forest .ms-msg.err { color: #FF9DAE; }
+  html.th-forest .vxo, html.th-forest #vaxMore span { background: #214236; }
+  html.th-forest .vxo.ask { background: #305849; }
+  html.th-forest .vx-msg { color: #8FE0B4; }
+  html.th-forest #vax { background: #122A21; color: #E5FAF2; }
+  html.th-forest #vax h2, html.th-forest .vxg { color: #DDF9EF; }
+  html.th-forest #vax .x, html.th-forest .vx-next { background: #305849; color: #E5FAF2; }
+  html.th-forest .vxi { background: #214236; }
+  html.th-forest #vax .pbar { background: #305849; }
+  html.th-forest .vx-dots i { background: #214236; border-color: #3E705E; }
+  html.th-forest .vx-dots i.done { background: #5CC08A; border-color: #5CC08A; }
+  html.th-forest .vx-dots i.late { background: #F27B8F; border-color: #F27B8F; }
+  html.th-forest .vx-dots i.next { background: #2E9668; border-color: #2E9668; }
+  html.th-forest .skill { background: #305849; }
+  html.th-forest, html.th-forest body { color: #E5FAF2; background: #101F1A; background: linear-gradient(180deg, #101F1A 0%, #153026 45%, #1A382D 100%); }
+  html.th-forest .card { background: rgba(33,66,54,.92); border-color: rgba(255,255,255,.08); box-shadow: 0 6px 16px rgba(0,0,0,.35); }
+  html.th-forest .hero { background: linear-gradient(135deg, #1F6B4C 0%, #3A7446 50%, #1D5A52 100%); }
+  html.th-forest .hero #babyName, html.th-forest .clock .t { color: #DDF9EF !important; }
+  html.th-forest .bar, html.th-forest .vtrack, html.th-forest .prog { background: #305849; }
+  html.th-forest .bar .dot { background: #6FD6A0; }
+  html.th-forest .chip, html.th-forest .vbtn { background: #305849; color: #E5FAF2; }
+  html.th-forest .chip.on { background: #2E9668; background: linear-gradient(135deg, #2E9668, #66922F); color: #fff; }
+  html.th-forest .vtrack div, html.th-forest .prog div { background: linear-gradient(90deg, #66922F, #2E9668); }
+  html.th-forest .growth { background: linear-gradient(135deg, #214236 0%, #204638 100%); }
+  html.th-forest .status { color: #A9D9C7; }
+  html.th-forest .lcs .on i { border-color: #0B1A14; }
+  html.th-forest .light { background: #0B1A14; border-color: #214236; }
+  html.th-forest .sv-baby, html.th-forest .sv-photo, html.th-forest .sv-clock { background: #0B1713; background: linear-gradient(160deg, #0B1713 0%, #122A21 50%, #16362A 100%); color: #E5FAF2; }
+  html.th-forest .sv-baby .sTime, html.th-forest .sv-photo .sTime, html.th-forest .sv-clock .sTime, html.th-forest .sv-photo .pname { color: #DDF9EF; }
+  html.th-forest .sv-baby .sPills span, html.th-forest .sv-photo .sPills span, html.th-forest .sv-clock .sPills span { background: #305849; }
+  html.th-forest .face, html.th-forest .frame .ring { background: #214236; border-color: #305849; }
+  html.th-forest .status .on { color: #7EE0A8; }
+  html.th-forest #cfTitle { color: #DDF9EF !important; }
+  html.th-forest .tiles .card .b { color: #E5FAF2 !important; }
+  html.th-dark .vx-prog, html.th-navy .vx-prog, html.th-forest .vx-prog { color: #7EE0A8; }
+  html.th-navy .ms-btn { background: #3F86E0; } html.th-forest .ms-btn { background: #2E9668; }
+  html.th-forest .ms-h .ms-line { stroke: #A68BEA; } html.th-forest .ms-h .ms-dot { fill: #A68BEA; }
+  html.th-blue #vax .pbar { background: #D9E8F7; }
+  html.th-mint #vax .pbar { background: #D3EFE3; }
+  html.th-peach #vax .pbar { background: #FBE0CC; }
+  html.th-lavender #vax .pbar { background: #E5DDF7; }
+  html.th-lemon #vax .pbar { background: #F8EBC2; }
+  html.th-ocean #vax .pbar { background: #CDEBEE; }
+  html.th-sand #vax .pbar { background: #EDE1D2; }
   /* وضع الليل (في المتصفح فقط؛ داخل التطبيق يتولاه التطبيق) */
   #night { position: fixed; left: 0; top: 0; right: 0; bottom: 0; background: #000; display: none; z-index: 6; text-align: center; }
   #night .t { font-size: 72px; color: #2b2b2b; margin-top: 30vh; direction: ltr; }
@@ -445,6 +700,7 @@
         <div class="chip tapable" data-l="100"><span class="e">🌞</span><span data-t="l_full"></span></div>
         <div class="chip tapable" data-l="0"><span class="e">⭘</span><span data-t="l_off"></span></div>
       </div>
+      <div class="lcs" id="lightColors" style="display:none"></div>
     </div>
     <div class="card hide" id="el-care">
       <div class="row">
@@ -504,6 +760,14 @@
         <div class="b ltr" style="font-size:12px;margin-right:6px;min-width:34px" id="volTxt"></div>
       </div>
     </div>
+    <div class="card hide tapable" id="el-measure">
+      <div class="row vx-head">
+        <div class="ico s" style="background:#EDE0FF">📏</div>
+        <div class="grow b" style="font-size:14px" data-t="ms_title"></div>
+        <span class="ms-when" id="msWhen"></span>
+      </div>
+      <div id="msBody"></div>
+    </div>
     <div class="card hide tapable" id="el-vaccines">
       <div class="row vx-head">
         <div class="ico s" style="background:#E0F3FF">💉</div>
@@ -550,6 +814,12 @@
 
 <!-- جدول اللقاحات كاملاً -->
 <div id="haOff"></div>
+<div id="ms"><div id="msIn">
+  <div class="top"><h2>📏 <span data-t="ms_title"></span></h2><div class="ms-btn tapable" id="msAdd" data-t="ms_add"></div><div class="x tapable" id="msClose">✕</div></div>
+  <div class="ms-msg" id="msMsg"></div>
+  <div id="msForm"></div>
+  <div id="msMain"></div>
+</div></div>
 <div id="vax"><div id="vaxIn">
   <div class="top"><h2>💉 <span data-t="vx_title"></span></h2><div class="x tapable" id="vaxClose">✕</div></div>
   <div class="sum" id="vaxSum"></div>
@@ -571,11 +841,12 @@
   <div class="go" id="lTokGo" data-t="save_token"></div>
 </div>
 
+<script src="lang.js"></script>
 <script>
 /* ====================== الإعدادات — عدّل هنا (للمتصفح فقط؛ داخل التطبيق تأتي من التطبيق) ====================== */
 var CONFIG = {
   lang: "ar",                              // "ar" أو "en" (في المتصفح: ‎?lang=en)
-  theme: "pink",                           // pink | blue | mint | peach | dark (في المتصفح: ‎?theme=blue)
+  theme: "pink",                           // pink | blue | mint | peach | dark | lavender | lemon | ocean | sand | navy | forest (في المتصفح: ‎?theme=blue)
   babyName: "",
   birth: "",                               // تاريخ الميلاد "YYYY-MM-DD" (فارغ = لا يظهر العمر)
   photo: "/local/baby_photo.jpg",          // صورة الطفل (لبطاقته ولشاشة التوقف "صورة الطفل")
@@ -599,13 +870,17 @@ var CONFIG = {
   diaperLog: "script.baby_room_log_diaper",
   /* جدول اللقاحات: قائمة مهام (Local To-do) في HA اسمها "Baby Vaccines" */
   vaccines: "todo.baby_vaccines",
-  show: { clock: true, hero: true, comfort: true, temp: true, hum: true, light: true, sounds: true, growth: true, extras: true, care: true, vaccines: true },
+  /* الوزن والطول: قائمة مهام (Local To-do) في HA اسمها "Baby Measurements"، وكل قياس بند مثل "6.4 kg · 62 cm" بتاريخه */
+  measures: "todo.baby_measurements",
+  show: { clock: true, hero: true, comfort: true, temp: true, hum: true, light: true, sounds: true, growth: true, extras: true, care: true, measure: true, vaccines: true },
   /* كيانات إضافية تُعرض في بطاقة "أجهزة أخرى": [{ id: "switch.fan", name: "المروحة" }, …] (الاسم اختياري) */
   extras: [],
   /* style: baby | night | clock | balloons | photo | random */
   screensaver: { enabled: true, minutes: 2, style: "baby" },
   /* the date: fmt = full | long | short | num | iso; Arabic month names = std (يناير) | levant (كانون الثاني) | maghreb (جانفي) */
   date: { fmt: "long", months: "std", hijri: true },
+  /* size = metric (kg, cm) | us (lb, oz, in); temp = auto (as the sensor sends it) | c | f (في المتصفح: ‎?units=us) */
+  units: { size: "metric", temp: "auto" },
   night: { start: "19:30", end: "07:00" },   // للمتصفح فقط
   volumeStep: 0.05
 };
@@ -629,6 +904,12 @@ function num(id) {
   var v = parseFloat(s.s); if (isNaN(v)) return null;
   if ((s.a.unit_of_measurement || "") === "°F") v = (v - 32) / 1.8;
   return v;
+}
+/* a temperature in the unit picked in the settings: { v: 70.5, u: "°F" } */
+function tempIn(v, unit) {
+  var want = CONFIG.units.temp === "f" ? "°F" : CONFIG.units.temp === "c" ? "°C" : unit;
+  if (unit === "°C" && want === "°F") v = v * 1.8 + 32; else if (unit === "°F" && want === "°C") v = (v - 32) / 1.8; else want = unit;
+  return { v: Math.round(v * 10) / 10, u: want };
 }
 function esc(t) { return String(t).replace(/[&<>"]/g, function (c) { return "&#" + c.charCodeAt(0) + ";"; }); }
 
@@ -688,7 +969,7 @@ function withFreshToken(cb) {
 /* -------------------------- websocket -------------------------- */
 function watchedIds() {
   var ids = [CONFIG.temp, CONFIG.hum, CONFIG.co2, CONFIG.noise, CONFIG.lux, CONFIG.light, CONFIG.speaker, CONFIG.soundSelect, CONFIG.timerSelect,
-             CONFIG.timerLeft, CONFIG.crying, CONFIG.feedLast, CONFIG.feedCount, CONFIG.diaperLast, CONFIG.diaperCount, CONFIG.vaccines];
+             CONFIG.timerLeft, CONFIG.crying, CONFIG.feedLast, CONFIG.feedCount, CONFIG.diaperLast, CONFIG.diaperCount, CONFIG.vaccines, CONFIG.measures];
   for (var i = 0; i < CONFIG.extras.length; i++) ids.push(CONFIG.extras[i].id);
   return ids.filter(function (x) { return !!x; });
 }
@@ -730,8 +1011,10 @@ function connect() {
       } else if (m.type === "auth_ok") {
         retryMs = 2000; setConn(true); startPing();
         ws.send(JSON.stringify({ id: msgId++, type: "subscribe_entities", entity_ids: watchedIds() }));
-        vaxSubscribe();
-      } else if (vaxMessage(m)) { /* the vaccine list */ }
+        waiting = {}; vaxSubscribe(); msSubscribe();
+      } else if (m.type === "result" && waiting[m.id]) { var done = waiting[m.id]; delete waiting[m.id]; done(m.success, m); }
+      else if (vaxMessage(m)) { /* the vaccine list */ }
+      else if (msMessage(m)) { /* weight and height */ }
       else if (m.type === "event" && m.event) applyCompressed(m.event);
     };
     ws.onclose = function () { ws = null; scheduleRetry(); };
@@ -756,12 +1039,23 @@ function call(domain, service, data) {
   if (!ws || !connected) return;
   ws.send(JSON.stringify({ id: msgId++, type: "call_service", domain: domain, service: service, service_data: data || {} }));
 }
+/* the same, and tells whether Home Assistant did it: cb(true) or cb(false) (also when no answer comes) */
+var waiting = {};
+function callBack(domain, service, data, cb) {
+  if (!ws || !connected) { cb(false); return; }
+  var id = msgId, over = false;
+  function end(ok) { if (!over) { over = true; delete waiting[id]; cb(!!ok); } }
+  waiting[id] = end;
+  setTimeout(end, 8000);
+  call(domain, service, data);
+}
 var offSince = Date.now();
 function setConn(ok) {
   connected = ok; $("conn").className = "conn " + (ok ? "ok" : "bad");
   if (ok) offSince = 0; else if (!offSince) offSince = Date.now();
   showHaOff();
   if (vaxItems === null) renderVax();
+  renderMs();
   if (!careReady()) renderCare();
 }
 /* after 10 s without Home Assistant (not at once: the first connection takes a moment) */
@@ -783,6 +1077,18 @@ var I18N = {
     care_title: "الرضاعة والحفاض", c_feed: "رضعة", c_diaper: "حفاض", c_never: "لم تُسجَّل بعد",
     c_today: "اليوم: ", c_again: "اضغط مرة أخرى للتسجيل", c_done: "تم التسجيل ✓", c_now: "الآن",
     c_min: "منذ {m} د", c_hm: "منذ {h} س {m} د", c_days: "منذ {d} يوم",
+    ms_title: "الوزن والطول", ms_w: "الوزن", ms_h: "الطول", ms_kg: "كغ", ms_g: "غ", ms_cm: "سم", ms_lb: "رطل", ms_oz: "أونصة", ms_in: "بوصة",
+    ms_add: "➕ قياس جديد",
+    ms_empty: "لا توجد قياسات بعد. اضغط هنا لإضافة أول وزن وطول.", ms_empty2: "لا توجد قياسات بعد. اضغط «قياس جديد» لإضافة أول وزن وطول.",
+    ms_nolist: "لا يوجد سجل للوزن والطول في Home Assistant بعد. اضغط الزر لإنشائه.",
+    ms_nolist_web: "لا يوجد سجل للوزن والطول في Home Assistant. أضف تكامل Local To-do باسم Baby Measurements.",
+    ms_make: "➕ إنشاء السجل", ms_offline: "يُقرأ الوزن والطول من Home Assistant، والجهاز غير متصل به الآن.", ms_loading: "جارٍ قراءة القياسات…",
+    ms_first: "أول قياس", ms_none: "لم يُسجَّل بعد", ms_same: "بلا تغيّر", ms_one: "يظهر الرسم بعد القياس الثاني",
+    ms_save: "حفظ", ms_saving: "⏳ جارٍ الحفظ…", ms_saved: "تم حفظ القياس ✓", ms_back: "رجوع", ms_today: "اليوم",
+    ms_fail: "لم يُحفظ. تأكد من الاتصال بـ Home Assistant ثم حاول مرة أخرى.",
+    ms_need: "اكتب الوزن أو الطول أو كليهما.", ms_bad_w: "الوزن يجب أن يكون بين 0.5 و40 كغ.", ms_bad_h: "الطول يجب أن يكون بين 25 و130 سم.",
+    ms_bad_lb: "الوزن يجب أن يكون بين 1.1 و88 رطلاً.", ms_bad_in: "الطول يجب أن يكون بين 10 و51 بوصة.",
+    ms_replace: "يوجد قياس بهذا التاريخ، والحفظ يعدّله.", ms_del: "حذف؟", ms_deleted: "تم حذف القياس",
     vx_title: "اللقاحات", vx_next: "اللقاح القادم", vx_today: "اليوم", vx_tomorrow: "غداً", vx_all: "كل اللقاحات أُعطيت",
     vx_nodate: "بلا تاريخ", vx_birth: "عند الولادة", vx_given: "أُعطي ✓",
     vx_nolist: "لا توجد قائمة لقاحات في Home Assistant بعد. اضغط الزر لإنشائها، ثم اختر جدول تركيا أو منظمة الصحة.",
@@ -802,6 +1108,7 @@ var I18N = {
     vx_note: "المواعيد تُحسب من تاريخ الميلاد وهي تقريبية؛ تأكّد منها مع طبيب الطفل، وعدّل أي تاريخ من Home Assistant.",
     vx_more: "➕ إضافة جدول لقاحات",
     cry_now: "😢 يبكي الآن", light_title: "ضوء غرفة طفلي", l_night: "ليلي", l_calm: "هادئ", l_full: "كامل", l_off: "إطفاء",
+    lc_warm: "أبيض دافئ", lc_neutral: "أبيض طبيعي", lc_cool: "أبيض بارد", lc_orange: "برتقالي", lc_red: "أحمر", lc_pink: "وردي", lc_purple: "بنفسجي", lc_blue: "أزرق", lc_green: "أخضر",
     sounds_title: "أصوات النوم", m30: "30 دقيقة", m60: "60 دقيقة", stop: "إيقاف",
     login_title: "تسجيل دخول لوحة غرفة طفلي", user: "اسم المستخدم", pass: "كلمة المرور", go: "دخول",
     token: "أو الصق رمز وصول طويل الأمد:", save_token: "حفظ الرمز",
@@ -830,6 +1137,18 @@ var I18N = {
     care_title: "Feeding & diapers", c_feed: "Feeding", c_diaper: "Diaper", c_never: "Not logged yet",
     c_today: "Today: ", c_again: "Tap again to log", c_done: "Logged ✓", c_now: "Just now",
     c_min: "{m} min ago", c_hm: "{h} h {m} min ago", c_days: "{d} d ago",
+    ms_title: "Weight & Height", ms_w: "Weight", ms_h: "Height", ms_kg: "kg", ms_g: "g", ms_cm: "cm", ms_lb: "lb", ms_oz: "oz", ms_in: "in",
+    ms_add: "➕ New measurement",
+    ms_empty: "No measurements yet. Tap here to add the first weight and height.", ms_empty2: "No measurements yet. Tap “New measurement” to add the first weight and height.",
+    ms_nolist: "Home Assistant has no weight and height log yet. Tap the button to create it.",
+    ms_nolist_web: "Home Assistant has no weight and height log. Add the Local To-do integration named Baby Measurements.",
+    ms_make: "➕ Create the log", ms_offline: "Weight and height are read from Home Assistant, and this device is not connected to it now.", ms_loading: "Reading the measurements…",
+    ms_first: "First measurement", ms_none: "Not logged yet", ms_same: "No change", ms_one: "The chart starts with the second measurement",
+    ms_save: "Save", ms_saving: "⏳ Saving…", ms_saved: "Measurement saved ✓", ms_back: "Back", ms_today: "Today",
+    ms_fail: "Not saved. Check the connection to Home Assistant and try again.",
+    ms_need: "Enter the weight, the height, or both.", ms_bad_w: "The weight must be between 0.5 and 40 kg.", ms_bad_h: "The height must be between 25 and 130 cm.",
+    ms_bad_lb: "The weight must be between 1.1 and 88 lb.", ms_bad_in: "The height must be between 10 and 51 in.",
+    ms_replace: "There is a measurement on this date; saving changes it.", ms_del: "Delete?", ms_deleted: "Measurement deleted",
     vx_title: "Vaccines", vx_next: "Next vaccine", vx_today: "Today", vx_tomorrow: "Tomorrow", vx_all: "All vaccines given",
     vx_nodate: "No date", vx_birth: "At birth", vx_given: "Given ✓",
     vx_nolist: "There is no vaccine list in Home Assistant yet. Tap the button to create it, then pick the Türkiye or WHO schedule.",
@@ -849,6 +1168,7 @@ var I18N = {
     vx_note: "The dates are counted from the birth date and are approximate; check them with the baby's doctor, and change any date in Home Assistant.",
     vx_more: "➕ Add a vaccine schedule",
     cry_now: "😢 Crying now", light_title: "Baby's room light", l_night: "Night", l_calm: "Calm", l_full: "Full", l_off: "Off",
+    lc_warm: "Warm white", lc_neutral: "Neutral white", lc_cool: "Cool white", lc_orange: "Orange", lc_red: "Red", lc_pink: "Pink", lc_purple: "Purple", lc_blue: "Blue", lc_green: "Green",
     sounds_title: "Sleep sounds", m30: "30 min", m60: "60 min", stop: "Stop",
     login_title: "Baby's room panel — sign in", user: "Username", pass: "Password", go: "Sign in",
     token: "Or paste a long-lived access token:", save_token: "Save token",
@@ -871,24 +1191,32 @@ var I18N = {
     skills_done: "🌟 All milestones up to 4 years", skills_nobirth: "🌱 Set the birth date in the settings to see the skills for their age"
   }
 };
-function t(k) { var d = I18N[CONFIG.lang] || I18N.ar; return d[k] !== undefined ? d[k] : (I18N.ar[k] || k); }
-function isEn() { return CONFIG.lang === "en"; }
-var THEMES = ["pink", "blue", "mint", "peach", "dark"];
+/* Languages: the Arabic and English texts are in this file; the others are translated from English by lang.js. */
+var LANGS = window.BR_LANG || {};
+function isAr() { return CONFIG.lang === "ar"; }
+function T(s, v) {   /* the English text s in the panel's language, with its {values} filled in */
+  var d = LANGS[CONFIG.lang];
+  if (d && d[s] !== undefined) s = d[s];
+  for (var k in v || {}) s = s.split("{" + k + "}").join(v[k]);
+  return s;
+}
+function t(k) { return isAr() || I18N.en[k] === undefined ? (I18N.ar[k] || k) : T(I18N.en[k]); }
+function nOf(n, w) { return T("{n} " + w + (n === 1 ? "" : "s"), { n: n }); }   /* nOf(3, "month") = "3 months" */
+var THEMES = ["pink", "blue", "mint", "peach", "dark", "lavender", "lemon", "ocean", "sand", "navy", "forest"];
 function applyTheme() {
   var h = document.documentElement, th = THEMES.indexOf(CONFIG.theme) >= 0 ? CONFIG.theme : "pink";
   h.className = (h.className || "").replace(/\s*th-\w+/g, "") + (th === "pink" ? "" : " th-" + th);
 }
 function applyLanguage() {
   var h = document.documentElement;
-  h.setAttribute("lang", isEn() ? "en" : "ar");
-  h.setAttribute("dir", isEn() ? "ltr" : "rtl");
+  h.setAttribute("lang", CONFIG.lang);
+  h.setAttribute("dir", isAr() ? "rtl" : "ltr");
   var els = document.querySelectorAll("[data-t]");
   for (var i = 0; i < els.length; i++) els[i].textContent = t(els[i].getAttribute("data-t"));
 }
 
 /* --------------------------- cards --------------------------- */
 function plural(n, one, two, few, many) { return n === 1 ? one : n === 2 ? two : n <= 10 ? n + " " + few : n + " " + many; }
-function enPlural(n, w) { return n + " " + w + (n === 1 ? "" : "s"); }
 function ageInfo() {
   if (!/^\d{4}-\d{1,2}-\d{1,2}$/.test(CONFIG.birth || "")) return null;   // no birth date yet
   var p = CONFIG.birth.split("-"), y = +p[0], mo = +p[1], d = +p[2], now = new Date();
@@ -904,9 +1232,9 @@ function renderHero() {
   var a = ageInfo(), parts = [];
   $("babyName").textContent = babyName();
   if (!a) { $("age").textContent = ""; $("love").textContent = ""; return; }
-  if (isEn()) {
-    if (a.months) parts.push(enPlural(a.months, "month"));
-    if (a.days || !a.months) parts.push(a.days ? enPlural(a.days, "day") : "first day");
+  if (!isAr()) {
+    if (a.months) parts.push(nOf(a.months, "month"));
+    if (a.days || !a.months) parts.push(a.days ? nOf(a.days, "day") : T("first day"));
     $("age").textContent = parts.join(", ");
   } else {
     if (a.months) parts.push(plural(a.months, "شهر", "شهران", "أشهر", "شهراً"));
@@ -981,12 +1309,62 @@ function tileHtml(kind, id, emoji, tint) {
   function pos(x) { return Math.min(100, Math.max(0, (x - lo) / (hi - lo) * 100)); }
   var note = t(v < min ? (temp ? "cold" : "dry") : v > max ? (temp ? "warm" : "humid") : "ideal");
   var color = v >= min && v <= max ? "#1F6B43" : "#7A5200";
+  var show = temp ? tempIn(n, unit) : { v: Math.round(n), u: unit };
   return head +
     '<div class="row" style="margin-top:6px;-webkit-justify-content:space-between;justify-content:space-between">' +
-      '<span class="val ltr">' + (temp ? Math.round(n * 10) / 10 : Math.round(n)) + "<small>" + esc(unit) + "</small></span>" +
+      '<span class="val ltr">' + show.v + "<small>" + esc(show.u) + "</small></span>" +
       '<span class="b" style="font-size:11px;color:' + color + '">' + note + "</span></div>" +
     '<div class="bar"><div class="ok" style="left:' + pos(min) + "%;width:" + (pos(max) - pos(min)) + '%"></div>' +
       '<div class="dot" style="left:' + pos(v) + '%"></div></div>';
+}
+
+/* the light's colors: key, the dot's color, hue and saturation, or kelvin for the whites */
+var LIGHT_COLORS = [["warm", "#FFD9A0", [30, 45], 2700], ["orange", "#FF9A2E", [30, 90]], ["red", "#FF4A3D", [4, 95]], ["pink", "#FF7DB8", [330, 60]],
+                    ["purple", "#A56BFF", [265, 70]], ["blue", "#4D8DFF", [220, 80]], ["green", "#4FD07A", [140, 75]]];
+var LIGHT_WHITES = [["warm", "#FFD9A0", null, 2700], ["neutral", "#FFF1DC", null, 4000], ["cool", "#DCEBFF", null, 6500]];
+function lightModes() { var s = states[CONFIG.light]; return (s && s.a.supported_color_modes) || []; }
+function lightHasTemp() { return lightModes().indexOf("color_temp") >= 0; }
+/* what this bulb can do: colors, shades of white, or neither (then no dots show) */
+function lightPalette() {
+  var m = lightModes(), s = states[CONFIG.light];
+  if (!s || s.s === "unavailable") return [];
+  for (var i = 0; i < m.length; i++) if (/^(hs|xy|rgb|rgbw|rgbww)$/.test(m[i])) return LIGHT_COLORS;
+  return lightHasTemp() ? LIGHT_WHITES : [];
+}
+function lightKelvin(k) {
+  var a = states[CONFIG.light].a;
+  return Math.min(a.max_color_temp_kelvin || 6500, Math.max(a.min_color_temp_kelvin || 2000, k));
+}
+/* the dot that matches the light now, or null */
+function lightColorNow() {
+  var s = states[CONFIG.light], p = lightPalette(), best = null, far = 1e9, i;
+  if (!s || s.s !== "on") return null;
+  var white = s.a.color_mode === "color_temp", hs = s.a.hs_color, k = s.a.color_temp_kelvin || (s.a.color_temp ? 1e6 / s.a.color_temp : 0);
+  for (i = 0; i < p.length; i++) {
+    var d = 1e9;
+    if (white) { if (p[i][3] && k) d = Math.abs(k - lightKelvin(p[i][3])) / 400; }
+    else if (p[i][2] && hs) {
+      var h = Math.abs(hs[0] - p[i][2][0]); if (h > 180) h = 360 - h;
+      d = Math.max(h / 14, Math.abs(hs[1] - p[i][2][1]) / 22);
+    }
+    if (d <= 1 && d < far) { far = d; best = p[i]; }
+  }
+  return best;
+}
+function lightColorTap(e) {
+  var k = msAttr(e, "data-k"), p = lightPalette(), s = states[CONFIG.light], d = { entity_id: CONFIG.light };
+  for (var i = 0; i < p.length; i++) if (p[i][0] === k) {
+    if (p[i][3] && lightHasTemp()) d.color_temp_kelvin = lightKelvin(p[i][3]); else d.hs_color = p[i][2];
+    if (s.s !== "on") d.brightness_pct = 30;   /* calm, not a bright flash in a dark room */
+    call("light", "turn_on", d);
+  }
+}
+function renderLightColors() {
+  var p = lightPalette(), now = lightColorNow(), h = "", el = $("lightColors"), s = states[CONFIG.light], c = s && s.s === "on" ? s.a.rgb_color : null;
+  for (var i = 0; i < p.length; i++) h += '<span class="tapable' + (p[i] === now ? " on" : "") + '" role="button" data-k="' + p[i][0] + '" aria-label="' + esc(t("lc_" + p[i][0])) + '"><i style="background:' + p[i][1] + '"></i></span>';
+  if (el.getAttribute("data-h") !== h) { el.innerHTML = h; el.setAttribute("data-h", h); el.style.display = h ? "" : "none"; }
+  $("lightBar").style.background = p.length && c && c.length === 3 ? "rgb(" + c.join(",") + ")" : "";
+  if (now) $("lightState").textContent += " · " + t("lc_" + now[0]);
 }
 
 function renderLight() {
@@ -1001,9 +1379,10 @@ function renderLight() {
     var active = l === 0 ? !on : on && Math.abs(pct - l) <= 3;
     chips[i].className = "chip tapable" + (active ? " on" : "");
   }
+  renderLightColors();
 }
 
-function babyName() { return CONFIG.babyName || (isEn() ? "My baby" : "طفلي"); }
+function babyName() { return CONFIG.babyName || (isAr() ? "طفلي" : T("My baby")); }
 
 function soundEmoji(o) {
   if (/مطر|طبيعة|rain|nature|storm/i.test(o)) return "🌧️";
@@ -1014,6 +1393,7 @@ function soundEmoji(o) {
   if (/قلب|heart/i.test(o)) return "💓";
   if (/شش|shush/i.test(o)) return "💤";
   if (/وردي|pink/i.test(o)) return "🌸";
+  if (/مكنس|vacuum|süpürge|staubsauger|aspirateur|aspiradora/i.test(o)) return "🧹";
   if (/بني|brown/i.test(o)) return "🌙";
   if (/ضجيج|noise/i.test(o)) return "〰️";
   return "🎵";
@@ -1099,7 +1479,7 @@ function renderSounds() {
     var o = snd.list[i], on = o.key === snd.playing && snd.state === "playing";
     if (o.key === snd.playing) cur = o;
     html += '<div class="chip tapable' + (on ? " on" : "") + '" data-o="' + i + '"><span class="e">' +
-            esc(o.icon || soundEmoji(o.name)) + "</span>" + esc(o.name) + "</div>";
+            esc(o.icon || soundEmoji(o.name)) + '</span><span class="n">' + esc(o.name) + "</span></div>";
   }
   if ($("sounds").innerHTML !== html) $("sounds").innerHTML = html;
   /* a sound started (here, from HA or by the cry detector): slide it into view, unless the slider was just touched */
@@ -1111,7 +1491,7 @@ function renderSounds() {
   else if (snd.state === "playing" || snd.state === "paused") {
     status = '<span class="on">● ' + t("now") + esc(cur ? cur.name : "") + "</span>";
     var left = snd.timerEnds ? Math.ceil((snd.timerEnds - Date.now()) / 60000) : 0;
-    if (left > 0) status += isEn() ? " · stops in " + left + " min" : " · يتوقف بعد " + left + " د";
+    if (left > 0) status += isAr() ? " · يتوقف بعد " + left + " د" : " · " + T("stops in {n} min", { n: left });
   } else status = t("stopped");
   $("sndStatus").innerHTML = status;
   $("conn").style.display = LOCAL_SOUNDS ? "none" : "";
@@ -1160,23 +1540,24 @@ function renderGrowth() {
   var left = Math.max(1, Math.ceil((a.to - a.now) / 86400000));
   var next = a.months + 1, yr = Math.floor(next / 12), mo = next % 12;
   var ORD_AR = ["", "الأول", "الثاني", "الثالث", "الرابع", "الخامس", "السادس"], ORD_EN = ["", "First", "Second", "Third", "Fourth", "Fifth", "Sixth"];
-  if (isEn()) {
-    $("gNext").textContent = "🎂 " + (next === 1 ? "First month" : !mo && ORD_EN[yr] ? ORD_EN[yr] + " birthday"
-      : next < 12 ? "Turning " + next + " months" : "Turning " + enPlural(yr, "year") + (mo ? " " + enPlural(mo, "month") : ""));
-    $("gLeft").textContent = left === 1 ? "tomorrow" : "in " + left + " days";
+  if (!isAr()) {
+    var age = yr ? nOf(yr, "year") : "", ms = mo ? nOf(mo, "month") : "";
+    $("gNext").textContent = "🎂 " + (next === 1 ? T("First month") : !mo && ORD_EN[yr] ? T("{o} birthday", { o: T(ORD_EN[yr]) })
+      : T("Turning {x}", { x: age && ms ? T("{y} {m}", { y: age, m: ms }) : age || ms }));
+    $("gLeft").textContent = left === 1 ? T("tomorrow") : T("in {x}", { x: nOf(left, "day") });
   } else {
     $("gNext").textContent = "🎂 " + (next === 1 ? "الشهر الأول" : !mo && ORD_AR[yr] ? "عيد الميلاد " + ORD_AR[yr]
       : next < 12 ? "إتمام الشهر " + next : "إتمام " + plural(yr, "سنة", "سنتين", "سنوات", "سنة") + (mo ? " و" + plural(mo, "شهر", "شهرين", "أشهر", "شهراً") : ""));
     $("gLeft").textContent = left === 1 ? "غداً" : left === 2 ? "بعد يومين" : "بعد " + left + (left <= 10 ? " أيام" : " يوماً");
   }
   $("gBar").style.width = pct + "%";
-  var stages = STAGES[isEn() ? "en" : "ar"], st = null, i;
+  var stages = STAGES[isAr() ? "ar" : "en"], st = null, i;
   for (i = 0; i < stages.length; i++) if (stages[i].m > a.months) { st = stages[i]; break; }
-  var html = "", areas = SKILL_AREAS[isEn() ? "en" : "ar"];
+  var html = "", areas = SKILL_AREAS[isAr() ? "ar" : "en"], tx = isAr() ? String : T;
   if (st) {
-    $("gTitle").textContent = t("skills") + st.label;
-    for (i = 0; i < st.list.length; i++) html += '<div class="skill"><div class="si">' + SKILL_ICONS[i] + '</div><div class="sa">' + esc(areas[i]) +
-      '</div><div class="st">' + esc(st.list[i]) + "</div></div>";
+    $("gTitle").textContent = t("skills") + tx(st.label);
+    for (i = 0; i < st.list.length; i++) html += '<div class="skill"><div class="si">' + SKILL_ICONS[i] + '</div><div class="sa">' + esc(tx(areas[i])) +
+      '</div><div class="st">' + esc(tx(st.list[i])) + "</div></div>";
   } else {
     $("gTitle").textContent = t("skills_done");
   }
@@ -1212,12 +1593,13 @@ function xValue(id) {
     var ct = s.a.current_temperature;
     return (ct !== undefined && ct !== null ? Math.round(ct * 10) / 10 + "° · " : "") + (v === "off" ? t("x_off") : v);
   }
-  if (dom === "weather") return (s.a.temperature !== undefined ? Math.round(s.a.temperature) + "° " : "") + v.replace(/_|-/g, " ");
+  if (dom === "weather") return (s.a.temperature !== undefined ? Math.round(tempIn(s.a.temperature, s.a.temperature_unit || "").v) + "° " : "") + v.replace(/_|-/g, " ");
   if (dom === "person" || dom === "device_tracker") return v === "home" ? t("x_home") : v === "not_home" ? t("x_away") : v;
   if (dom === "lock") return t(v === "locked" ? "x_locked" : v === "unlocked" ? "x_unlocked" : "offline");
   if (dom === "cover") return v === "open" || v === "opening" ? t("x_open") : v === "closed" || v === "closing" ? t("x_closed") : v;
   if (dom === "media_player") return v === "playing" ? t("x_playing") : v === "paused" ? t("x_paused") : v === "off" ? t("x_off") : t("x_idle");
   if (v === "on" || v === "off") return t(v === "on" ? "x_on" : "x_off");
+  if (!isNaN(n) && /^°[CF]$/.test(unit)) { var tp = tempIn(n, unit); return tp.v + " " + tp.u; }
   if (!isNaN(n) && /^-?[\d.]+$/.test(v)) return (Math.abs(n) >= 100 ? Math.round(n) : Math.round(n * 10) / 10) + (unit ? " " + unit : "");
   return v + (unit ? " " + unit : "");
 }
@@ -1259,17 +1641,17 @@ var MONTHS = { ar: MONTH_SETS.std,
 function applyDateCfg() { MONTHS.ar = MONTH_SETS[CONFIG.date.months] || MONTH_SETS.std; }
 function pad2(n) { return (n < 10 ? "0" : "") + n; }
 function dateText(d) {
-  var L = isEn() ? "en" : "ar", f = CONFIG.date.fmt, en = isEn(), s;
-  var day = DAYS[L][d.getDay()], mon = MONTHS[L][d.getMonth()], dd = d.getDate(), y = d.getFullYear();
+  var L = isAr() ? "ar" : "en", f = CONFIG.date.fmt, tx = isAr() ? String : T, s;
+  var day = tx(DAYS[L][d.getDay()]), mon = tx(MONTHS[L][d.getMonth()]), dd = d.getDate(), y = d.getFullYear(), v = { D: day, M: mon, d: dd, y: y };
   if (f === "num") s = pad2(dd) + "/" + pad2(d.getMonth() + 1) + "/" + y;
   else if (f === "iso") s = y + "-" + pad2(d.getMonth() + 1) + "-" + pad2(dd);
-  else if (f === "short") s = en ? mon + " " + dd : dd + " " + mon;
-  else if (f === "full") s = en ? day + ", " + mon + " " + dd + ", " + y : day + " " + dd + " " + mon + " " + y;
-  else s = en ? day + ", " + mon + " " + dd : day + " " + dd + " " + mon;
+  else if (f === "short") s = isAr() ? dd + " " + mon : T("{M} {d}", v);
+  else if (f === "full") s = isAr() ? day + " " + dd + " " + mon + " " + y : T("{D}, {M} {d}, {y}", v);
+  else s = isAr() ? day + " " + dd + " " + mon : T("{D}, {M} {d}", v);
   if (f === "num" || f === "iso") s = '\u2066' + s + '\u2069';   /* keep the digits left to right in Arabic */
   if (CONFIG.date.hijri === false) return s;
   try {
-    s += " · " + new Intl.DateTimeFormat(L === "en" ? "en-u-ca-islamic-umalqura" : "ar-u-ca-islamic-umalqura-nu-latn",
+    s += " · " + new Intl.DateTimeFormat(isAr() ? "ar-u-ca-islamic-umalqura-nu-latn" : CONFIG.lang + "-u-ca-islamic-umalqura",
       { day: "numeric", month: "long" }).format(d);
   } catch (e) {}
   return s;
@@ -1363,7 +1745,8 @@ function vaxMessage(m) {
 }
 /* without a live subscription: read the list again whenever its entity changes (its state = how many are left) */
 /* answer from the app after "Create the list" */
-window.vaxCreated = function (ok, msg) {
+window.vaxCreated = function (ok, msg, name) {
+  if (name === "Baby Measurements") { msMade = ok ? "busy" : (msg || t("vx_make_err")); if (!ok) msOpenWhenReady = false; renderMs(); return; }
   vaxMade = ok ? "busy" : (msg || t("vx_make_err"));   /* on success, wait for the new entity to arrive */
   if (!ok) vaxOpenWhenReady = false;
   renderVax();
@@ -1399,30 +1782,30 @@ function vaxDays(d) { return Math.round((d - today0()) / DAY); }
 /* Arabic counted nouns: 1 شهر, 2 شهرين, 3–10 أشهر, 11+ شهراً */
 function arCount(n, one, two, few, many) { return n === 1 ? one : n === 2 ? two : (n <= 10 ? n + " " + few : n + " " + many); }
 function vaxIn(d) {   /* "in 5 days" / "today" / "3 days late" */
-  var n = vaxDays(d), a = Math.abs(n), en = isEn();
+  var n = vaxDays(d), a = Math.abs(n);
   if (n === 0) return { t: t("vx_today"), c: "today" };
   if (n === 1) return { t: t("vx_tomorrow"), c: "soon" };
-  if (n < 0) return { t: en ? (a === 1 ? "1 day late" : a + " days late") : "متأخر " + arCount(a, "يوماً", "يومين", "أيام", "يوماً"), c: "late" };
+  if (n < 0) return { t: isAr() ? "متأخر " + arCount(a, "يوماً", "يومين", "أيام", "يوماً") : T("{x} late", { x: nOf(a, "day") }), c: "late" };
   if (n > 45) {
     var mo = Math.round(n / 30.44);
-    return { t: en ? "In " + mo + " months" : "بعد " + arCount(mo, "شهر", "شهرين", "أشهر", "شهراً"), c: "" };
+    return { t: isAr() ? "بعد " + arCount(mo, "شهر", "شهرين", "أشهر", "شهراً") : T("In {x}", { x: nOf(mo, "month") }), c: "" };
   }
-  return { t: en ? "In " + n + " days" : "بعد " + arCount(n, "يوم", "يومين", "أيام", "يوماً"), c: n <= 7 ? "soon" : "" };
+  return { t: isAr() ? "بعد " + arCount(n, "يوم", "يومين", "أيام", "يوماً") : T("In {x}", { x: nOf(n, "day") }), c: n <= 7 ? "soon" : "" };
 }
 function vaxDateText(d) {
-  return isEn() ? MONTHS.en[d.getMonth()] + " " + d.getDate() + ", " + d.getFullYear()
-                : d.getDate() + " " + MONTHS.ar[d.getMonth()] + " " + d.getFullYear();
+  return isAr() ? d.getDate() + " " + MONTHS.ar[d.getMonth()] + " " + d.getFullYear()
+                : T("{M} {d}, {y}", { M: T(MONTHS.en[d.getMonth()]), d: d.getDate(), y: d.getFullYear() });
 }
 /* the baby's age on that date: "At birth", "2 months", "1 year 6 months" */
 function vaxAge(d) {
   var b = vaxDate(CONFIG.birth); if (!b || !d) return "";
-  var days = Math.round((d - b) / DAY), en = isEn();
+  var days = Math.round((d - b) / DAY);
   if (days < 7) return t("vx_birth");
-  if (days < 28) { var w = Math.round(days / 7); return en ? w + (w === 1 ? " week" : " weeks") : "عمر " + arCount(w, "أسبوع", "أسبوعين", "أسابيع", "أسبوعاً"); }
+  if (days < 28) { var w = Math.round(days / 7); return isAr() ? "عمر " + arCount(w, "أسبوع", "أسبوعين", "أسابيع", "أسبوعاً") : nOf(w, "week"); }
   var mo = Math.round(days / 30.44);
-  if (mo < 24) return en ? mo + (mo === 1 ? " month" : " months") : "عمر " + arCount(mo, "شهر", "شهرين", "أشهر", "شهراً");
+  if (mo < 24) return isAr() ? "عمر " + arCount(mo, "شهر", "شهرين", "أشهر", "شهراً") : nOf(mo, "month");
   var y = Math.floor(mo / 12), r = mo % 12;
-  if (en) return y + " years" + (r ? " " + r + " months" : "");
+  if (!isAr()) return r ? T("{y} {m}", { y: nOf(y, "year"), m: nOf(r, "month") }) : nOf(y, "year");
   return "عمر " + arCount(y, "سنة", "سنتين", "سنوات", "سنة") + (r >= 6 ? " ونصف" : "");
 }
 function vaxNext() {
@@ -1474,11 +1857,11 @@ function renderVax() {
 }
 function renderVaxList() {
   var total = vaxItems.length, done = vaxCountDone(), nx = vaxNext(), h = "", group = null, i;
-  $("vaxSum").textContent = total ? (isEn() ? done + " of " + total + " given" : "أُعطي " + done + " من " + total) : "";
+  $("vaxSum").textContent = total ? (isAr() ? "أُعطي " + done + " من " + total : T("{n} of {m} given", { n: done, m: total })) : "";
   $("vaxBar").style.width = (total ? Math.round(done * 100 / total) : 0) + "%";
   $("vaxBar").parentNode.style.display = total ? "" : "none";
   for (i = 0; i < total; i++) {
-    var it = vaxItems[i], g = it.due ? (vaxAge(it.due) || MONTHS[isEn() ? "en" : "ar"][it.due.getMonth()] + " " + it.due.getFullYear()) : t("vx_nodate");
+    var it = vaxItems[i], g = it.due ? (vaxAge(it.due) || (isAr() ? MONTHS.ar[it.due.getMonth()] : T(MONTHS.en[it.due.getMonth()])) + " " + it.due.getFullYear()) : t("vx_nodate");
     if (g !== group) { group = g; h += '<div class="vxg">' + esc(g) + "</div>"; }
     var late = !it.done && it.due && vaxDays(it.due) < 0, b = it.done ? { t: t("vx_given"), c: "all" } : it.due ? vaxIn(it.due) : null;
     h += '<div class="vxi' + (it.done ? " done" : late ? " late" : "") + (it === nx ? " next" : "") + '"><div class="ic">' + (it.done ? "✓" : late ? "!" : "💉") +
@@ -1556,8 +1939,12 @@ function vaxDue(birth, at) {
 function vaxMissing(key) {
   var have = {}, out = [], list = VAX_SCHEDULES[key], i;
   for (i = 0; i < (vaxItems || []).length; i++) have[vaxItems[i].name] = 1;
-  /* in either language, so switching the app's language does not add them twice */
-  for (i = 0; i < list.length; i++) if (!have[list[i].ar] && !have[list[i].en]) out.push(list[i]);
+  /* in any language, so switching the app's language does not add them twice */
+  for (i = 0; i < list.length; i++) {
+    var on = have[list[i].ar] || have[list[i].en];
+    for (var l in LANGS) if (have[LANGS[l][list[i].en]]) on = 1;
+    if (!on) out.push(list[i]);
+  }
   return out;
 }
 /* choosing a schedule: the first tap asks, the second adds it to the Home Assistant list */
@@ -1593,9 +1980,9 @@ function vaxPickTap(e) {
     setTimeout(renderVaxPick, 4100); return;
   }
   vaxPickAsk = "";
-  var L = isEn() ? "en" : "ar";
   for (var i = 0; i < miss.length; i++) {
-    call("todo", "add_item", { entity_id: CONFIG.vaccines, item: miss[i][L], due_date: vaxDue(birth, miss[i].at), description: miss[i]["d" + L] });
+    var m = miss[i];
+    call("todo", "add_item", { entity_id: CONFIG.vaccines, item: isAr() ? m.ar : T(m.en), due_date: vaxDue(birth, m.at), description: isAr() ? m.dar : T(m.den) });
   }
   vaxPickMsg = t("vx_added").replace("{n}", miss.length); vaxPickShown = false;
   renderVaxPick();
@@ -1613,12 +2000,308 @@ function vaxOpen(on) {
   if (on) { vaxPickShown = false; vaxPickMsg = ""; vaxPickAsk = ""; renderVaxList(); $("vax").scrollTop = 0; }
 }
 
+/* --------------------- weight and height --------------------- */
+/* A Local To-do list in Home Assistant: one item per date, "6.4 kg · 62 cm" with its due date. The text is the same in
+   every language, so all devices read it, and it can be written or corrected in Home Assistant too. */
+var msItems = null, msSubId = 0, msListId = 0, msSubOk = false, msSeen = "", msVis = 0, msMade = "", msOpenWhenReady = false;
+var msForm = null, msSel = { w: -1, h: -1 }, msDelUid = "", msDelAt = 0, msNote = "", msBad = false;
+function msSubscribe() {
+  msSubId = 0; msSubOk = false; msSeen = "";
+  if (!CONFIG.measures || !ws) return;
+  msSubId = msgId++;
+  ws.send(JSON.stringify({ id: msSubId, type: "todo/item/subscribe", entity_id: CONFIG.measures }));
+}
+function msFetch() {
+  if (!CONFIG.measures || !ws || !connected) return;
+  msListId = msgId++;
+  ws.send(JSON.stringify({ id: msListId, type: "todo/item/list", entity_id: CONFIG.measures }));
+}
+function msMessage(m) {
+  if (msSubId && m.id === msSubId) {
+    if (m.type === "result") { if (m.success) msSubOk = true; else { msSubId = 0; msFetch(); } }
+    else if (m.type === "event" && m.event) setMs(m.event.items || []);
+    return true;
+  }
+  if (msListId && m.id === msListId && m.type === "result") {
+    setMs(m.success && m.result ? m.result.items || [] : null);
+    return true;
+  }
+  return false;
+}
+/* the list was just created (or removed), or there is no live subscription: read it again */
+function msWatch() {
+  if (msSubOk || !connected || !CONFIG.measures) return;
+  var s = states[CONFIG.measures], key = s ? "x" + s.s : "";
+  if (key === msSeen) { if (!s) renderMs(); return; }
+  var fresh = s && !msSeen;
+  if (fresh) msSubscribe(); else if (!s) setMs(null); else msFetch();
+  msSeen = key;
+}
+var OZ = 35.27396195;   /* ounces in a kilogram */
+function msUs() { return CONFIG.units.size === "us"; }
+function msParse(text) {
+  var x = String(text || "").replace(/[\u0660-\u0669]/g, function (c) { return c.charCodeAt(0) - 0x660; }).replace(/[,\u066B]/g, ".");
+  var kg = /(\d+(?:\.\d+)?)\s*(?:kg|كغ|كجم|كيلو)/i.exec(x), g = kg ? null : /(\d+(?:\.\d+)?)\s*(?:g|غ)/i.exec(x), cm = /(\d+(?:\.\d+)?)\s*(?:cm|سم)/i.exec(x);
+  var lb = /(\d+(?:\.\d+)?)\s*(?:lb|رطل)/i.exec(x), oz = /(\d+(?:\.\d+)?)\s*(?:oz|أونصة)/i.exec(x), inch = /(\d+(?:\.\d+)?)\s*(?:in|"|بوصة|إنش)/i.exec(x);
+  var us = (lb ? +lb[1] * 16 : 0) + (oz ? +oz[1] : 0);
+  return { w: kg ? +kg[1] : g ? +g[1] / 1000 : us ? us / OZ : null, h: cm ? +cm[1] : inch ? +inch[1] * 2.54 : null };
+}
+function setMs(items) {
+  if (items === null) msItems = null;
+  else {
+    msItems = [];
+    for (var i = 0; i < items.length; i++) {
+      var v = msParse(items[i].summary), d = vaxDate(items[i].due);
+      if (d && (v.w || v.h)) msItems.push({ uid: items[i].uid, d: d, w: v.w, h: v.h });
+    }
+    msItems.sort(function (a, b) { return a.d - b.d; });
+  }
+  msSel = { w: -1, h: -1 };
+  renderMs();
+}
+function msIso(d) { return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()); }
+function msDay(d) {
+  return isAr() ? d.getDate() + " " + MONTHS.ar[d.getMonth()] : T("{M} {d}", { M: T(MONTHS.en[d.getMonth()]), d: d.getDate() });
+}
+function msNum(k, v) { return String(k === "w" ? Math.round(v * 1000) / 1000 : Math.round(v * 10) / 10); }
+function msOz(kg) { return Math.round(kg * OZ * 10) / 10; }
+/* tenths of an inch, but a typed quarter (24.25) stays as it was */
+function msInch(cm) { var x = cm / 2.54, q = Math.round(x * 4) / 4; return Math.abs(x - q) < 0.004 ? q : Math.round(x * 10) / 10; }
+/* 204.5 ounces = [[12, "lb"], [12.5, "oz"]] */
+function msLbOz(o) {
+  var lb = Math.floor(o / 16 + 1e-6), r = Math.round((o - lb * 16) * 10) / 10, p = [];
+  if (lb) p.push([lb, t("ms_lb")]);
+  if (r || !lb) p.push([r, t("ms_oz")]);
+  return p;
+}
+function msVal(k, v) {
+  if (msUs()) {
+    var p = k === "w" ? msLbOz(msOz(v)) : [[msInch(v), t("ms_in")]], h = [];
+    for (var i = 0; i < p.length; i++) h.push('<span class="ltr">' + p[i][0] + "</span> <small>" + esc(p[i][1]) + "</small>");
+    return h.join(" ");
+  }
+  return '<span class="ltr">' + msNum(k, v) + "</span> <small>" + esc(t(k === "w" ? "ms_kg" : "ms_cm")) + "</small>";
+}
+/* the measurements of one kind, oldest first */
+function msSeries(k) { var o = []; for (var i = 0; i < (msItems || []).length; i++) if (msItems[i][k]) o.push({ d: msItems[i].d, v: msItems[i][k] }); return o; }
+/* "+450 g" / "−120 g" / "+1.2 kg" / "+2 cm" since the one before */
+function msDelta(k, a, b) {
+  var x = k === "w" ? Math.round((b - a) * 1000) : Math.round((b - a) * 10) / 10, u = "ms_cm", n = Math.abs(x);
+  if (msUs()) x = k === "w" ? Math.round((msOz(b) - msOz(a)) * 10) / 10 : Math.round((msInch(b) - msInch(a)) * 100) / 100;
+  if (!x) return t("ms_same");
+  if (msUs()) {
+    var p = k === "w" ? msLbOz(Math.abs(x)) : [[Math.abs(x), t("ms_in")]], o = "\u200E" + (x > 0 ? "+" : "\u2212") + p[0][0] + "\u200E " + p[0][1];
+    return p[1] ? o + " " + p[1][0] + " " + p[1][1] : o;
+  }
+  if (k === "w") { u = n < 1000 ? "ms_g" : "ms_kg"; if (n >= 1000) n = n / 1000; }
+  return "\u200E" + (x > 0 ? "+" : "\u2212") + n + "\u200E " + t(u);
+}
+function msSince(d) { return isAr() ? "منذ " + msDay(d) : T("since {x}", { x: msDay(d) }); }
+function msNoList() { return !!(CONFIG.measures && connected && statesIn && !states[CONFIG.measures] && msItems === null); }
+
+function msSpark(list) {
+  if (list.length < 2) return "";
+  var W = 120, H = 22, a = list[0].d, z = list[list.length - 1].d, lo = 1e9, hi = -1e9, p = [], i;
+  for (i = 0; i < list.length; i++) { lo = Math.min(lo, list[i].v); hi = Math.max(hi, list[i].v); }
+  for (i = 0; i < list.length; i++) p.push((4 + (list[i].d - a) / (z - a || 1) * (W - 8)).toFixed(1) + "," + (H - 4 - (list[i].v - lo) / (hi - lo || 1) * (H - 8)).toFixed(1));
+  return '<svg width="100%" height="' + H + '" viewBox="0 0 ' + W + " " + H + '" preserveAspectRatio="none"><polyline class="ms-line" vector-effect="non-scaling-stroke" points="' + p.join(" ") + '"/></svg>';
+}
+function msHead(k) {
+  var l = msSeries(k), n = l.length, h = '<div class="ms-l">' + (k === "w" ? "⚖️ " : "📏 ") + esc(t("ms_" + k)) + "</div>";
+  if (!n) return h + '<div class="ms-d">' + esc(t("ms_none")) + "</div>";
+  return h + '<div class="ms-v">' + msVal(k, l[n - 1].v) + '</div><div class="ms-d">' +
+    esc(n > 1 ? msDelta(k, l[n - 2].v, l[n - 1].v) : t("ms_first")) + "</div>" +
+    '<div class="ms-l">' + esc(n > 1 ? msSince(l[n - 2].d) : msDay(l[0].d)) + "</div>";
+}
+function renderMs() {
+  var ready = msItems !== null, none = msNoList(), vis = ready ? 1 : none ? 2 : 3, h = "";
+  if (vis !== msVis) { msVis = vis; applyVisibility(); }
+  if (ready && msOpenWhenReady) { msOpenWhenReady = false; msMade = ""; msOpen(true); }
+  $("msWhen").textContent = ready && msItems.length ? vaxDateText(msItems[msItems.length - 1].d) : "";
+  if (!ready) {
+    if ($("ms").style.display === "block" && (none || !msForm)) msOpen(false);
+    if (!none) h = '<div class="vx-hint">' + esc(t(connected ? "ms_loading" : "ms_offline")) + "</div>";
+    else {
+      var can = !!(window.RoomApp && RoomApp.createTodoList);
+      h = '<div class="vx-hint">' + esc(t(can ? "ms_nolist" : "ms_nolist_web")) + "</div>" +
+        (can ? '<div class="chip on vx-make">' + esc(msMade === "busy" ? t("vx_making") : t("ms_make")) + "</div>" : "") +
+        (msMade && msMade !== "busy" ? '<div class="vx-hint err">' + esc(msMade) + "</div>" : "");
+    }
+  } else if (!msItems.length) h = '<div class="vx-hint">' + esc(t("ms_empty")) + "</div>";
+  else h = '<div class="ms-row"><div class="ms-t ms-w">' + msHead("w") + msSpark(msSeries("w")) + '</div><div class="ms-t ms-h">' + msHead("h") + msSpark(msSeries("h")) + "</div></div>";
+  if ($("msBody").innerHTML !== h && $("msBody").getAttribute("data-h") !== h) { $("msBody").innerHTML = h; $("msBody").setAttribute("data-h", h); }
+  if ($("ms").style.display === "block") renderMsPage();
+}
+
+/* round steps for the value axis: about 3 or 4 lines, never below the smallest real step */
+function msTicks(lo, hi, least) {
+  var raw = Math.max((hi - lo) / 3, least), p = Math.pow(10, Math.floor(Math.log(raw) / Math.LN10)), f = raw / p;
+  var st = (f <= 1 ? 1 : f <= 2 ? 2 : f <= 5 ? 5 : 10) * p, o = [], a = Math.floor(lo / st + 1e-6), b = Math.max(Math.ceil(hi / st - 1e-6), a + 1);
+  for (var i = a; i <= b; i++) o.push(Math.round(i * st * 1000) / 1000);
+  return o;
+}
+function msChart(k, W) {
+  var l = msSeries(k), n = l.length, H = 150, L = 34, R = 14, TP = 10, B = 22, i, g = "", x = [], y = [];
+  if (msUs()) for (i = 0; i < n; i++) l[i].v = k === "w" ? l[i].v * OZ / 16 : l[i].v / 2.54;   /* the axis counts in pounds or inches */
+  if (n < 2) return n ? '<div class="vx-hint">' + esc(t("ms_one")) + "</div>" : "";
+  var lo = 1e9, hi = -1e9, a = l[0].d, z = l[n - 1].d;
+  for (i = 0; i < n; i++) { lo = Math.min(lo, l[i].v); hi = Math.max(hi, l[i].v); }
+  var tk = msTicks(lo, hi, k === "w" ? 0.1 : msUs() ? 0.5 : 1), y0 = tk[0], y1 = tk[tk.length - 1];
+  for (i = 0; i < n; i++) {
+    x.push(L + 6 + (l[i].d - a) / (z - a) * (W - L - R - 6));
+    y.push(H - B - (l[i].v - y0) / (y1 - y0) * (H - B - TP));
+  }
+  for (i = 0; i < tk.length; i++) {
+    var gy = H - B - (tk[i] - y0) / (y1 - y0) * (H - B - TP);
+    g += '<line class="ms-grid" x1="' + L + '" x2="' + W + '" y1="' + gy.toFixed(1) + '" y2="' + gy.toFixed(1) + '"/><text class="ms-ax" x="' + (L - 5) + '" y="' + (gy + 4).toFixed(1) + '" text-anchor="end">' + tk[i] + "</text>";
+  }
+  g += '<text class="ms-ax" x="' + L + '" y="' + (H - 5) + '" text-anchor="start">' + esc(msAxis(a, z)) + '</text><text class="ms-ax" x="' + W + '" y="' + (H - 5) + '" text-anchor="end">' + esc(msAxis(z, a)) + "</text>";
+  var sel = msSel[k], p = [];
+  if (sel >= 0 && sel < n) g += '<line class="ms-cross" x1="' + x[sel].toFixed(1) + '" x2="' + x[sel].toFixed(1) + '" y1="' + TP + '" y2="' + (H - B) + '"/>';
+  for (i = 0; i < n; i++) p.push(x[i].toFixed(1) + "," + y[i].toFixed(1));
+  g += '<polyline class="ms-line" points="' + p.join(" ") + '"/>';
+  for (i = 0; i < n; i++) if (n <= 20 || i === sel || i === n - 1) g += '<circle class="ms-dot" cx="' + x[i].toFixed(1) + '" cy="' + y[i].toFixed(1) + '" r="' + (i === sel ? 7 : 5) + '"/>';
+  /* a full-height touch strip around every point */
+  for (i = 0; i < n; i++) {
+    var from = i ? (x[i - 1] + x[i]) / 2 : L, to = i < n - 1 ? (x[i] + x[i + 1]) / 2 : W;
+    g += '<rect data-k="' + k + '" data-i="' + i + '" x="' + from.toFixed(1) + '" y="0" width="' + Math.max(0, to - from).toFixed(1) + '" height="' + (H - B) + '" fill="#fff" fill-opacity="0"/>';
+  }
+  return '<svg class="ltr" direction="ltr" width="' + W + '" height="' + H + '" viewBox="0 0 ' + W + " " + H + '">' + g + "</svg>";
+}
+function msAxis(d, other) { var x = msDay(d) + (d.getFullYear() !== other.getFullYear() ? " " + d.getFullYear() : ""); return isAr() ? "\u200F" + x + "\u200F" : x; }
+/* the line above the chart: the latest value, or the touched point */
+function msCard(k, W) {
+  var l = msSeries(k), s = msSel[k], h;
+  if (s >= 0 && s < l.length) {
+    h = '<div class="ms-l">' + (k === "w" ? "⚖️ " : "📏 ") + esc(t("ms_" + k)) + '</div><div class="ms-v">' + msVal(k, l[s].v) + '</div><div class="ms-d">' +
+      esc(s ? msDelta(k, l[s - 1].v, l[s].v) : t("ms_first")) + '</div><div class="ms-l">' + esc(vaxDateText(l[s].d) + (vaxAge(l[s].d) ? " · " + vaxAge(l[s].d) : "")) + "</div>";
+  } else h = msHead(k);
+  return '<div class="ms-c ms-' + k + '">' + h + msChart(k, W) + "</div>";
+}
+function renderMsPage() {
+  var f = !!msForm, h = "", i;
+  $("ms").className = msUs() ? "us" : "";
+  $("msAdd").textContent = t(f ? "ms_back" : "ms_add");
+  $("msMsg").textContent = msNote; $("msMsg").className = "ms-msg" + (msBad ? " err" : "");
+  $("msForm").style.display = f ? "" : "none"; $("msMain").style.display = f ? "none" : "";
+  if (f) { renderMsForm(); return; }
+  if (!msItems) return;
+  if (!msItems.length) { $("msMain").innerHTML = '<div class="ms-empty">' + esc(t("ms_empty2")) + "</div>"; return; }
+  var W = Math.max(160, Math.floor(($("msMain").clientWidth - 10) / 2) - 24 - 1);
+  h = '<div class="ms-cs">' + msCard("w", W) + msCard("h", W) + "</div>";
+  for (i = msItems.length - 1; i >= 0; i--) {
+    var it = msItems[i], ask = msDelUid === it.uid && Date.now() - msDelAt < 4000, age = vaxAge(it.d);
+    h += '<div class="ms-i"><div class="grow"><div class="vn">' + esc(vaxDateText(it.d)) + '</div><div class="vd">' + esc(age) + '</div></div><div class="n">' +
+      (it.w ? msVal("w", it.w) : "–") + '</div><div class="n">' + (it.h ? msVal("h", it.h) : "–") + '</div><div class="ms-del tapable' + (ask ? " ask" : "") + '" data-u="' + esc(it.uid) + '">' + (ask ? esc(t("ms_del")) : "🗑️") + "</div></div>";
+  }
+  $("msMain").innerHTML = h;
+}
+function msOn(d) { for (var i = 0; i < (msItems || []).length; i++) if (msIso(msItems[i].d) === msIso(d)) return msItems[i]; return null; }
+/* may the date move there? (not after today, not before the birth) */
+function msMove(step) {
+  var d = msForm.d, n, b = vaxDate(CONFIG.birth);
+  if (step === "d-" || step === "d+") n = new Date(d.getFullYear(), d.getMonth(), d.getDate() + (step === "d+" ? 1 : -1));
+  else {
+    var m = d.getMonth() + (step === "m+" ? 1 : -1), last = new Date(d.getFullYear(), m + 1, 0).getDate();
+    n = new Date(d.getFullYear(), m, Math.min(d.getDate(), last));
+    if (n > today0() && d < today0()) n = today0();
+    if (b && n < b && d > b) n = b;
+  }
+  return n > today0() || (b && n < b) || n.getFullYear() < 2000 ? null : n;
+}
+function renderMsForm() {
+  var f = msForm, h = "<div>", ks = ["w", "h"], i, st = ["m-", "d-", "d+", "m+"], g = ["«", "‹", "›", "»"], age = vaxAge(f.d), keys = "123456789.0⌫";
+  function box(k, label, unit) {
+    return '<div class="ms-in tapable' + (f.on === k ? " on" : "") + '" data-f="' + k + '"><div class="grow">' + label + '</div><span class="v">' + esc(f[k]) + '</span><span class="u">' + esc(t(unit)) + "</span></div>";
+  }
+  if (msUs()) h += '<div class="ms-2">' + box("w", "⚖️", "ms_lb") + box("o", "", "ms_oz") + "</div>" + box("h", "📏 " + esc(t("ms_h")), "ms_in");
+  else for (i = 0; i < 2; i++) h += '<div class="ms-in tapable' + (f.on === ks[i] ? " on" : "") + '" data-f="' + ks[i] + '"><div class="grow">' + (i ? "📏 " : "⚖️ ") + esc(t("ms_" + ks[i])) +
+    '</div><span class="v">' + esc(f[ks[i]]) + '</span><span class="u">' + esc(t(i ? "ms_cm" : "ms_kg")) + "</span></div>";
+  function arrow(j) { return '<span class="tapable' + (msMove(st[j]) ? "" : " off") + '" data-d="' + st[j] + '">' + g[j] + "</span>"; }
+  h += '<div class="ms-date">' + arrow(0) + arrow(1) + '<div class="grow" dir="' + (isAr() ? "rtl" : "ltr") + '"><div>' + esc(+f.d === +today0() ? t("ms_today") : vaxDateText(f.d)) + "</div><small>" +
+    esc(+f.d === +today0() ? vaxDateText(f.d) : age) + "</small></div>" + arrow(2) + arrow(3) + "</div>" +
+    (msOn(f.d) ? '<div class="vx-hint" style="margin:0 2px 8px">' + esc(t("ms_replace")) + "</div>" : "") +
+    '<div class="ms-btn ms-sv tapable' + (f.busy ? " off" : "") + '" data-s="1">' + esc(t(f.busy ? "ms_saving" : "ms_save")) + "</div></div><div>" + '<div class="ms-k">';
+  for (i = 0; i < keys.length; i++) h += '<span class="tapable" data-n="' + keys.charAt(i) + '">' + keys.charAt(i) + "</span>";
+  $("msForm").innerHTML = '<div class="ms-f">' + h + "</div></div></div>";
+}
+/* the attribute of the touched element, or of the nearest one around it */
+function msAttr(e, name) { var el = e.target; while (el && el.getAttribute) { if (el.getAttribute(name) !== null) return el.getAttribute(name); el = el.parentNode; } return null; }
+function msFormTap(e) {
+  var f = msForm, x;
+  if (!f || f.busy) return;
+  msNote = ""; msBad = false;
+  if ((x = msAttr(e, "data-f"))) f.on = x;
+  else if ((x = msAttr(e, "data-d"))) { x = msMove(x); if (x) f.d = x; }
+  else if ((x = msAttr(e, "data-n"))) {
+    var v = f[f.on];
+    if (x === "⌫") v = v.slice(0, -1);
+    else if (x === ".") { if (v.indexOf(".") < 0) v = (v || "0") + "."; }
+    else {
+      var dot = v.indexOf("."), many = f.on === "o" ? 1 : msUs() ? 2 : f.on === "w" ? 3 : 1;
+      if (dot < 0 ? v.length < (f.on === "h" && !msUs() ? 3 : 2) : v.length - dot <= many) v = (v === "0" ? "" : v) + x;
+    }
+    f[f.on] = v;
+  } else if (msAttr(e, "data-s")) { msSave(); return; }
+  renderMsPage();
+}
+function msFail(key) { msNote = t(key); msBad = true; renderMsPage(); }
+function msSave() {
+  var f = msForm, w = parseFloat(f.w) || 0, h = parseFloat(f.h) || 0, us = msUs();
+  if (us) { w = (w * 16 + (parseFloat(f.o) || 0)) / OZ; h *= 2.54; }
+  if (!w && !h) return msFail("ms_need");
+  if (w && (w < 0.5 || w > 40)) { f.on = "w"; return msFail(us ? "ms_bad_lb" : "ms_bad_w"); }
+  if (h && (h < 25 || h > 130)) { f.on = "h"; return msFail(us ? "ms_bad_in" : "ms_bad_h"); }
+  if (!connected) return msFail("ms_fail");
+  var old = msOn(f.d), p = [];
+  if (old) { w = w || old.w; h = h || old.h; }   /* the weight in the morning, the height in the evening */
+  if (w) p.push(msNum("w", w) + " kg");
+  if (h) p.push(Math.round(h * 100) / 100 + " cm");
+  var data = { entity_id: CONFIG.measures, item: p.join(" · "), due_date: msIso(f.d) };
+  if (old) data = { entity_id: CONFIG.measures, item: old.uid, rename: p.join(" · ") };
+  f.busy = true; msNote = ""; msBad = false; renderMsPage();
+  callBack("todo", old ? "update_item" : "add_item", data, function (ok) {
+    f.busy = false;
+    if (ok) { if (msForm === f) msForm = null; msNote = t("ms_saved"); msBad = false; if (!msSubOk) msFetch(); }
+    else { msNote = t("ms_fail"); msBad = true; }
+    if ($("ms").style.display === "block") renderMsPage();
+  });
+}
+function msMainTap(e) {
+  var i = msAttr(e, "data-i"), u = msAttr(e, "data-u"), k;
+  if (i !== null) { k = msAttr(e, "data-k"); msSel[k] = msSel[k] === +i ? -1 : +i; renderMsPage(); return; }
+  if (u === null) { msSel = { w: -1, h: -1 }; renderMsPage(); return; }
+  if (msDelUid !== u || Date.now() - msDelAt > 4000) {   /* the first tap asks */
+    msDelUid = u; msDelAt = Date.now(); msNote = ""; renderMsPage();
+    setTimeout(function () { if ($("ms").style.display === "block") renderMsPage(); }, 4100);
+    return;
+  }
+  msDelUid = "";
+  callBack("todo", "remove_item", { entity_id: CONFIG.measures, item: [u] }, function (ok) {
+    msNote = t(ok ? "ms_deleted" : "ms_fail"); msBad = !ok;
+    if (ok && !msSubOk) msFetch();
+    if ($("ms").style.display === "block") renderMsPage();
+  });
+}
+function msOpen(on) {
+  if (on && msItems === null) {   /* no list yet: the card's button makes one */
+    if (msNoList() && msMade !== "busy" && window.RoomApp && RoomApp.createTodoList) {
+      msMade = "busy"; msOpenWhenReady = true; renderMs();
+      RoomApp.createTodoList("Baby Measurements");
+    }
+    return;
+  }
+  $("ms").style.display = on ? "block" : "none";
+  msForm = null; msNote = ""; msBad = false; msDelUid = ""; msSel = { w: -1, h: -1 };
+  if (on) { renderMsPage(); $("ms").scrollTop = 0; }
+}
+
 function renderClock() {
   var d = new Date(), tm = hhmm(d), dt = dateText(d), i;
   $("clock").textContent = tm; $("nClock").textContent = tm;
   $("date").textContent = dt;
   var t0 = num(CONFIG.temp), h0 = num(CONFIG.hum), pills = "";
-  if (t0 !== null) pills += "<span>🌡️ " + Math.round(t0 * 10) / 10 + "°</span>";
+  if (t0 !== null) pills += "<span>🌡️ " + tempIn(parseFloat(states[CONFIG.temp].s), states[CONFIG.temp].a.unit_of_measurement || "").v + "°</span>";
   if (h0 !== null) pills += "<span>💧 " + Math.round(h0) + "%</span>";
   var times = document.querySelectorAll("#saver .sTime"), dates = document.querySelectorAll("#saver .sDate"),
       pl = document.querySelectorAll("#saver .sPills");
@@ -1634,13 +2317,14 @@ function renderClock() {
 }
 
 /* --------------------- visibility (layout) --------------------- */
-var ELEMENTS = ["clock", "hero", "comfort", "temp", "hum", "co2", "noise", "lux", "light", "sounds", "growth", "extras", "care", "vaccines"];
+var ELEMENTS = ["clock", "hero", "comfort", "temp", "hum", "co2", "noise", "lux", "light", "sounds", "growth", "extras", "care", "measure", "vaccines"];
 /* the care card shows only once Home Assistant has its helpers (the baby_room.yaml package) */
 function careReady() { return !!(states[CONFIG.feedLast] || states[CONFIG.diaperLast]); }
 function isShown(k) {
   if (CONFIG.show[k] === false) return false;
   if (k === "extras") return !!(CONFIG.extras && CONFIG.extras.length > 0);
   if (k === "care") return !!(CONFIG.feedLast || CONFIG.diaperLast);   /* always, with a note when HA or its helpers are missing */
+  if (k === "measure") return !!CONFIG.measures;
   if (k === "vaccines") return !!CONFIG.vaccines;   /* always, with a note when HA or the list is missing */
   if (k === "temp" || k === "hum" || k === "co2" || k === "noise" || k === "lux") return !!CONFIG[k];
   if (k === "comfort") return anySensor();
@@ -1656,7 +2340,7 @@ function applyVisibility() {
   }
   $("tiles2").style.display = isShown("co2") || isShown("noise") || isShown("lux") ? "" : "none";
   $("el-temp").parentNode.style.display = isShown("temp") || isShown("hum") ? "" : "none";
-  var cols = { col1: ["hero", "comfort", "temp", "hum", "co2", "noise", "lux"], col2: ["clock", "light", "care", "extras"], col3: ["sounds", "vaccines"], rowB: ["growth"] };
+  var cols = { col1: ["hero", "comfort", "temp", "hum", "co2", "noise", "lux"], col2: ["clock", "light", "care", "extras"], col3: ["sounds", "measure", "vaccines"], rowB: ["growth"] };
   for (var c in cols) {
     var any = false;
     for (var j = 0; j < cols[c].length; j++) if (isShown(cols[c][j])) any = true;
@@ -1685,7 +2369,7 @@ function fitToScreen() {
     app.style.webkitTransform = tr; app.style.transform = tr;
     /* tablets: the vaccine list and the screensaver grow with the panel (phones keep 1×) */
     uiScale = Math.min(2.2, Math.max(1, s));
-    $("vaxIn").style.zoom = uiScale; $("haOff").style.zoom = uiScale;
+    $("vaxIn").style.zoom = uiScale; $("msIn").style.zoom = uiScale; $("haOff").style.zoom = uiScale;
     if (saverOn) moveSaver();
   }, 60);
 }
@@ -1742,7 +2426,7 @@ function setSaverStyle(style) {
 function showSaver(on) {
   if (on === saverOn) return;
   saverOn = on;
-  if (on) { vaxOpen(false); decorate(); $("saver").style.display = "block"; setSaverStyle(pickStyle()); }
+  if (on) { vaxOpen(false); msOpen(false); decorate(); $("saver").style.display = "block"; setSaverStyle(pickStyle()); }
   else $("saver").style.display = "none";
   if (APP && APP.setScreensaver) APP.setScreensaver(on);
 }
@@ -1782,6 +2466,10 @@ window.roomApplyLayout = function (json) {
       if (c.date.hijri !== undefined) CONFIG.date.hijri = !!c.date.hijri;
       applyDateCfg(); renderClock();
     }
+    if (c.units) {
+      if (c.units.size && c.units.size !== CONFIG.units.size) { CONFIG.units.size = c.units.size; msForm = null; renderMs(); }
+      if (c.units.temp) CONFIG.units.temp = c.units.temp;
+    }
     if (c.screensaver) {
       if (c.screensaver.enabled !== undefined) CONFIG.screensaver.enabled = !!c.screensaver.enabled;
       if (c.screensaver.minutes) CONFIG.screensaver.minutes = +c.screensaver.minutes;
@@ -1813,7 +2501,7 @@ function render() {
   if (CONFIG.co2) $("el-co2").innerHTML = tile2Html("co2", CONFIG.co2, "🌫️", "#E6F4EA");
   if (CONFIG.noise) $("el-noise").innerHTML = tile2Html("noise", CONFIG.noise, "🔊", "#F1E6FF");
   if (CONFIG.lux) $("el-lux").innerHTML = tile2Html("lux", CONFIG.lux, "☀️", "#FFF3C9");
-  renderLight(); renderSounds(); renderGrowth(); renderExtras(); renderClock(); renderCry(); renderCare(); vaxWatch();
+  renderLight(); renderSounds(); renderGrowth(); renderExtras(); renderClock(); renderCry(); renderCare(); vaxWatch(); msWatch();
   /* content height changed (new data, other language) → fit the screen again */
   var h = $("app").offsetHeight;
   if (h !== lastAppH) { lastAppH = h; fitToScreen(); }
@@ -1828,10 +2516,13 @@ function init() {
       for (var k in c) if (c[k] !== "" && c[k] !== null && c[k] !== undefined) CONFIG[k] = c[k] === "none" ? "" : c[k];
     } catch (e) {}
   }
-  var q = /[?&]lang=(ar|en)/.exec(location.search);
+  var q = /[?&]lang=(\w+)/.exec(location.search);
   if (q && !APP) CONFIG.lang = q[1];
   var qt = /[?&]theme=(\w+)/.exec(location.search);
   if (qt && !APP) CONFIG.theme = qt[1];
+  var qu = /[?&]units=(\w+)/.exec(location.search);
+  if (qu && !APP) CONFIG.units = { size: qu[1], temp: qu[1] === "us" ? "f" : "auto" };
+  if (CONFIG.lang !== "ar" && !LANGS[CONFIG.lang]) CONFIG.lang = "en";
   applyLanguage();
   applyTheme();
   if (APP && APP.getLayout) { try { window.roomApplyLayout(APP.getLayout()); } catch (e) {} }
@@ -1856,6 +2547,7 @@ function init() {
   tap($("bStop"), function () { soundStop(); });
   tap($("bUp"), function () { changeVolume(CONFIG.volumeStep); });
   tap($("bDown"), function () { changeVolume(-CONFIG.volumeStep); });
+  tap($("lightColors"), lightColorTap);
   tap($("lightChips"), function (e) {
     var el = e.target; while (el && el.getAttribute && el.getAttribute("data-l") === null) el = el.parentNode;
     if (!el || !el.getAttribute) return;
@@ -1890,10 +2582,19 @@ function init() {
   tap($("cFeed"), function () { careTap("feed"); });
   tap($("cDiaper"), function () { careTap("diaper"); });
   tap($("el-vaccines"), function () { vaxOpen(true); });
+  tap($("el-measure"), function () { msOpen(true); });
+  tap($("msClose"), function () { msOpen(false); });
+  tap($("msAdd"), function () {
+    msForm = msForm ? null : { w: "", o: "", h: "", on: "w", d: today0(), busy: false };
+    msNote = ""; msBad = false; renderMsPage(); $("ms").scrollTop = 0;
+  });
+  tap($("msForm"), msFormTap);
+  tap($("msMain"), msMainTap);
   tap($("vaxClose"), function () { vaxOpen(false); });
   tap($("vaxPick"), vaxPickTap);
   tap($("vaxMore"), function () { vaxPickShown = true; vaxPickMsg = ""; renderVaxPick(); $("vax").scrollTop = 0; });
   setInterval(function () { if (vaxItems) renderVax(); }, 600000);
+  renderMs();
   renderVax();   /* "in 5 days" moves on at midnight */
   if (LOCAL_SOUNDS) setInterval(renderSounds, 20000);   /* the timer's minutes; changes come from roomSoundState() */
   setInterval(function () { if (saverOn) moveSaver(); }, 60000);

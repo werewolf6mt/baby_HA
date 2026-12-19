@@ -41,7 +41,10 @@ final class Prefs {
     static void setVolume(Context c, float v) { sp(c).edit().putFloat("volume", v).apply(); }
 
     /** The last sleep sound played (a Sounds key); the play button and the timer start it again. */
-    static String lastSound(Context c) { return sp(c).getString("sound_last", Sounds.GEN + "white"); }
+    static String lastSound(Context c) {
+        String k = sp(c).getString("sound_last", Sounds.GEN + "white");
+        return k.equals(Sounds.GEN + "brown") ? Sounds.GEN + "vacuum" : k;   // the vacuum cleaner took its place
+    }
     static void setLastSound(Context c, String key) { sp(c).edit().putString("sound_last", key).apply(); }
 
     /** Options of the "Sleep Timer" select in Home Assistant; minutes in TIMER_MINUTES. */
@@ -50,11 +53,11 @@ final class Prefs {
 
     // ------------------------------------------------------------------ what the panel shows
     /** Panel elements (ids match "el-<key>" in panel.html) and their Arabic labels. */
-    static final String[] ELEMENTS = {"clock", "hero", "comfort", "temp", "hum", "light", "sounds", "growth", "extras", "care", "vaccines"};
+    static final String[] ELEMENTS = {"clock", "hero", "comfort", "temp", "hum", "light", "sounds", "growth", "extras", "care", "vaccines", "measure"};
     static final String[] ELEMENT_NAMES_AR = {"الساعة والتاريخ", "بطاقة الطفل (العمر)", "راحة الغرفة", "الحرارة",
-            "الرطوبة", "ضوء الغرفة", "أصوات النوم", "نمو الطفل", "كيانات إضافية", "الرضاعة والحفاض", "اللقاحات"};
+            "الرطوبة", "ضوء الغرفة", "أصوات النوم", "نمو الطفل", "كيانات إضافية", "الرضاعة والحفاض", "اللقاحات", "الوزن والطول"};
     static final String[] ELEMENT_NAMES_EN = {"Show Clock", "Show Baby Card", "Show Room Comfort", "Show Temperature",
-            "Show Humidity", "Show Light", "Show Sleep Sounds", "Show Baby Growth", "Show Extra Entities", "Show Feeding & Diapers", "Show Vaccines"};
+            "Show Humidity", "Show Light", "Show Sleep Sounds", "Show Baby Growth", "Show Extra Entities", "Show Feeding & Diapers", "Show Vaccines", "Show Weight & Height"};
 
     static boolean shown(Context c, String key) { return sp(c).getBoolean("show_" + key, true); }
     static void setShown(Context c, String key, boolean v) { sp(c).edit().putBoolean("show_" + key, v).apply(); }
@@ -75,30 +78,38 @@ final class Prefs {
     static void setAutoSoothe(Context c, boolean v) { sp(c).edit().putBoolean("cry_soothe", v).apply(); }
 
     // ------------------------------------------------------------------ language
-    /** "ar" or "en". The first default follows the phone's language. */
+    /** A code from Lang.CODES. The first default follows the phone's language. */
     static String lang(Context c) {
-        String def = "ar".equals(java.util.Locale.getDefault().getLanguage()) ? "ar" : "en";
-        String v = sp(c).getString("lang", def);
-        enCache = "en".equals(v);
+        String v = sp(c).getString("lang", null);
+        if (v == null) v = java.util.Locale.getDefault().getLanguage();
+        if (index(Lang.CODES, v) < 0) v = "en";
+        Lang.use(c, v);
         return v;
     }
     static void setLang(Context c, String v) {
-        sp(c).edit().putString("lang", "en".equals(v) ? "en" : "ar").apply();
-        enCache = "en".equals(v);
+        if (index(Lang.CODES, v) < 0) return;
+        sp(c).edit().putString("lang", v).apply();
+        Lang.use(c, v);
     }
-    /** Last language read, for code without a Context (HaAuth messages). */
-    static volatile boolean enCache;
-    static String trs(String ar, String en) { return enCache ? en : ar; }
-    static boolean en(Context c) { return "en".equals(lang(c)); }
-    /** Picks the text for the app's language. */
-    static String tr(Context c, String ar, String en) { return en(c) ? en : ar; }
-    static final String[] LANG_OPTIONS = {"العربية", "English"};
+    /** For code without a Context (HaAuth messages): the last language read. */
+    static String trs(String ar, String en) { return Lang.arabic() ? ar : Lang.text(en); }
+    /** Right to left. */
+    static boolean rtl(Context c) { return "ar".equals(lang(c)); }
+    /** Picks the text for the app's language: Arabic, English, or the English text's translation. */
+    static String tr(Context c, String ar, String en) { return rtl(c) ? ar : Lang.text(en); }
+    static String[] tr(Context c, String[] ar, String[] en) {
+        String[] out = new String[en.length];
+        for (int i = 0; i < out.length; i++) out[i] = tr(c, ar[i], en[i]);
+        return out;
+    }
 
     // ------------------------------------------------------------------ theme
-    static final String[] THEMES = {"pink", "blue", "mint", "peach", "dark"};
-    static final String[] THEME_NAMES_AR = {"وردي", "أزرق سماوي", "نعناعي", "مشمشي", "ليلي داكن"};
+    static final String[] THEMES = {"pink", "blue", "mint", "peach", "dark", "lavender", "lemon", "ocean", "sand", "navy", "forest"};
+    static final String[] THEME_NAMES_AR = {"وردي", "أزرق سماوي", "نعناعي", "مشمشي", "ليلي داكن",
+            "لافندر", "ليموني", "بحري", "رملي", "أزرق داكن", "أخضر داكن"};
     /** Also the option names of the Home Assistant select. */
-    static final String[] THEME_NAMES_EN = {"Pink", "Sky Blue", "Mint", "Peach", "Dark"};
+    static final String[] THEME_NAMES_EN = {"Pink", "Sky Blue", "Mint", "Peach", "Dark",
+            "Lavender", "Lemon", "Ocean", "Sand", "Dark Blue", "Dark Green"};
     /** Background, ink and title colours of the native screens, per theme. */
     private static final int[][] THEME_COLORS = {
             {0xFFFFF1F6, 0xFF6B2D4A, 0xFF7A1F47, 0xFF8A4566},
@@ -106,11 +117,17 @@ final class Prefs {
             {0xFFEEFBF5, 0xFF1F5A48, 0xFF17644D, 0xFF3F7564},
             {0xFFFFF4EA, 0xFF6B3B22, 0xFF8A3F14, 0xFF8A5A3F},
             {0xFF1B1530, 0xFFE9E0FF, 0xFFF3D7FF, 0xFFB9A9D9},
+            {0xFFF6F2FF, 0xFF47356B, 0xFF3B2670, 0xFF6A5890},
+            {0xFFFFFBEA, 0xFF5C4A14, 0xFF6B4E00, 0xFF77622C},
+            {0xFFEBFAFB, 0xFF0F4C5C, 0xFF0B4453, 0xFF3A6C7A},
+            {0xFFFBF7F1, 0xFF574738, 0xFF4A392A, 0xFF746251},
+            {0xFF152030, 0xFFE5EDFA, 0xFFDDE8F9, 0xFFA9BCD9},
+            {0xFF153026, 0xFFE5FAF2, 0xFFDDF9EF, 0xFFA9D9C7},
     };
     static String theme(Context c) { return sp(c).getString("theme", "pink"); }
     static void setTheme(Context c, String v) { if (index(THEMES, v) >= 0) sp(c).edit().putString("theme", v).apply(); }
     static int themeIndex(Context c) { return Math.max(0, index(THEMES, theme(c))); }
-    static String themeName(Context c, int i) { return en(c) ? THEME_NAMES_EN[i] : THEME_NAMES_AR[i]; }
+    static String themeName(Context c, int i) { return tr(c, THEME_NAMES_AR[i], THEME_NAMES_EN[i]); }
     /** 0 background, 1 ink, 2 title, 3 muted. */
     static int color(Context c, int which) { return THEME_COLORS[themeIndex(c)][which]; }
     static int index(String[] a, String v) {
@@ -160,14 +177,28 @@ final class Prefs {
     static void setMonthSet(Context c, String v) { if (index(MONTH_SETS, v) >= 0) sp(c).edit().putString("month_set", v).apply(); }
     static boolean hijri(Context c) { return sp(c).getBoolean("hijri", true); }
     static void setHijri(Context c, boolean v) { sp(c).edit().putBoolean("hijri", v).apply(); }
+    /** Weight and height: kilograms and centimeters, or pounds, ounces and inches. What is saved in Home Assistant stays kg and cm. */
+    static final String[] SIZE_UNITS = {"metric", "us"};
+    static final String[] SIZE_NAMES_AR = {"كيلوغرام، سنتيمتر", "رطل وأونصة، بوصة"};
+    static final String[] SIZE_NAMES_EN = {"Kilograms, centimeters", "Pounds and ounces, inches"};
+    static final String[] TEMP_UNITS = {"auto", "c", "f"};
+    static final String[] TEMP_NAMES_AR = {"كما يرسلها الحساس", "مئوية °C", "فهرنهايت °F"};
+    static final String[] TEMP_NAMES_EN = {"As the sensor sends it", "Celsius °C", "Fahrenheit °F"};
+    /** Until one is picked: pounds and inches on a device set to the United States, kilograms elsewhere. */
+    static String sizeUnit(Context c) {
+        return sp(c).getString("size_unit", "US".equals(java.util.Locale.getDefault().getCountry()) ? "us" : "metric");
+    }
+    static void setSizeUnit(Context c, String v) { if (index(SIZE_UNITS, v) >= 0) sp(c).edit().putString("size_unit", v).apply(); }
+    static String tempUnit(Context c) { return sp(c).getString("temp_unit", "auto"); }
+    static void setTempUnit(Context c, String v) { if (index(TEMP_UNITS, v) >= 0) sp(c).edit().putString("temp_unit", v).apply(); }
     static void setSaverStyle(Context c, String v) { sp(c).edit().putString("saver_style", v).apply(); }
     static int saverIndex(String style) {
         for (int i = 0; i < SAVER_STYLES.length; i++) if (SAVER_STYLES[i].equals(style)) return i;
         return 0;
     }
-    static String saverName(Context c, int i) { return en(c) ? SAVER_NAMES_EN[i] : SAVER_NAMES_AR[i]; }
+    static String saverName(Context c, int i) { return tr(c, SAVER_NAMES_AR[i], SAVER_NAMES_EN[i]); }
     static String elementName(Context c, int i) {
-        return en(c) ? ELEMENT_NAMES_EN[i].replaceFirst("^Show ", "") : ELEMENT_NAMES_AR[i];
+        return tr(c, ELEMENT_NAMES_AR[i], ELEMENT_NAMES_EN[i].replaceFirst("^Show ", ""));
     }
 
     /** {"show":{...},"screensaver":{"enabled":true,"minutes":2,"style":"baby"}} — read by roomApplyLayout() in panel.html. */
@@ -179,7 +210,8 @@ final class Prefs {
         sb.append("},\"theme\":\"").append(theme(c)).append("\",\"screensaver\":{\"enabled\":").append(saver(c)).append(",\"minutes\":")
                 .append(saverMinutes(c)).append(",\"style\":\"").append(saverStyle(c)).append("\"}")
                 .append(",\"date\":{\"fmt\":\"").append(dateFmt(c)).append("\",\"months\":\"").append(monthSet(c))
-                .append("\",\"hijri\":").append(hijri(c)).append("}}");
+                .append("\",\"hijri\":").append(hijri(c))
+                .append("},\"units\":{\"size\":\"").append(sizeUnit(c)).append("\",\"temp\":\"").append(tempUnit(c)).append("\"}}");
         return sb.toString();
     }
 
@@ -202,7 +234,7 @@ final class Prefs {
     }
     /** Saved for a sensor the user has not got: an empty id would mean "the default entity" to the panel. */
     static final String NONE = "none";
-    static String roleName(Context c, int i) { return en(c) ? ROLE_NAMES_EN[i] : ROLES[i][1]; }
+    static String roleName(Context c, int i) { return tr(c, ROLES[i][1], ROLE_NAMES_EN[i]); }
 
     static String entity(Context c, String role) {
         String def = "";

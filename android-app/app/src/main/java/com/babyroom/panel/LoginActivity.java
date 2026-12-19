@@ -102,11 +102,11 @@ public class LoginActivity extends Activity {
 
     /** Sections on the left, the chosen one on the right, each in white cards (like a tablet settings app). */
     private View buildScreen() {
-        boolean en = Prefs.en(this);
+        boolean rtl = Prefs.rtl(this);
         LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.HORIZONTAL);
         root.setBackgroundColor(BG);
-        if (Build.VERSION.SDK_INT >= 17) root.setLayoutDirection(en ? View.LAYOUT_DIRECTION_LTR : View.LAYOUT_DIRECTION_RTL);
+        if (Build.VERSION.SDK_INT >= 17) root.setLayoutDirection(rtl ? View.LAYOUT_DIRECTION_RTL : View.LAYOUT_DIRECTION_LTR);
 
         // ---- left: title, web address, the list of sections
         LinearLayout nav = new LinearLayout(this);
@@ -195,10 +195,12 @@ public class LoginActivity extends Activity {
         addSection("👂", 0xFF8C6BD1, tr("كاشف البكاء", "Cry detector"), tr("يستمع للغرفة ويخبر HA", "Listens and tells HA"), new Part() {
             public void build(LinearLayout l) { crySettings(l); }
         });
-        addSection("🎨", 0xFFE08A3C, tr("اللغة والمظهر", "Language & look"), tr("العربية / English، الثيم", "العربية / English, theme"), new Part() {
+        addSection("🎨", 0xFFE08A3C, tr("اللغة والمظهر", "Language & look"), tr("اللغة، الثيم، وحدات القياس", "Language, theme, units"), new Part() {
             public void build(LinearLayout l) { languageSettings(l); }
         }, new Part() {
             public void build(LinearLayout l) { themeSettings(l); }
+        }, new Part() {
+            public void build(LinearLayout l) { unitSettings(l); }
         });
         addSection("🔒", 0xFFC0544A, tr("كلمة السر والقفل", "Password & lock"), tr("كلمة سر التطبيق، وضع القفل", "App password, lock mode"), new Part() {
             public void build(LinearLayout l) { passwordAndWeb(l); }
@@ -361,7 +363,7 @@ public class LoginActivity extends Activity {
     private Button style(Button b, boolean primary) {
         b.setAllCaps(false);
         b.setTextSize(15);
-        b.setTextColor(primary ? Color.WHITE : TITLE);
+        b.setTextColor(primary ? (cardColor(BG) == Color.WHITE ? Color.WHITE : BG) : TITLE);
         b.setBackground(round(primary ? TITLE : withAlpha(TITLE, 0x1F), dp(22)));
         b.setPadding(dp(16), dp(8), dp(16), dp(8));
         b.setMinHeight(dp(46));
@@ -419,7 +421,7 @@ public class LoginActivity extends Activity {
             TextView cmd = text(l, Kiosk.ADB_COMMAND, 13);
             cmd.setTextIsSelectable(true);
             if (Build.VERSION.SDK_INT >= 17) cmd.setTextDirection(View.TEXT_DIRECTION_LTR);
-            cmd.setBackgroundColor(Color.WHITE);
+            cmd.setBackgroundColor(Color.WHITE); cmd.setTextColor(Color.rgb(0x33, 0x33, 0x33));
             cmd.setPadding(dp(8), dp(8), dp(8), dp(8));
             text(l, tr("إن رفض الأمر بسبب وجود حسابات: احذف حساب Google وحساب Samsung مؤقتاً من إعدادات الهاتف، ونفّذه مرة أخرى، ثم أعد الحسابات.", "If the command is refused because of accounts: remove the Google and Samsung accounts from the phone for a moment, run it again, then add the accounts back."), 13)
                     .setTextColor(MUTED);
@@ -971,14 +973,14 @@ public class LoginActivity extends Activity {
         TextView t = text(l, "اللغة · Language", 20);
         t.setTextColor(TITLE);
         t.setPadding(0, dp(12), 0, dp(4));
-        LinearLayout row = new LinearLayout(this);
-        final String[] codes = {"ar", "en"};
-        for (int i = 0; i < 2; i++) {
-            final String code = codes[i];
+        LinearLayout row = null;
+        for (int i = 0; i < Lang.CODES.length; i++) {
+            if (i % 3 == 0) { row = new LinearLayout(this); l.addView(row); }
+            final String code = Lang.CODES[i];
             Button b = newButton();
             b.setAllCaps(false);
             boolean cur = code.equals(Prefs.lang(this));
-            b.setText((cur ? "✓ " : "") + Prefs.LANG_OPTIONS[i]);
+            b.setText((cur ? "✓ " : "") + Lang.NAMES[i]);
             if (cur) style(b, true);
             b.setEnabled(!cur);
             b.setOnClickListener(new View.OnClickListener() {
@@ -988,7 +990,6 @@ public class LoginActivity extends Activity {
             lp.setMargins(dp(4), dp(4), dp(4), dp(4));
             row.addView(b, lp);
         }
-        l.addView(row);
     }
 
     private void setLanguage(String code) {
@@ -1120,18 +1121,33 @@ public class LoginActivity extends Activity {
     private void dateSettings(LinearLayout l) {
         section(l, tr("📅 التاريخ", "📅 Date"));
         choice(l, tr("الشكل: ", "Format: "), tr("شكل التاريخ", "Date format"), Prefs.DATE_FMTS,
-                Prefs.en(this) ? Prefs.DATE_NAMES_EN : Prefs.DATE_NAMES_AR, new Prefs.Getter() {
+                Prefs.tr(this, Prefs.DATE_NAMES_AR, Prefs.DATE_NAMES_EN), new Prefs.Getter() {
                     public String get() { return Prefs.dateFmt(LoginActivity.this); }
                     public void set(String v) { Prefs.setDateFmt(LoginActivity.this, v); }
                 });
         choice(l, tr("أسماء الأشهر: ", "Arabic months: "), tr("أسماء الأشهر بالعربية", "Arabic month names"), Prefs.MONTH_SETS,
-                Prefs.en(this) ? Prefs.MONTH_NAMES_EN : Prefs.MONTH_NAMES_AR, new Prefs.Getter() {
+                Prefs.tr(this, Prefs.MONTH_NAMES_AR, Prefs.MONTH_NAMES_EN), new Prefs.Getter() {
                     public String get() { return Prefs.monthSet(LoginActivity.this); }
                     public void set(String v) { Prefs.setMonthSet(LoginActivity.this, v); }
                 });
         check(l, tr("إظهار التاريخ الهجري", "Show the Hijri date"), Prefs.hijri(this), new CompoundButton.OnCheckedChangeListener() {
             public void onCheckedChanged(CompoundButton b, boolean on) { Prefs.setHijri(LoginActivity.this, on); layoutChanged(); }
         });
+    }
+
+    /** Units for the baby's weight and height, and for the temperatures. */
+    private void unitSettings(LinearLayout l) {
+        section(l, tr("⚖️ وحدات القياس", "⚖️ Units"));
+        choice(l, tr("الوزن والطول: ", "Weight and height: "), tr("وحدات الوزن والطول", "Weight and height units"), Prefs.SIZE_UNITS,
+                Prefs.tr(this, Prefs.SIZE_NAMES_AR, Prefs.SIZE_NAMES_EN), new Prefs.Getter() {
+                    public String get() { return Prefs.sizeUnit(LoginActivity.this); }
+                    public void set(String v) { Prefs.setSizeUnit(LoginActivity.this, v); }
+                });
+        choice(l, tr("الحرارة: ", "Temperature: "), tr("وحدة الحرارة", "Temperature unit"), Prefs.TEMP_UNITS,
+                Prefs.tr(this, Prefs.TEMP_NAMES_AR, Prefs.TEMP_NAMES_EN), new Prefs.Getter() {
+                    public String get() { return Prefs.tempUnit(LoginActivity.this); }
+                    public void set(String v) { Prefs.setTempUnit(LoginActivity.this, v); }
+                });
     }
 
     /** A button that shows the current value and opens a list to pick another. */
@@ -1212,8 +1228,8 @@ public class LoginActivity extends Activity {
         @Override public AlertDialog create() {
             AlertDialog d = super.create();
             if (Build.VERSION.SDK_INT >= 17 && d.getWindow() != null)
-                d.getWindow().getDecorView().setLayoutDirection(Prefs.en(LoginActivity.this)
-                        ? View.LAYOUT_DIRECTION_LTR : View.LAYOUT_DIRECTION_RTL);
+                d.getWindow().getDecorView().setLayoutDirection(Prefs.rtl(LoginActivity.this)
+                        ? View.LAYOUT_DIRECTION_RTL : View.LAYOUT_DIRECTION_LTR);
             return d;
         }
     }

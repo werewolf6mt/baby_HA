@@ -25,9 +25,9 @@ final class Sounds {
     static final int MAX_FILES = 40;
     static final long MAX_FILE_BYTES = 80L * 1024 * 1024;
 
-    private static final String[] GEN_AR = {"ضجيج أبيض", "ضجيج وردي", "ضجيج بني", "صوت شششش", "نبض القلب", "أمواج البحر"};
-    private static final String[] GEN_EN = {"White noise", "Pink noise", "Brown noise", "Shushing", "Heartbeat", "Ocean waves"};
-    private static final String[] GEN_ICONS = {"〰️", "🌸", "🌙", "💤", "💓", "🌊"};
+    private static final String[] GEN_AR = {"ضجيج أبيض", "ضجيج وردي", "مكنسة كهربائية", "صوت شششش", "نبض القلب", "أمواج البحر"};
+    private static final String[] GEN_EN = {"White noise", "Pink noise", "Vacuum cleaner", "Shushing", "Heartbeat", "Ocean waves"};
+    private static final String[] GEN_ICONS = {"〰️", "🌸", "🧹", "💤", "💓", "🌊"};
 
     /** Recordings bundled in the app (assets/sounds, public domain; see sounds/LICENSES.md). */
     private static final String[] APP_FILES = {"rain.ogg", "tide.ogg", "stream.ogg"};
@@ -111,15 +111,14 @@ final class Sounds {
     }
 
     static List<Sound> list(Context c) {
-        boolean en = Prefs.en(c);
         List<Sound> out = new ArrayList<>();
         for (int i = 0; i < SoundGen.KINDS.length; i++) {
-            out.add(new Sound(GEN + SoundGen.KINDS[i], en ? GEN_EN[i] : GEN_AR[i], GEN_ICONS[i], null));
+            out.add(new Sound(GEN + SoundGen.KINDS[i], Prefs.tr(c, GEN_AR[i], GEN_EN[i]), GEN_ICONS[i], null));
         }
         File ad = appDir(c);
         for (int i = 0; i < APP_FILES.length; i++) {
             File f = new File(ad, APP_FILES[i]);
-            if (f.isFile() && f.length() > 0) out.add(new Sound(APP + APP_FILES[i], en ? APP_EN[i] : APP_AR[i], APP_ICONS[i], f));
+            if (f.isFile() && f.length() > 0) out.add(new Sound(APP + APP_FILES[i], Prefs.tr(c, APP_AR[i], APP_EN[i]), APP_ICONS[i], f));
         }
         File[] files = dir(c).listFiles();
         if (files != null) {
@@ -153,15 +152,17 @@ final class Sounds {
         return null;
     }
 
-    /** By its name in either language (Home Assistant may still show the other language's names). */
+    /** By its name in any language (Home Assistant may still show another language's names). */
     static Sound byName(Context c, String name) {
         for (Sound s : list(c)) if (s.name.equals(name)) return s;
         for (int i = 0; i < GEN_AR.length; i++) {
-            if (GEN_AR[i].equals(name) || GEN_EN[i].equals(name)) return find(c, GEN + SoundGen.KINDS[i]);
+            if (Lang.same(c, name, GEN_AR[i], GEN_EN[i])) return find(c, GEN + SoundGen.KINDS[i]);
         }
         for (int i = 0; i < APP_AR.length; i++) {
-            if (APP_AR[i].equals(name) || APP_EN[i].equals(name)) return find(c, APP + APP_FILES[i]);
+            if (Lang.same(c, name, APP_AR[i], APP_EN[i])) return find(c, APP + APP_FILES[i]);
         }
+        // automations made before the vacuum cleaner took the brown noise's place
+        if ("ضجيج بني".equals(name) || "Brown noise".equals(name)) return find(c, GEN + "vacuum");
         return null;
     }
 

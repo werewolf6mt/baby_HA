@@ -86,7 +86,7 @@ public class RoomService extends Service implements EspApiServer.Handler, Player
     final Entities.Switch kioskLock = new Entities.Switch(25, "kiosk_lock", "Kiosk Lock", "mdi:lock");
     final Entities.Select saverStyle = new Entities.Select(26, "screensaver_style", "Screensaver Style",
             "mdi:palette", Prefs.SAVER_NAMES_EN);
-    final Entities.Select language = new Entities.Select(27, "language", "Language", "mdi:translate", Prefs.LANG_OPTIONS);
+    final Entities.Select language = new Entities.Select(27, "language", "Language", "mdi:translate", Lang.NAMES);
     final Entities.Button saverPreview = new Entities.Button(28, "show_screensaver", "Show Screensaver", "mdi:monitor-eye");
     final Entities.Select soundSel = new Entities.Select(30, "sleep_sound", "Sleep Sound", "mdi:music-note", new String[0]);
     final Entities.Select timerSel = new Entities.Select(31, "sleep_timer", "Sleep Timer", "mdi:timer-sand", Prefs.TIMER_OPTIONS);
@@ -161,7 +161,7 @@ public class RoomService extends Service implements EspApiServer.Handler, Player
         saverStyle.category = Entities.CATEGORY_CONFIG;
         language.category = Entities.CATEGORY_CONFIG;
         saverStyle.state = Prefs.SAVER_NAMES_EN[Prefs.saverIndex(Prefs.saverStyle(this))];
-        language.state = Prefs.LANG_OPTIONS[Prefs.en(this) ? 1 : 0];
+        language.state = Lang.NAMES[Prefs.index(Lang.CODES, Prefs.lang(this))];
         themeSel.category = Entities.CATEGORY_CONFIG;
         themeSel.state = Prefs.THEME_NAMES_EN[Prefs.themeIndex(this)];
 
@@ -405,7 +405,8 @@ public class RoomService extends Service implements EspApiServer.Handler, Player
                     if (i >= 0) Prefs.setTheme(RoomService.this, Prefs.THEMES[i]);
                     if (u != null) u.applyLayout();
                 } else if (e == language) {
-                    Prefs.setLang(RoomService.this, "English".equals(option) ? "en" : "ar");
+                    int i = Prefs.index(Lang.NAMES, option);
+                    if (i >= 0) Prefs.setLang(RoomService.this, Lang.CODES[i]);
                     updateNotification();
                     soundsChanged();
                     if (u != null) u.applyLanguage();
@@ -547,7 +548,7 @@ public class RoomService extends Service implements EspApiServer.Handler, Player
     /**
      * Pitched sounds from the phone itself (music files, the heartbeat, Home Assistant media,
      * announcements) would sound like crying, so the detector waits while they play. Noise-like
-     * sounds (white/pink/brown noise, shushing, waves, rain, water) are fine.
+     * sounds (white/pink noise, the vacuum cleaner, shushing, waves, rain, water) are fine.
      */
     private void updateCryPause(boolean changed) {
         if (cry == null) return;
@@ -627,7 +628,7 @@ public class RoomService extends Service implements EspApiServer.Handler, Player
         kioskLock.on = Prefs.kiosk(this) && Kiosk.isOwner(this);
         server.publish(kioskLock);
         saverStyle.state = Prefs.SAVER_NAMES_EN[Prefs.saverIndex(Prefs.saverStyle(this))];
-        language.state = Prefs.LANG_OPTIONS[Prefs.en(this) ? 1 : 0];
+        language.state = Lang.NAMES[Prefs.index(Lang.CODES, Prefs.lang(this))];
         server.publish(saverStyle);
         server.publish(language);
         themeSel.state = Prefs.THEME_NAMES_EN[Prefs.themeIndex(this)];

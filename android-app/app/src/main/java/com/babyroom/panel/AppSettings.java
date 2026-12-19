@@ -44,6 +44,10 @@ final class AppSettings {
         o.put("monthSet", Prefs.monthSet(c));
         o.put("monthSets", list(c, Prefs.MONTH_SETS, Prefs.MONTH_NAMES_AR, Prefs.MONTH_NAMES_EN));
         o.put("hijri", Prefs.hijri(c));
+        o.put("sizeUnit", Prefs.sizeUnit(c));
+        o.put("sizeUnits", list(c, Prefs.SIZE_UNITS, Prefs.SIZE_NAMES_AR, Prefs.SIZE_NAMES_EN));
+        o.put("tempUnit", Prefs.tempUnit(c));
+        o.put("tempUnits", list(c, Prefs.TEMP_UNITS, Prefs.TEMP_NAMES_AR, Prefs.TEMP_NAMES_EN));
         RoomService rs = RoomService.instance;
         if (rs != null) o.put("cry", rs.cryState());
         o.put("night", Prefs.night(c));
@@ -74,8 +78,7 @@ final class AppSettings {
 
     private static JSONArray list(Context c, String[] keys, String[] ar, String[] en) throws Exception {
         JSONArray a = new JSONArray();
-        boolean e = Prefs.en(c);
-        for (int i = 0; i < keys.length; i++) a.put(new JSONObject().put("key", keys[i]).put("name", e ? en[i] : ar[i]));
+        for (int i = 0; i < keys.length; i++) a.put(new JSONObject().put("key", keys[i]).put("name", Prefs.tr(c, ar[i], en[i])));
         return a;
     }
 
@@ -94,7 +97,9 @@ final class AppSettings {
             String k = it.next();
             switch (k) {
                 case "lang": {
-                    s.onSelectCommand(s.language, "en".equals(ch.getString(k)) ? "English" : Prefs.LANG_OPTIONS[0]);
+                    int i = Prefs.index(Lang.CODES, ch.getString(k));
+                    if (i < 0) return "bad language";
+                    s.onSelectCommand(s.language, Lang.NAMES[i]);
                     break;
                 }
                 case "theme": {
@@ -113,6 +118,8 @@ final class AppSettings {
                 case "dateFmt": Prefs.setDateFmt(c, ch.getString(k)); dateChanged(); break;
                 case "monthSet": Prefs.setMonthSet(c, ch.getString(k)); dateChanged(); break;
                 case "hijri": Prefs.setHijri(c, ch.getBoolean(k)); dateChanged(); break;
+                case "sizeUnit": Prefs.setSizeUnit(c, ch.getString(k)); dateChanged(); break;
+                case "tempUnit": Prefs.setTempUnit(c, ch.getString(k)); dateChanged(); break;
                 case "pickup": s.onSwitchCommand(s.pickup, ch.getBoolean(k)); break;
                 case "cry": {
                     JSONObject cr = ch.getJSONObject(k);
