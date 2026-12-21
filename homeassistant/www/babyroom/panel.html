@@ -290,6 +290,17 @@
   .lft { -webkit-flex: 2.25 1 0; flex: 2.25 1 0; min-width: 0; }
   .lrow { display: -webkit-flex; display: flex; -webkit-align-items: flex-start; align-items: flex-start; }
   .rowB { margin: 0 4px; }
+  /* both sides end on the same line: the skills row, or the weight and vaccine cards, take up the difference */
+  #app { -webkit-align-items: stretch; align-items: stretch; }
+  #lft, #rowB, #col3, #el-measure, #el-vaccines { display: -webkit-flex; display: flex; -webkit-flex-direction: column; flex-direction: column; }
+  #rowB, #el-growth, #el-measure, #el-vaccines { -webkit-flex: 1 0 auto; flex: 1 0 auto; }
+  .lrow, #el-sounds { -webkit-flex: none; flex: none; }
+  #msBody, #vxBody { margin-top: auto; margin-bottom: auto; }
+  #el-growth { -webkit-align-items: stretch; align-items: stretch; }
+  .gAge { -webkit-align-self: center; align-self: center; }
+  .gSk { display: -webkit-flex; display: flex; -webkit-flex-direction: column; flex-direction: column; }
+  .gSk .skills { -webkit-flex: 1 0 auto; flex: 1 0 auto; }
+  .gSk .skill { display: -webkit-flex; display: flex; -webkit-flex-direction: column; flex-direction: column; -webkit-justify-content: center; justify-content: center; }
   .growth { display: -webkit-flex; display: flex; -webkit-align-items: center; align-items: center; }
   .gAge { -webkit-flex: 0 0 22%; flex: 0 0 22%; min-width: 0; }
   .gSk { -webkit-flex: 1; flex: 1; min-width: 0; margin: 0 0 0 12px; }
