@@ -8,20 +8,10 @@
 #
 #  قبل الاستعمال: استبدل  media_player.baby_room_speaker  باسم الكيان
 #  الحقيقي إن كان مختلفاً (أو أعد تسمية الكيان في HA إلى هذا الاسم — أسهل).
-#  وتأكد من أسماء حساسات MAWAQIT (sensor.fajr_adhan ...) في أدوات المطوّر > الحالات.
 #
 #  أصوات النوم تعمل من الهاتف نفسه (ملفات محلية أو صوت يولّده التطبيق) بلا إنترنت.
 #  اختيار الصوت والمؤقّت من كيانات التطبيق: select.baby_room_sleep_sound و select.baby_room_sleep_timer
 # =====================================================================
-
-input_number:
-  baby_room_adhan_volume:
-    name: مستوى صوت الأذان في غرفة الطفل
-    icon: mdi:volume-medium
-    min: 0
-    max: 1
-    step: 0.05
-    mode: slider
 
 # ---------------------------------------------------------------
 # سجل الرضاعة وتغيير الحفاض: وقت آخر مرة، والعدد اليوم (يُصفَّر منتصف الليل).
@@ -49,14 +39,6 @@ counter:
     name: غرفة الطفل - حفاضات اليوم
     icon: mdi:counter
     step: 1
-
-input_boolean:
-  baby_room_adhan_enabled:
-    name: الأذان في غرفة الطفل
-    icon: mdi:mosque
-  baby_room_fajr_enabled:
-    name: أذان الفجر في غرفة الطفل
-    icon: mdi:weather-night
 
 script:
   # ---------------------------------------------------------------
@@ -116,60 +98,6 @@ script:
           entity_id: select.baby_room_sleep_timer
         data:
           option: "{{ minutes | default(30) }} min"
-
-  # ---------------------------------------------------------------
-  # تشغيل الأذان في غرفة الطفل، ثم إرجاع مستوى الصوت،
-  # وإعادة صوت النوم إن كان يعمل قبل الأذان.
-  # ---------------------------------------------------------------
-  baby_room_play_adhan:
-    alias: غرفة الطفل - تشغيل الأذان
-    icon: mdi:mosque
-    mode: restart
-    fields:
-      media:
-        name: ملف الأذان
-        description: مسار media-source للأذان
-        example: media-source://mawaqit/adhan-algeria
-        default: media-source://mawaqit/adhan-algeria
-        selector:
-          text:
-    sequence:
-      - variables:
-          speaker: media_player.baby_room_speaker
-      - variables:
-          was_playing: "{{ is_state(speaker, 'playing') }}"
-          old_volume: "{{ state_attr(speaker, 'volume_level') | float(0.3) }}"
-          adhan_media: "{{ media | default('media-source://mawaqit/adhan-algeria') }}"
-      - action: media_player.volume_set
-        target:
-          entity_id: "{{ speaker }}"
-        data:
-          volume_level: "{{ states('input_number.baby_room_adhan_volume') | float(0.4) }}"
-      - action: media_player.play_media
-        target:
-          entity_id: "{{ speaker }}"
-        data:
-          media_content_id: "{{ adhan_media }}"
-          media_content_type: music
-      # انتظر حتى يبدأ التشغيل، ثم حتى ينتهي
-      - wait_template: "{{ is_state(speaker, 'playing') }}"
-        timeout: "00:00:20"
-        continue_on_timeout: true
-      - delay: "00:00:03"
-      - wait_template: "{{ not is_state(speaker, 'playing') }}"
-        timeout: "00:07:00"
-        continue_on_timeout: true
-      - action: media_player.volume_set
-        target:
-          entity_id: "{{ speaker }}"
-        data:
-          volume_level: "{{ old_volume }}"
-      - if:
-          - condition: template
-            value_template: "{{ was_playing }}"
-        then:
-          - delay: "00:00:02"
-          - action: script.baby_room_play_sleep_sound
 
   # ---------------------------------------------------------------
   # اختبار TTS بالعربية عبر Piper (يمرّ كملف قصير من HA إلى الهاتف)
@@ -237,48 +165,6 @@ automation:
           entity_id:
             - counter.baby_room_feedings_today
             - counter.baby_room_diapers_today
-
-  # ---------------------------------------------------------------
-  # الأذان في غرفة الطفل على مواقيت MAWAQIT
-  # (عدّل أسماء الحساسات إن كانت مختلفة عندك — انسخها من أتمتة الصالة)
-  # ---------------------------------------------------------------
-  - id: baby_room_adhan
-    alias: غرفة الطفل - الأذان
-    mode: single
-    triggers:
-      - trigger: time
-        at: sensor.fajr_adhan
-        id: fajr
-      - trigger: time
-        at: sensor.dhuhr_adhan
-        id: dhuhr
-      - trigger: time
-        at: sensor.asr_adhan
-        id: asr
-      - trigger: time
-        at: sensor.maghrib_adhan
-        id: maghrib
-      - trigger: time
-        at: sensor.isha_adhan
-        id: isha
-    conditions:
-      - condition: state
-        entity_id: input_boolean.baby_room_adhan_enabled
-        state: "on"
-      - condition: template
-        value_template: >
-          {{ trigger.id != 'fajr' or is_state('input_boolean.baby_room_fajr_enabled', 'on') }}
-      - condition: not
-        conditions:
-          - condition: state
-            entity_id: media_player.baby_room_speaker
-            state: unavailable
-    actions:
-      - action: script.baby_room_play_adhan
-        data:
-          media: >
-            {{ 'media-source://mawaqit/adhan-algeria-fajr' if trigger.id == 'fajr'
-               else 'media-source://mawaqit/adhan-algeria' }}
 
   # ---------------------------------------------------------------
   # تطبيق "غرفة طفلي" (ESPHome): وضع الليل للشاشة تلقائياً

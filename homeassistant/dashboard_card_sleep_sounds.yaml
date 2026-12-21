@@ -15,13 +15,9 @@ cards:
         name: مؤقّت النوم
       - entity: sensor.baby_room_sleep_timer_remaining
         name: الوقت المتبقي
-      - type: divider
-      - entity: input_boolean.baby_room_adhan_enabled
-      - entity: input_boolean.baby_room_fajr_enabled
-      - entity: input_number.baby_room_adhan_volume
 
   - type: grid
-    columns: 4
+    columns: 3
     square: false
     cards:
       - type: button
@@ -36,14 +32,6 @@ cards:
         tap_action:
           action: perform-action
           perform_action: script.baby_room_stop
-      - type: button
-        name: أذان (تجربة)
-        icon: mdi:mosque
-        tap_action:
-          action: perform-action
-          perform_action: script.baby_room_play_adhan
-          data:
-            media: media-source://mawaqit/adhan-algeria
       - type: button
         name: كلام (تجربة)
         icon: mdi:account-voice

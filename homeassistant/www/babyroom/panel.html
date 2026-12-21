@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl">
+<html lang="ar" dir="rtl" class="th-pink">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
@@ -102,8 +102,6 @@
   .vtrack { -webkit-flex: 1; flex: 1; height: 8px; border-radius: 8px; background: #F7D5E2; margin: 0 8px; direction: ltr; overflow: hidden; }
   .vtrack div { height: 100%; background: linear-gradient(90deg, #C79BF2, #F27BA5); border-radius: 8px; }
 
-  /* الأذان */
-
   /* النمو */
   /* كيانات إضافية */
   .care { display: -webkit-flex; display: flex; margin: 8px -3px 0; }
@@ -118,7 +116,7 @@
   .vx-next { display: -webkit-flex; display: flex; -webkit-align-items: center; align-items: center; margin-top: 8px; background: #fff;
     border-radius: 14px; padding: 8px 10px; box-shadow: 0 2px 6px rgba(214,90,140,.12); }
   .vx-next .grow { padding: 0 8px; min-width: 0; }
-  .vx-next .vn { font-size: 15px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .vx-next .vn { font-size: 15px; font-weight: 700; line-height: 1.25; }
   .vx-next .vd { font-size: 11px; opacity: .8; }
   .vx-next .e { font-size: 24px; -webkit-flex: none; flex: none; }
   .vx-badge { -webkit-flex: none; flex: none; border-radius: 12px; padding: 5px 9px; font-size: 12px; font-weight: 700; background: #EDE0FF; color: #5B3B8C; white-space: nowrap; }
@@ -239,6 +237,19 @@
   .vxi .vd { font-size: 12px; opacity: .8; }
   .vxi .vs { font-size: 12px; margin-top: 2px; opacity: .75; }
   .vxi .vx-badge { margin: 0; }
+  .vxi .end { -webkit-flex: none; flex: none; text-align: center; }
+  .vxi .end .vx-badge { display: inline-block; }
+  .vx-ok { display: block; margin-top: 6px; padding: 9px 14px; border-radius: 12px; background: #1F7A4D; color: #fff; font-size: 13px; font-weight: 700; text-align: center; }
+  .vx-ok:first-child { margin-top: 0; }
+  .vx-ok.ask { background: #0F5C37; -webkit-animation: cryPulse 1.2s infinite; animation: cryPulse 1.2s infinite; }
+  .vx-ok.undo, .vx-ok.fail { background: #B0213F; }
+  .vx-ok.busy { opacity: .6; }
+  #vaxLate { max-width: 720px; margin: 0 auto 12px; padding: 12px 14px; border-radius: 16px; background: rgba(242,123,143,.2);
+    -webkit-align-items: center; align-items: center; -webkit-box-sizing: border-box; box-sizing: border-box; }
+  #vaxLate .grow { padding: 0 4px; min-width: 0; }
+  #vaxLate .vn { font-size: 15px; font-weight: 700; }
+  #vaxLate .vd { font-size: 12px; margin-top: 2px; opacity: .85; }
+  #vaxLate .vx-ok { margin: 0 8px; max-width: 45%; }
   #vaxPick, #vaxMore { max-width: 720px; margin: 0 auto 12px; }
   #vaxPick .pt { font-size: 15px; font-weight: 700; margin: 4px 0 8px; }
   .vxo { display: -webkit-flex; display: flex; -webkit-align-items: center; align-items: center; background: #fff; border-radius: 16px;
@@ -461,6 +472,28 @@
   html.th-dark .status .on { color: #7EE0A8; }
   html.th-dark #cfTitle { color: #F3D7FF !important; }
   html.th-dark .tiles .card .b { color: #E9E0FF !important; }
+  html.th-pink, html.th-pink body { color: #5E2340; background: #FFD0E1; background: linear-gradient(180deg, #FFD0E1 0%, #FFF1F6 50%, #FBE0F5 100%); }
+  html.th-pink .card { background: rgba(255,255,255,.9); border-color: #fff; box-shadow: 0 6px 18px rgba(190,40,105,.15); }
+  html.th-pink .hero { background: linear-gradient(135deg, #FF9DC0 0%, #FFBDD5 50%, #F3C6F0 100%); }
+  html.th-pink .hero #babyName, html.th-pink .clock .t { color: #7D1443 !important; }
+  html.th-pink .bar, html.th-pink .vtrack, html.th-pink .prog, html.th-pink #vax .pbar { background: #F9D2E1; }
+  html.th-pink .bar .dot { background: #D6336F; }
+  html.th-pink .chip, html.th-pink .vbtn, html.th-pink .ms-t, html.th-pink .vx-next { background: #FFF0F6; color: #5E2340; }
+  html.th-pink .light .chip { background: #fff; }
+  html.th-pink .chip.on, html.th-pink .light .chip.on, html.th-pink .vx-badge.today { background: #D6336F; background: linear-gradient(135deg, #D6336F, #B14FB3); color: #fff; }
+  html.th-pink .vtrack div, html.th-pink .prog div { background: linear-gradient(90deg, #B14FB3, #E0457F); }
+  html.th-pink #sounds::-webkit-scrollbar-thumb { background: rgba(214,51,111,.4); }
+  html.th-pink .growth { background: linear-gradient(135deg, #FFF7FA 0%, #FFE6F1 100%); }
+  html.th-pink .status { color: #8A3F63; }
+  html.th-pink .light { background: #4A1D3F; border-color: #6B3059; color: #FFF0F7; }
+  html.th-pink .lcs .on i { border-color: #4A1D3F; }
+  html.th-pink .vx-dots i.next { background: #B14FB3; border-color: #B14FB3; }
+  html.th-pink .sv-baby, html.th-pink .sv-photo, html.th-pink .sv-clock { background: #FFD0E1; background: linear-gradient(160deg, #FFD0E1 0%, #FFF1F6 50%, #FBE0F5 100%); color: #5E2340; }
+  html.th-pink .sv-baby .sTime, html.th-pink .sv-photo .sTime, html.th-pink .sv-clock .sTime, html.th-pink .sv-photo .pname { color: #7D1443; }
+  html.th-pink .sv-baby .sPills span, html.th-pink .sv-photo .sPills span, html.th-pink .sv-clock .sPills span { background: #fff; }
+  html.th-pink #vax, html.th-pink #ms { color: #5E2340; background: #FFD0E1; background: linear-gradient(160deg, #FFD0E1 0%, #FFF1F6 50%, #FBE0F5 100%); }
+  html.th-pink #vax h2, html.th-pink #ms h2 { color: #7D1443; } html.th-pink .vxg { color: #8A3F63; } html.th-pink .ms-ax { fill: #5E2340; } html.th-pink .ms-btn { background: #D6336F; }
+  html.th-pink .ms-in.on { border-color: #D6336F; } html.th-pink .vxi.next { box-shadow: 0 0 0 3px #D6336F, 0 3px 12px rgba(190,40,105,.22); }
   html.th-lavender, html.th-lavender body { color: #47356B; background: #E4DBFF; background: linear-gradient(180deg, #E4DBFF 0%, #F6F2FF 45%, #FFE6F4 100%); }
   html.th-lavender .card { background: rgba(255,255,255,.84); border-color: rgba(255,255,255,.95); box-shadow: 0 6px 16px rgba(120,90,200,.17); }
   html.th-lavender .hero { background: linear-gradient(135deg, #CDBBFF 0%, #DED2FF 50%, #FFD0E6 100%); }
@@ -824,6 +857,7 @@
   <div class="top"><h2>💉 <span data-t="vx_title"></span></h2><div class="x tapable" id="vaxClose">✕</div></div>
   <div class="sum" id="vaxSum"></div>
   <div class="pbar"><div id="vaxBar" style="width:0%"></div></div>
+  <div id="vaxLate" style="display:none"></div>
   <div id="vaxPick"></div>
   <div class="vxl" id="vaxList"></div>
   <div id="vaxMore"><span class="tapable" data-t="vx_more"></span></div>
@@ -1090,6 +1124,9 @@ var I18N = {
     ms_bad_lb: "الوزن يجب أن يكون بين 1.1 و88 رطلاً.", ms_bad_in: "الطول يجب أن يكون بين 10 و51 بوصة.",
     ms_replace: "يوجد قياس بهذا التاريخ، والحفظ يعدّله.", ms_del: "حذف؟", ms_deleted: "تم حذف القياس",
     vx_title: "اللقاحات", vx_next: "اللقاح القادم", vx_today: "اليوم", vx_tomorrow: "غداً", vx_all: "كل اللقاحات أُعطيت",
+    vx_mark: "✓ أُعطي", vx_sure: "تأكيد: أُعطي؟", vx_undo: "تأكيد: لم يُعطَ؟", vx_fail: "لم يُحفظ، حاول ثانية",
+    vx_missed: "لقاحات فائتة: {n}", vx_missed_how: "إن أخذها الطفل فاضغط \"✓ أُعطي\" عند كل لقاح، أو علّمها كلها مرة واحدة.",
+    vx_mark_all: "✓ أُعطيت كلها", vx_sure_all: "تأكيد: أُعطيت كلها ({n})؟",
     vx_nodate: "بلا تاريخ", vx_birth: "عند الولادة", vx_given: "أُعطي ✓",
     vx_nolist: "لا توجد قائمة لقاحات في Home Assistant بعد. اضغط الزر لإنشائها، ثم اختر جدول تركيا أو منظمة الصحة.",
     vx_nolist_web: "لا توجد قائمة لقاحات في Home Assistant. أضف تكامل Local To-do باسم Baby Vaccines.",
@@ -1150,6 +1187,9 @@ var I18N = {
     ms_bad_lb: "The weight must be between 1.1 and 88 lb.", ms_bad_in: "The height must be between 10 and 51 in.",
     ms_replace: "There is a measurement on this date; saving changes it.", ms_del: "Delete?", ms_deleted: "Measurement deleted",
     vx_title: "Vaccines", vx_next: "Next vaccine", vx_today: "Today", vx_tomorrow: "Tomorrow", vx_all: "All vaccines given",
+    vx_mark: "✓ Given", vx_sure: "Confirm: given?", vx_undo: "Confirm: not given?", vx_fail: "Not saved, try again",
+    vx_missed: "Missed vaccines: {n}", vx_missed_how: "If the baby had them, tap \"✓ Given\" on each one, or mark them all at once.",
+    vx_mark_all: "✓ All were given", vx_sure_all: "Confirm: all {n} given?",
     vx_nodate: "No date", vx_birth: "At birth", vx_given: "Given ✓",
     vx_nolist: "There is no vaccine list in Home Assistant yet. Tap the button to create it, then pick the Türkiye or WHO schedule.",
     vx_nolist_web: "There is no vaccine list in Home Assistant. Add the Local To-do integration named Baby Vaccines.",
@@ -1205,7 +1245,7 @@ function nOf(n, w) { return T("{n} " + w + (n === 1 ? "" : "s"), { n: n }); }   
 var THEMES = ["pink", "blue", "mint", "peach", "dark", "lavender", "lemon", "ocean", "sand", "navy", "forest"];
 function applyTheme() {
   var h = document.documentElement, th = THEMES.indexOf(CONFIG.theme) >= 0 ? CONFIG.theme : "pink";
-  h.className = (h.className || "").replace(/\s*th-\w+/g, "") + (th === "pink" ? "" : " th-" + th);
+  h.className = (h.className || "").replace(/\s*th-\w+/g, "") + " th-" + th;
 }
 function applyLanguage() {
   var h = document.documentElement;
@@ -1767,7 +1807,7 @@ function setVax(items) {
     vaxItems = [];
     for (var i = 0; i < items.length; i++) {
       var it = items[i];
-      vaxItems.push({ name: it.summary || "", done: it.status === "completed", due: vaxDate(it.due), desc: it.description || "" });
+      vaxItems.push({ id: it.uid || it.summary || "", name: it.summary || "", done: it.status === "completed", due: vaxDate(it.due), desc: it.description || "" });
     }
     vaxItems.sort(function (a, b) {
       if (!a.due !== !b.due) return a.due ? -1 : 1;
@@ -1814,6 +1854,8 @@ function vaxNext() {
   for (i = 0; i < vaxItems.length; i++) if (!vaxItems[i].done) return vaxItems[i];
   return null;
 }
+function vaxIsLate(it) { return !it.done && !!it.due && vaxDays(it.due) < 0; }
+function vaxLate() { var o = []; for (var i = 0; i < vaxItems.length; i++) if (vaxIsLate(vaxItems[i])) o.push(vaxItems[i]); return o; }
 function vaxCountDone() { var n = 0; for (var i = 0; i < vaxItems.length; i++) if (vaxItems[i].done) n++; return n; }
 /* connected, but Home Assistant has no vaccine list yet */
 function vaxNoList() { return !!(CONFIG.vaccines && connected && statesIn && !states[CONFIG.vaccines] && vaxItems === null); }
@@ -1841,7 +1883,7 @@ function renderVax() {
   else {
     if (nx) {
       var b = nx.due ? vaxIn(nx.due) : { t: t("vx_nodate"), c: "" };
-      h += '<div class="vx-next"><span class="e">💉</span><div class="grow"><div class="vd">' + esc(t("vx_next")) + '</div><div class="vn">' + esc(nx.name) +
+      h += '<div class="vx-next"><span class="e">💉</span><div class="grow"><div class="vd">' + esc(vaxIsLate(nx) ? t("vx_missed").replace("{n}", vaxLate().length) : t("vx_next")) + '</div><div class="vn">' + esc(nx.name) +
            '</div><div class="vd">' + esc(nx.due ? vaxDateText(nx.due) + (vaxAge(nx.due) ? " · " + vaxAge(nx.due) : "") : "") +
            '</div></div><span class="vx-badge ' + b.c + '">' + esc(b.t) + "</span></div>";
     } else h += '<div class="vx-next"><span class="e">🎉</span><div class="grow"><div class="vn">' + esc(t("vx_all")) + '</div></div><span class="vx-badge all">✓</span></div>';
@@ -1863,14 +1905,59 @@ function renderVaxList() {
   for (i = 0; i < total; i++) {
     var it = vaxItems[i], g = it.due ? (vaxAge(it.due) || (isAr() ? MONTHS.ar[it.due.getMonth()] : T(MONTHS.en[it.due.getMonth()])) + " " + it.due.getFullYear()) : t("vx_nodate");
     if (g !== group) { group = g; h += '<div class="vxg">' + esc(g) + "</div>"; }
-    var late = !it.done && it.due && vaxDays(it.due) < 0, b = it.done ? { t: t("vx_given"), c: "all" } : it.due ? vaxIn(it.due) : null;
-    h += '<div class="vxi' + (it.done ? " done" : late ? " late" : "") + (it === nx ? " next" : "") + '"><div class="ic">' + (it.done ? "✓" : late ? "!" : "💉") +
+    var late = vaxIsLate(it), st = vaxActState(it.id), show = st || late || (!it.done && it.due && vaxDays(it.due) === 0), b = it.done ? { t: t("vx_given"), c: "all" } : it.due ? vaxIn(it.due) : null;
+    h += '<div class="vxi' + (it.done ? " done" : late ? " late" : "") + (it === nx ? " next" : "") + ' tapable" data-v="' + i + '"><div class="ic">' + (it.done ? "✓" : late ? "!" : "💉") +
          '</div><div class="grow"><div class="vn">' + esc(it.name) + '</div><div class="vd">' + esc(it.due ? vaxDateText(it.due) : "") + "</div>" +
          (it.desc ? '<div class="vs">' + esc(it.desc) + "</div>" : "") + "</div>" +
-         (b ? '<span class="vx-badge ' + b.c + '">' + esc(b.t) + "</span>" : "") + "</div>";
+         '<div class="end">' + (b ? '<span class="vx-badge ' + b.c + '">' + esc(b.t) + "</span>" : "") +
+         (show ? vaxButton(st, it.done ? "vx_undo" : st === "ask" ? "vx_sure" : "vx_mark", it.done) : "") + "</div></div>";
   }
   $("vaxList").innerHTML = h;
+  var lates = vaxLate(), all = vaxActState("*");
+  $("vaxLate").style.display = lates.length ? "-webkit-flex" : "none";
+  if (lates.length) $("vaxLate").style.display = "flex";
+  $("vaxLate").innerHTML = lates.length ? '<div class="grow"><div class="vn">' + esc(t("vx_missed").replace("{n}", lates.length)) + '</div><div class="vd">' +
+    esc(t("vx_missed_how")) + "</div></div>" + (lates.length > 1 ? vaxButton(all, all === "ask" ? "vx_sure_all" : "vx_mark_all", false, lates.length) : "") : "";
   renderVaxPick();
+}
+/* Marking a vaccine as given (or taking it back): the first tap asks, a second tap on the button saves it in Home Assistant.
+   vaxAct = the vaccine being changed ("*" = all the missed ones) and what is happening to it: ask, busy or fail. */
+var vaxAct = { id: "", s: "", at: 0 };
+function vaxActState(id) { return vaxAct.id !== id ? "" : vaxAct.s === "busy" || Date.now() - vaxAct.at < 5000 ? vaxAct.s : ""; }
+function vaxButton(st, key, undo, n) {
+  return '<div class="vx-ok tapable' + (undo ? " undo" : "") + (st ? " " + st : "") + '" data-ok="1">' +
+    esc(st === "busy" ? "⏳" : st === "fail" ? t("vx_fail") : t(key).replace("{n}", n)) + "</div>";
+}
+function vaxActSet(id, s) {
+  vaxAct = { id: id, s: s, at: Date.now() };
+  if (vaxItems && $("vax").style.display === "block") renderVaxList();
+  if (s === "ask" || s === "fail") setTimeout(function () { if (vaxItems && $("vax").style.display === "block") renderVaxList(); }, 5100);
+}
+/* one after the other: Home Assistant writes the list to a file each time */
+function vaxSave(id, list, done) {
+  if (!list.length) { vaxActSet("", ""); if (!vaxSubOk) vaxFetch(); return; }
+  callBack("todo", "update_item", { entity_id: CONFIG.vaccines, item: list[0], status: done ? "completed" : "needs_action" }, function (ok) {
+    if (ok) vaxSave(id, list.slice(1), done);
+    else { vaxActSet(id, "fail"); if (!vaxSubOk) vaxFetch(); }
+  });
+}
+function vaxTap(e) {
+  if (vaxAct.s === "busy") return;
+  var el = e.target, onButton = false, all = false, it = null;
+  while (el && el.getAttribute) {
+    if (el.getAttribute("data-ok")) onButton = true;
+    if (el.id === "vaxLate") { all = true; break; }
+    if (el.getAttribute("data-v") !== null) { it = vaxItems[+el.getAttribute("data-v")]; break; }
+    el = el.parentNode;
+  }
+  if (!it && !(all && onButton)) return;
+  var id = all ? "*" : it.id, list = [], l, i;
+  if (!connected) { vaxActSet(id, "fail"); return; }
+  if (vaxActState(id) !== "ask") { vaxActSet(id, "ask"); return; }
+  if (!onButton) { vaxActSet("", ""); return; }   /* a second tap beside the button closes the question */
+  if (all) { l = vaxLate(); for (i = 0; i < l.length; i++) list.push(l[i].id); } else list.push(id);
+  vaxActSet(id, "busy");
+  vaxSave(id, list, all || !it.done);
 }
 /* Built-in schedules: at = age (d = days, w = weeks, m = months). Check the dates with the baby's doctor. */
 var VAX_SCHEDULES = {
@@ -1997,7 +2084,7 @@ function vaxOpen(on) {
     return;
   }
   $("vax").style.display = on ? "block" : "none";
-  if (on) { vaxPickShown = false; vaxPickMsg = ""; vaxPickAsk = ""; renderVaxList(); $("vax").scrollTop = 0; }
+  if (on) { vaxPickShown = false; vaxPickMsg = ""; vaxPickAsk = ""; if (vaxAct.s !== "busy") vaxAct = { id: "", s: "", at: 0 }; renderVaxList(); $("vax").scrollTop = 0; }
 }
 
 /* --------------------- weight and height --------------------- */
@@ -2591,7 +2678,7 @@ function init() {
   tap($("msForm"), msFormTap);
   tap($("msMain"), msMainTap);
   tap($("vaxClose"), function () { vaxOpen(false); });
-  tap($("vaxPick"), vaxPickTap);
+  tap($("vaxPick"), vaxPickTap); tap($("vaxList"), vaxTap); tap($("vaxLate"), vaxTap);
   tap($("vaxMore"), function () { vaxPickShown = true; vaxPickMsg = ""; renderVaxPick(); $("vax").scrollTop = 0; });
   setInterval(function () { if (vaxItems) renderVax(); }, 600000);
   renderMs();

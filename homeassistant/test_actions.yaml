@@ -9,16 +9,7 @@ data:
   volume_level: 0.3
 
 ---
-# 2) أذان MAWAQIT — الحالة يجب أن تصبح playing ثم idle عند الانتهاء
-action: media_player.play_media
-target:
-  entity_id: media_player.baby_room_speaker
-data:
-  media_content_id: media-source://mawaqit/adhan-algeria
-  media_content_type: music
-
----
-# 3) صوت نوم من الهاتف نفسه (بلا إنترنت) — الأسماء في select.baby_room_sleep_sound
+# 2) صوت نوم من الهاتف نفسه (بلا إنترنت) — الأسماء في select.baby_room_sleep_sound
 action: select.select_option
 target:
   entity_id: select.baby_room_sleep_sound
@@ -26,7 +17,7 @@ data:
   option: ضجيج أبيض
 
 ---
-# 4) رابط صوت من الإنترنت (بلا media-source) — مفيد لتمييز مشكلة الشبكة عن مشكلة HA
+# 3) رابط صوت من الإنترنت (بلا media-source) — مفيد لتمييز مشكلة الشبكة عن مشكلة HA
 action: media_player.play_media
 target:
   entity_id: media_player.baby_room_speaker
@@ -35,7 +26,7 @@ data:
   media_content_type: audio/mpeg
 
 ---
-# 5) كلام بالعربية عبر Piper
+# 4) كلام بالعربية عبر Piper
 action: tts.speak
 target:
   entity_id: tts.piper
@@ -44,7 +35,7 @@ data:
   message: "السلام عليكم، هذه تجربة سماعة غرفة الطفل."
 
 ---
-# 6) إيقاف
+# 5) إيقاف
 action: media_player.media_stop
 target:
   entity_id: media_player.baby_room_speaker

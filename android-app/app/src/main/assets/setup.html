@@ -12,7 +12,7 @@
 <style>
   html, body { margin: 0; height: 100%; overflow: hidden; -webkit-user-select: none; user-select: none;
     font-family: "Baloo Bhaijaan 2", "Noto Sans Arabic", "Roboto", sans-serif; color: #6B2D4A;
-    background: #FFDCE8; background: linear-gradient(180deg, #FFDCE8 0%, #FFF1F6 45%, #F0E2FF 100%); }
+    background: #FFD0E1; background: linear-gradient(180deg, #FFD0E1 0%, #FFF1F6 45%, #FBE0F5 100%); }
   * { box-sizing: border-box; }
   #wrap { display: -webkit-flex; display: flex; height: 100%; padding: 8px; }
 
@@ -23,7 +23,7 @@
   .st .n { width: 22px; height: 22px; border-radius: 50%; background: rgba(255,255,255,.7); text-align: center; line-height: 22px;
     font-size: 12px; margin-left: 6px; -webkit-flex: none; flex: none; }
   .st.on { background: rgba(255,255,255,.85); color: #7A1F47; font-weight: 700; box-shadow: 0 3px 10px rgba(214,90,140,.15); }
-  .st.on .n { background: linear-gradient(135deg, #F27BA5, #C79BF2); color: #fff; }
+  .st.on .n { background: linear-gradient(135deg, #D6336F, #B14FB3); color: #fff; }
   .st.ok .n { background: #8FD6AE; color: #fff; }
 
   /* البطاقة */
@@ -39,7 +39,7 @@
 
   .btn { display: inline-block; padding: 9px 18px; border-radius: 14px; font-weight: 700; font-size: 14px; text-align: center;
     background: #fff; color: #6B2D4A; border: 2px solid #F7C6D9; }
-  .btn.main { background: #F07EB0; background: linear-gradient(135deg, #F27BA5, #C79BF2); color: #fff; border-color: transparent; }
+  .btn.main { background: #D6336F; background: linear-gradient(135deg, #D6336F, #B14FB3); color: #fff; border-color: transparent; }
   .btn.dis { opacity: .45; }
   .btn:active { -webkit-transform: scale(.96); transform: scale(.96); }
   .grow { -webkit-flex: 1; flex: 1; }
@@ -96,7 +96,7 @@
   .tg { width: 42px; height: 24px; border-radius: 12px; background: #E8D3DD; position: relative; -webkit-flex: none; flex: none; margin-right: 8px; }
   .tg:after { content: ""; position: absolute; top: 3px; right: 3px; width: 18px; height: 18px; border-radius: 50%; background: #fff;
     -webkit-transition: right .2s; transition: right .2s; }
-  .tg.on { background: linear-gradient(135deg, #F27BA5, #C79BF2); }
+  .tg.on { background: linear-gradient(135deg, #D6336F, #B14FB3); }
   .tg.on:after { right: 21px; }
   .grid2 { display: -webkit-flex; display: flex; -webkit-flex-wrap: wrap; flex-wrap: wrap; margin: 0 -6px; }
   .grid2 .sw { width: 50%; padding: 6px; }
@@ -121,7 +121,7 @@
   .langs { margin: 2px 0 10px; }
   .langs span, .styles span { display: inline-block; background: #fff; border: 2px solid #F7C6D9; border-radius: 16px; padding: 6px 16px;
     margin: 3px; font-weight: 700; font-size: 14px; }
-  .langs span.on, .styles span.on { background: linear-gradient(135deg, #F27BA5, #C79BF2); color: #fff; border-color: transparent; }
+  .langs span.on, .styles span.on { background: linear-gradient(135deg, #D6336F, #B14FB3); color: #fff; border-color: transparent; }
   .styles span { font-size: 12px; padding: 5px 11px; }
   .styles { margin: 4px 0 2px; }
   ol { margin: 4px 0; padding-right: 20px; font-size: 13px; line-height: 1.6; }
@@ -318,7 +318,7 @@ var L = {
     l_pin: "كلمة سر التطبيق", l_pin2: "أعد كتابتها", b_pin: "حفظ",
     k_forgot: "نسيت كلمة السر؟ أطفئ <code>switch.baby_room_kiosk_lock</code> من Home Assistant، فتُفتح الإعدادات مرة واحدة بلا كلمة سر.",
     d_h: "كل شيء جاهز 🎉",
-    d_p: "الإعدادات لاحقاً: اضغط مطوّلاً (ثانية) على الزاوية العليا اليسرى، أو اضغط على الساعة 5 مرات، ثم اكتب كلمة سر التطبيق.<br>اختياري: انسخ حزمة <code>baby_room.yaml</code> إلى Home Assistant لسجل الرضاعة والحفاض، والأذان، ووضع الليل التلقائي، وإشعار البكاء.",
+    d_p: "الإعدادات لاحقاً: اضغط مطوّلاً (ثانية) على الزاوية العليا اليسرى، أو اضغط على الساعة 5 مرات، ثم اكتب كلمة سر التطبيق.<br>اختياري: انسخ حزمة <code>baby_room.yaml</code> إلى Home Assistant لسجل الرضاعة والحفاض، ووضع الليل التلقائي، وإشعار البكاء.",
     b_back: "السابق", b_skip: "تخطَّ", b_next: "التالي", b_start: "ابدأ", b_open: "افتح لوحة طفلي", b_close: "إغلاق", search: "بحث…",
     r_temp: "حساس الحرارة", r_hum: "حساس الرطوبة", r_light: "ضوء غرفة طفلي (اختياري)",
     connected: "متصل ✓ (يمكنك المتابعة، أو الدخول بمستخدم آخر)", bad_url: "العنوان يبدأ بـ http:// مثل http://homeassistant.local:8123",
@@ -367,7 +367,7 @@ var L = {
     l_pin: "App password", l_pin2: "Type it again", b_pin: "Save",
     k_forgot: "Forgot the password? Turn off <code>switch.baby_room_kiosk_lock</code> in Home Assistant; the settings then open once without it.",
     d_h: "All set 🎉",
-    d_p: "Settings later: long-press (1 s) the top-left corner, or tap the clock 5 times, then type the app password.<br>Optional: copy the <code>baby_room.yaml</code> package to Home Assistant for the feeding and diaper log, the adhan, automatic night mode and crying alerts.",
+    d_p: "Settings later: long-press (1 s) the top-left corner, or tap the clock 5 times, then type the app password.<br>Optional: copy the <code>baby_room.yaml</code> package to Home Assistant for the feeding and diaper log, automatic night mode and crying alerts.",
     b_back: "Back", b_skip: "Skip", b_next: "Next", b_start: "Start", b_open: "Open the baby's panel", b_close: "Close", search: "Search…",
     r_temp: "Temperature sensor", r_hum: "Humidity sensor", r_light: "Baby's room light (optional)",
     connected: "Connected ✓ (you can go on, or sign in with another user)", bad_url: "The address starts with http://, like http://homeassistant.local:8123",

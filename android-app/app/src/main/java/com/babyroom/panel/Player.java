@@ -156,7 +156,7 @@ final class Player implements AudioManager.OnAudioFocusChangeListener {
         changed();
     }
 
-    /** An announcement (TTS, adhan) is speaking now. */
+    /** An announcement (TTS) is speaking now. */
     boolean announcing() { return ann != null; }
 
     int timerMinutes() { return timerEnd > 0 ? timerMinutes : 0; }

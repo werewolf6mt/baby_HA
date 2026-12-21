@@ -162,6 +162,7 @@ public class LoginActivity extends Activity {
         paneTitle.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
         paneTitle.setTextColor(INK);
         paneTitle.setPadding(dp(4), dp(4), dp(4), dp(10));
+        textSide(paneTitle);
         right.addView(paneTitle);
         status = new TextView(this);
         status.setTextSize(15);
@@ -218,8 +219,22 @@ public class LoginActivity extends Activity {
         addSection("💾", 0xFF5B8C5A, tr("النسخ الاحتياطي", "Backup"), tr("حفظ الإعدادات واستعادتها", "Save and restore the settings"), new Part() {
             public void build(LinearLayout l) { backupSettings(l); }
         });
+        addSection("ℹ️", 0xFFC2557F, tr("حول التطبيق", "About"), tr("الإصدار والتحديثات", "Version and updates"), new Part() {
+            public void build(LinearLayout l) { updateSettings(l); }
+        }, new Part() {
+            public void build(LinearLayout l) { aboutSettings(l); }
+        });
+        updSub = lastSub;
+        Updater.listener = showUpdate;
+        showUpdate.run();
+        Updater.checkDaily(this);
         showSection(Math.min(selSection, secViews.size() - 1));
         return root;
+    }
+
+    /** Titles follow the app's language, even when they start with a Latin letter ("Home Assistant", or the info sign). */
+    private void textSide(TextView t) {
+        if (Build.VERSION.SDK_INT >= 17) t.setTextDirection(Prefs.rtl(this) ? View.TEXT_DIRECTION_RTL : View.TEXT_DIRECTION_LTR);
     }
 
     private void addSection(String emoji, int color, String title, String sub, Part... parts) {
@@ -259,11 +274,13 @@ public class LoginActivity extends Activity {
         a.setTextSize(16);
         a.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
         a.setTextColor(INK);
+        textSide(a);
         tx.addView(a);
         TextView b = new TextView(this);
         b.setText(sub);
         b.setTextSize(12);
         b.setTextColor(MUTED);
+        lastSub = b;
         tx.addView(b);
         item.addView(tx, new LinearLayout.LayoutParams(0, -2, 1));
         item.setOnClickListener(new View.OnClickListener() {
@@ -341,6 +358,110 @@ public class LoginActivity extends Activity {
                 startActivity(new Intent(Settings.ACTION_SETTINGS));
             }
         });
+    }
+
+    // ------------------------------------------------------------------ updates and about
+    private TextView lastSub, updSub, updText, updNotes;
+    private Button updGo;
+
+    private void updateSettings(LinearLayout l) {
+        section(l, tr("التحديثات", "Updates"));
+        updText = text(l, "", 16);
+        updNotes = text(l, "", 14);
+        updNotes.setLineSpacing(dp(3), 1f);
+        updGo = button(l, "", new View.OnClickListener() {
+            public void onClick(View v) {
+                if (Updater.state == Updater.AVAILABLE || Updater.state == Updater.INSTALLING) startUpdate();
+                else Updater.check(LoginActivity.this, true);
+            }
+        });
+        check(l, tr("البحث عن تحديث تلقائياً", "Look for updates automatically"), Updater.auto(this), new CompoundButton.OnCheckedChangeListener() {
+            public void onCheckedChanged(CompoundButton b, boolean on) { Updater.setAuto(LoginActivity.this, on); }
+        });
+        text(l, tr("يسأل GitHub مرة في اليوم على الأكثر، عند فتح الإعدادات. لا يُنزَّل شيء قبل أن تضغط، وتبقى إعداداتك كما هي بعد التحديث.",
+                "Asks GitHub at most once a day, when the settings open. Nothing is downloaded until you tap, and your settings stay as they are after the update."), 13)
+                .setTextColor(MUTED);
+    }
+
+    /** Draws the state of the updater; it calls this after every change. */
+    private final Runnable showUpdate = new Runnable() {
+        public void run() {
+            int st = Updater.state;
+            boolean found = st >= Updater.AVAILABLE && Updater.release != null;
+            String now = tr("الإصدار الحالي: ", "Installed version: ") + BuildConfig.VERSION_NAME;
+            String line = "";
+            if (st == Updater.CHECKING) line = tr("جارٍ البحث…", "Checking…");
+            else if (st == Updater.CURRENT) line = tr("✓ لديك أحدث إصدار", "✓ You have the latest version");
+            else if (st == Updater.AVAILABLE) line = tr("🎁 يتوفر إصدار جديد: ", "🎁 A new version is available: ") + Updater.release.version;
+            else if (st == Updater.DOWNLOADING) line = tr("جارٍ التنزيل… ", "Downloading… ") + Updater.percent + "%";
+            else if (st == Updater.INSTALLING) line = tr("جارٍ التثبيت. وافق إن سألك أندرويد، ثم تفتح اللوحة وحدها.", "Installing. Agree if Android asks; the panel then opens by itself.");
+            if (Updater.error.length() > 0) line += (line.length() > 0 ? "\n" : "") + "⚠️ " + Updater.error;
+            updText.setText(line.length() > 0 ? now + "\n" + line : now);
+            boolean notes = found && Updater.release.notes.length() > 0;
+            updNotes.setVisibility(notes ? View.VISIBLE : View.GONE);
+            if (notes) updNotes.setText(tr("الجديد:", "What's new:") + "\n" + Updater.release.notes);
+            boolean wait = st == Updater.CHECKING || st == Updater.DOWNLOADING;
+            updGo.setEnabled(!wait);
+            updGo.setAlpha(wait ? .5f : 1f);
+            updGo.setText(found ? tr("⬇️ تنزيل وتثبيت", "⬇️ Download and install") : tr("🔄 البحث عن تحديث", "🔄 Check for updates"));
+            style(updGo, found);
+            updSub.setText(st == Updater.AVAILABLE ? tr("🎁 يتوفر إصدار جديد: ", "🎁 A new version is available: ") + Updater.release.version : tr("الإصدار والتحديثات", "Version and updates"));
+        }
+    };
+
+    private void startUpdate() {
+        if (Updater.release == null) return;
+        if (Updater.release.url.length() == 0) { openLink(Updater.RELEASES); return; }
+        if (Updater.mayInstall(this)) { Updater.install(this); return; }
+        confirm(tr("يحتاج أندرويد إذنك مرة واحدة ليثبّت التطبيق تحديثاته. فعّل \"السماح من هذا المصدر\" في الشاشة التالية، ثم ارجع واضغط زر التثبيت مرة أخرى.",
+                "Android needs your permission once so the app can install its updates. Turn on \"Allow from this source\" on the next screen, then come back and tap the install button again."), new Runnable() {
+            public void run() {
+                try {
+                    startActivity(new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:" + getPackageName())));
+                } catch (Exception e) {
+                    openLink(Updater.RELEASES);
+                }
+            }
+        });
+    }
+
+    private void aboutSettings(LinearLayout l) {
+        section(l, tr("غرفة طفلي", "Baby's Room"));
+        text(l, tr("لوحة لغرفة الطفل تعمل مع Home Assistant: أصوات النوم، والضوء، والحرارة والرطوبة، والرضاعة والحفاض، والوزن واللقاحات، وكاشف البكاء.",
+                "A panel for the baby's room that works with Home Assistant: sleep sounds, light, temperature and humidity, feeding and diapers, weight and vaccines, and a cry detector."), 15)
+                .setLineSpacing(dp(3), 1f);
+        text(l, tr("الإصدار ", "Version ") + BuildConfig.VERSION_NAME + "  ·  "
+                + new java.text.SimpleDateFormat("yyyy-MM-dd", Locale.US).format(new java.util.Date(BuildConfig.BUILD_TIME)), 14).setTextColor(MUTED);
+        section(l, tr("خصوصيتك", "Your privacy"));
+        text(l, tr("لا يجمع التطبيق بيانات عنك أو عن طفلك. يتصل بـ Home Assistant في بيتك، وبـ GitHub للتحديثات فقط. وصوت الغرفة يُحلَّل على الجهاز ولا يُسجَّل.",
+                "The app collects no data about you or your baby. It talks to your own Home Assistant, and to GitHub only for updates. The room's sound is analysed on the device and never recorded."), 14)
+                .setLineSpacing(dp(3), 1f);
+        section(l, tr("المشروع", "The project"));
+        text(l, tr("مجاني ومفتوح المصدر برخصة MIT. التسجيلات المرفقة ملكية عامة.", "Free and open source under the MIT license. The bundled recordings are in the public domain."), 14);
+        link(l, tr("📖 صفحة المشروع والشرح", "📖 Project page and guide"), Updater.PROJECT);
+        link(l, tr("🐞 الإبلاغ عن مشكلة أو اقتراح", "🐞 Report a problem or suggest something"), Updater.PROJECT + "/issues");
+        link(l, tr("🗒️ الجديد في كل إصدار", "🗒️ What changed in each version"), Updater.PROJECT + "/releases");
+        TextView a = text(l, Updater.PROJECT.substring(8), 13);
+        a.setTextColor(MUTED);
+        a.setTextIsSelectable(true);
+        if (Build.VERSION.SDK_INT >= 17) a.setTextDirection(View.TEXT_DIRECTION_LTR);
+    }
+
+    private void link(LinearLayout l, String label, final String address) {
+        button(l, label, new View.OnClickListener() {
+            public void onClick(View v) { openLink(address); }
+        });
+    }
+
+    /** Opens the browser; on a locked phone, or one without a browser, shows the address instead. */
+    private void openLink(String address) {
+        if (!Kiosk.inLockTask(this)) {
+            try {
+                startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(address)));
+                return;
+            } catch (Exception ignored) {}
+        }
+        status.setText(tr("افتح هذا العنوان على هاتف أو حاسوب آخر: ", "Open this address on another phone or computer: ") + address.substring(8));
     }
 
     // ------------------------------------------------------------------ backup
@@ -1032,8 +1153,8 @@ public class LoginActivity extends Activity {
                 new CompoundButton.OnCheckedChangeListener() {
                     public void onCheckedChanged(CompoundButton b, boolean on) { Prefs.setAutoSoothe(LoginActivity.this, on); cryChanged(); }
                 });
-        text(l, tr("يتوقف الكاشف مؤقتاً أثناء تشغيل الموسيقى أو نبض القلب أو الأذان أو الكلام من الهاتف، لأنها تشبه البكاء. أصوات الضجيج والمطر والأمواج لا تؤثر عليه.",
-                "The detector pauses while the phone plays music, the heartbeat, the adhan or speech, because they sound like crying. Noise, rain and wave sounds do not affect it."), 12).setTextColor(MUTED);
+        text(l, tr("يتوقف الكاشف مؤقتاً أثناء تشغيل الموسيقى أو نبض القلب أو الكلام من الهاتف، لأنها تشبه البكاء. أصوات الضجيج والمطر والأمواج لا تؤثر عليه.",
+                "The detector pauses while the phone plays music, the heartbeat or speech, because they sound like crying. Noise, rain and wave sounds do not affect it."), 12).setTextColor(MUTED);
     }
 
     @Override
@@ -1473,6 +1594,7 @@ public class LoginActivity extends Activity {
     protected void onDestroy() {
         if (isFinishing() && previewAt == 0) { sessionOpen = false; selSection = 0; }
         h.removeCallbacksAndMessages(null);
+        if (Updater.listener == showUpdate) Updater.listener = null;
         super.onDestroy();
     }
 

@@ -6,8 +6,8 @@
 <title>غرفة طفلي · Baby's Room</title>
 <!-- Web settings page of the "Baby's Room" app. Served by the app itself on the home network. -->
 <style>
-  :root { --bg1: #FFDCE8; --bg2: #FFF1F6; --bg3: #F0E2FF; --ink: #6B2D4A; --title: #7A1F47; --muted: #8A4566;
-    --card: rgba(255,255,255,.86); --line: #F7C6D9; --a1: #F27BA5; --a2: #C79BF2; --chip: #fff; --shadow: rgba(214,90,140,.16); }
+  :root { --bg1: #FFD0E1; --bg2: #FFF1F6; --bg3: #FBE0F5; --ink: #5E2340; --title: #7D1443; --muted: #8A3F63;
+    --card: rgba(255,255,255,.86); --line: #F5BFD4; --a1: #D6336F; --a2: #B14FB3; --chip: #fff; --shadow: rgba(190,40,105,.15); }
   html.th-blue { --bg1: #D6EBFF; --bg2: #EEF7FF; --bg3: #E3E6FF; --ink: #24466B; --title: #1D3F73; --muted: #4C6A8C; --line: #C5DDF5; --a1: #5AA9F0; --a2: #9B9BF2; --shadow: rgba(70,120,200,.18); }
   html.th-mint { --bg1: #D3F3E6; --bg2: #EEFBF5; --bg3: #E6F0FF; --ink: #1F5A48; --title: #17644D; --muted: #3F7564; --line: #BFE8D7; --a1: #3FBF95; --a2: #6BB7E8; --shadow: rgba(40,150,110,.16); }
   html.th-peach { --bg1: #FFE3CF; --bg2: #FFF4EA; --bg3: #FFE9EE; --ink: #6B3B22; --title: #8A3F14; --muted: #8A5A3F; --line: #F8D3BA; --a1: #F59A5B; --a2: #F27BA5; --shadow: rgba(220,120,60,.17); }
@@ -274,7 +274,7 @@ var L = {
     extras: "✨ كيانات إضافية (بطاقة \"أجهزة أخرى\")", extras_hint: "أي كيان من Home Assistant: مفتاح، ضوء، مروحة، حساس، باب، سكربت… الضغط عليه في اللوحة يشغّله أو يطفئه (الأقفال تُعرض فقط).",
     add_extra: "➕ إضافة كيان", rename: "اسم", remove: "حذف", up: "▲", no_extras: "لا توجد كيانات إضافية بعد.", name_q: "الاسم على اللوحة (اتركه فارغاً لاستعمال اسم Home Assistant):", add_title: "إضافة كيان للوحة",
     cry: "كاشف البكاء", cry_on: "تشغيل الكاشف", cry_sens: "الحساسية (أعلى = يلتقط البكاء الخفيف)", cry_soothe: "تهدئة تلقائية: يعمل آخر صوت نوم 30 دقيقة عند البكاء",
-    cry_hint: "الصوت يُحلَّل داخل الهاتف فقط، ولا يُسجَّل ولا يُرسل. إذن الميكروفون يُطلب على شاشة الهاتف. يتوقف الكاشف مؤقتاً أثناء الموسيقى ونبض القلب والأذان، أما الضجيج والمطر والأمواج فلا تؤثر عليه.",
+    cry_hint: "الصوت يُحلَّل داخل الهاتف فقط، ولا يُسجَّل ولا يُرسل. إذن الميكروفون يُطلب على شاشة الهاتف. يتوقف الكاشف مؤقتاً أثناء الموسيقى ونبض القلب، أما الضجيج والمطر والأمواج فلا تؤثر عليه.",
     cry_crying: "😢 الطفل يبكي الآن", cry_quiet: "هادئ — يستمع", cry_off: "الكاشف متوقف", cry_perm: "ينتظر إذن الميكروفون: وافق عليه على شاشة الهاتف",
     cry_paused: "متوقف مؤقتاً أثناء تشغيل صوت من الهاتف", cry_blocked: "الميكروفون لا يعطي صوتاً (افتح شاشة اللوحة على الهاتف)", cry_level: " · مستوى الصوت ",
     sounds: "أصوات النوم", volume: "مستوى الصوت", timer: "مؤقّت النوم (يخفض الصوت تدريجياً ثم يوقفه)", timer_off: "بلا مؤقّت", min: "د",
@@ -308,7 +308,7 @@ var L = {
     extras: "✨ Extra entities (\"More devices\" card)", extras_hint: "Any Home Assistant entity: switch, light, fan, sensor, door, script… Tapping it on the panel turns it on or off (locks are shown only).",
     add_extra: "➕ Add an entity", rename: "Name", remove: "Remove", up: "▲", no_extras: "No extra entities yet.", name_q: "Name on the panel (leave empty to use the Home Assistant name):", add_title: "Add an entity to the panel",
     cry: "Cry detector", cry_on: "Turn on the detector", cry_sens: "Sensitivity (higher = also soft crying)", cry_soothe: "Auto soothe: play the last sleep sound for 30 min on crying",
-    cry_hint: "The sound is analysed on the phone only; it is never recorded or sent. The microphone permission is asked on the phone's screen. The detector pauses during music, the heartbeat and the adhan; noise, rain and waves do not affect it.",
+    cry_hint: "The sound is analysed on the phone only; it is never recorded or sent. The microphone permission is asked on the phone's screen. The detector pauses during music and the heartbeat; noise, rain and waves do not affect it.",
     cry_crying: "😢 The baby is crying", cry_quiet: "Quiet — listening", cry_off: "The detector is off", cry_perm: "Waiting for the microphone permission: allow it on the phone's screen",
     cry_paused: "Paused while the phone plays a sound", cry_blocked: "The microphone gives no sound (open the panel on the phone)", cry_level: " · sound level ",
     sounds: "Sleep sounds", volume: "Volume", timer: "Sleep timer (fades out, then stops)", timer_off: "No timer", min: "min",

@@ -23,11 +23,12 @@ What it does:
   - **Privacy:** the sound is analysed in the phone's memory 100 milliseconds at a time, then discarded. It is never recorded, saved or sent. HA only gets "crying / not crying" and a sound level.
   - The panel shows a **"😢 Crying now"** badge, and HA sends you an alert (an automation in the package; see [Crying alerts](#crying-alerts)).
   - **Auto-soothe** (optional): when the baby cries, the last sleep sound plays for 30 minutes, if no sound is already playing.
-  - The detector pauses while music, the heartbeat, the adhan or speech plays from the phone, because those sounds have a pitch like crying.
+  - The detector pauses while music, the heartbeat or speech plays from the phone, because those sounds have a pitch like crying.
   - Turn it on from the phone's settings, the web page or `switch.baby_room_cry_detection`. The microphone permission is asked for on the phone's screen.
   - On Android 12 or newer, the green microphone dot shows at the top of the screen while the detector runs.
 - **🍼 Feeding and diaper log**: two buttons on the panel, **Feeding** and **Diaper**. Each shows how long since the last time ("2 h 15 min ago") and today's count. Logging takes two taps in a row (the first asks "Tap again"), so a passing touch doesn't log anything. The log lives in Home Assistant (`input_datetime.baby_room_last_feeding` and `counter.baby_room_feedings_today`, and the same for diapers), and the counts reset at midnight. The card shows only after you copy the `baby_room.yaml` package.
 - **💉 Vaccine calendar**: a card with the next vaccine, its date, the baby's age then, and how long until it ("In 4 days", "Today", or "late" in red), plus a colored dot for every vaccine (green = given). Tapping the card opens the whole schedule, grouped by the baby's age. The vaccines live in Home Assistant in a to-do list named **Baby Vaccines**: each vaccine is an item with a due date, and you check it off once it's given (see step 2). The card shows only once the list exists.
+  - **Mark a vaccine as given from the panel**: missed vaccines and today's have a **✓ Given** button; tap it, then tap again to confirm. For any other vaccine, tap its row first. If you added a schedule for an older baby, **✓ All were given** marks every missed one at once. Tap a given vaccine to take it back.
   - **Fill the list from the app**: open the vaccine schedule and pick **🇹🇷 Türkiye schedule** (the Ministry of Health's basic schedule, 21 vaccines) or **🌍 World Health Organization** (the general schedule for children, 22 vaccines), and tap twice. The dates are counted from the baby's date of birth and added to the list. Or pick **✍️ My own list** and write it yourself in HA. The **➕ Add a vaccine schedule** button at the bottom adds only what's missing, never a vaccine twice.
   - The dates are approximate; check them with the baby's doctor, and change any date on HA's To-do lists page.
 - **📏 Weight & Height**: a card with the baby's latest weight and height, their date, how much each grew since the measurement before ("+450 g since November 27"), and a small trend line. Tapping it opens a page with **a chart for weight and one for height** (touch any point for its value and date) and the list of all measurements.
@@ -42,6 +43,7 @@ What it does:
   Pick one in the phone's settings, the setup wizard or HA (`select.baby_room_screensaver_style`).
 - **11 color themes**: Pink (the original), Sky Blue, Mint, Peach, Lavender, Lemon, Ocean, Sand, and three dark ones: Dark, Dark Blue and Dark Green. Change it from the phone's settings, the web page or HA (`select.baby_room_theme`). It covers the panel, the screensavers and the settings.
 - **A web settings page**: open `http://<phone address>:8080` from a computer or your phone, and sign in with the app password you chose. The address shows on the wizard's first page and at the top of the settings screen. It has every setting and the encryption key.
+- **⬆️ Updates from inside the app** (from version 1.9): **About** in the settings asks GitHub for the latest release, at most once a day when the settings open (you can turn that off). Nothing is downloaded until you tap **Download and install**, and your settings are kept. Android asks once to allow installs from this app. On Android 7.0 and older the download may fail because the phone doesn't know GitHub's newer certificate; get the file from the [releases page](https://github.com/werewolf6mt/baby_HA/releases/latest) on another device instead.
 - **💾 Backup and restore**: save the app's settings (the baby, entities, what shows on the screen, theme, language, units, screensaver and cry detector) to a small file, and restore them on the same device or a new one: from the **Backup** section in the settings, the web page, or the wizard's first page.
   - The file never holds the Home Assistant sign-in, the app password or the ESPHome key: on a new device you sign in and choose a password as usual. Your own sound files are not in it either. The feeding log, weight and vaccines live in Home Assistant, so Home Assistant's own backup covers them.
 - **An encrypted connection to Home Assistant** (ESPHome's official Noise encryption), with a key created on the phone.
@@ -131,7 +133,7 @@ The backup card on the web page:
 
 | Entity | What it does |
 |---|---|
-| `media_player.baby_room_speaker` | The speaker: `play_media` (MAWAQIT adhan, TTS, any URL), `media_play` resumes the last sleep sound, `volume_set`, stop, mute. State `playing` / `idle` |
+| `media_player.baby_room_speaker` | The speaker: `play_media` (TTS, any URL), `media_play` resumes the last sleep sound, `volume_set`, stop, mute. State `playing` / `idle` |
 | `switch.baby_room_night_mode` | Night mode: a fully black screen (on AMOLED the pixels are off). A touch shows the panel for 30 seconds |
 | `number.baby_room_screen_brightness` | Screen brightness, 0–100% |
 | `button.baby_room_reload_panel` | Reloads the panel |
@@ -166,7 +168,7 @@ android-app/                                   ← the app's source code (Java, 
 android-app/app/src/main/assets/sounds/        ← the bundled nature sounds (public domain)
 homeassistant/www/babyroom/panel.html          ← the panel (bundled into the app; here for editing or opening in a browser)
 homeassistant/www/babyroom/lang.js             ← the app's translations (keep it next to panel.html if you open that in a browser)
-homeassistant/packages/baby_room.yaml          ← HA package: adhan, automatic night mode, crying and battery-temperature alerts, feeding and diaper log
+homeassistant/packages/baby_room.yaml          ← HA package: automatic night mode, crying and battery-temperature alerts, feeding and diaper log
 homeassistant/dashboard_card_sleep_sounds.yaml ← a "Sleep sounds" card for your dashboard
 homeassistant/test_actions.yaml                ← ready-made tests for Developer tools
 tools/phone-setup-adb.ps1                      ← (optional) battery settings over a USB cable
@@ -209,24 +211,23 @@ The ready-to-install `BabyRoomPanel.apk` is on the GitHub **Releases** page, or 
 
 ## Step 2: Set up Home Assistant
 
-1. **Local network URL** (needed for the adhan and TTS): open **Settings > System > Network > Home Assistant URL > Local network**, and set it to `http://homeassistant.local:8123` (or your HA address).
+1. **Local network URL** (needed for TTS): open **Settings > System > Network > Home Assistant URL > Local network**, and set it to `http://homeassistant.local:8123` (or your HA address).
 2. **A dedicated user**: open **Settings > People > Users > Add user**:
    - Username: `baby-panel`, with a password.
    - **Not an administrator**.
    - Turn on **"Can only log in from the local network"**.
    - **No two-factor authentication**.
-3. **The package (optional)**: the app works without it. It adds the feeding and diaper log, the adhan, automatic night mode, and crying and battery-temperature alerts.
+3. **The package (optional)**: the app works without it. It adds the feeding and diaper log, automatic night mode, and crying and battery-temperature alerts.
    - Copy `homeassistant/packages/baby_room.yaml` to `/config/packages/`.
    - Add to `configuration.yaml`:
      ```yaml
      homeassistant:
        packages: !include_dir_named packages
      ```
-   - Check the MAWAQIT sensor names (`sensor.fajr_adhan` … `sensor.isha_adhan`) in **Developer tools > States**. If you don't use MAWAQIT, remove the adhan automation from the package.
 4. **Vaccine calendar (optional)**:
    - **Settings > Devices & services > Add integration > Local To-do**, and name it **Baby Vaccines** (so the entity is `todo.baby_vaccines`).
    - Fill it from the app (tap the vaccines card and pick the Türkiye or WHO schedule), or on HA's **To-do lists** page: each vaccine is an item with its name, **due date**, and a note if you like.
-   - Check it off once it's given. The panel updates at once.
+   - Once it's given, tap **✓ Given** on the panel, or check it off in HA. Both stay in step.
 5. **Weight & Height (optional)**: tap the card on the panel, then **Create the log** (needs an admin account in HA), or add the **Local To-do** integration yourself with the name **Baby Measurements**. `baby_room.yaml` doesn't need to change.
    Each measurement is an item such as `6.4 kg · 62 cm`, and its due date is the day it was taken, so you can also add or correct one on the **To-do lists** page.
 6. **The panel needs nothing on the server**: it's built into the app, and the entities are picked in the app itself (step 4).
@@ -289,6 +290,7 @@ Open the **غرفة طفلي** app (its icon name is Arabic, "Baby's Room"), and
 - **Show the panel when the phone is picked up or moved**.
 - **Cry detector**: on/off, sensitivity, auto-soothe.
 - **Backup**: save the settings to a file, or restore them from one. In kiosk mode use it from the web page.
+- **About**: the installed version, **Check for updates**, **Download and install**, automatic checks on/off, and links to the project page, reporting a problem and what changed in each version.
 
 The app starts by itself after the phone restarts.
 
@@ -310,7 +312,6 @@ The app starts by itself after the phone restarts.
 
 1. Open **Developer tools > Actions**, and paste the blocks from `homeassistant/test_actions.yaml` one by one:
    - Volume.
-   - MAWAQIT adhan.
    - A sleep sound from the phone (`select.baby_room_sleep_sound`).
    - A direct URL.
    - TTS.
@@ -359,7 +360,6 @@ This makes the app the **"Device Owner"**, an official Android feature for dedic
 - **From the web page** (`http://<phone address>:8080`): the "Sleep sounds" card has play, stop, volume and the timer, a **"Choose files"** button to upload audio files from a computer or phone to the device, and a 🗑 button to delete a file. − and + for the volume. Light buttons: Night 5%, Calm 30%, Full, Off.
 - **Night mode** (black screen): a touch or picking up the phone shows the panel for 30 seconds.
 - **From HA**: the package turns the screen black at 19:30 and back on at 07:00. You can change both times in `baby_room.yaml`.
-- **Adhan**: `script.baby_room_play_adhan` plays the adhan. If a sleep sound was playing before it, it resumes after the adhan.
 - **TTS** (for example `tts.speak`): the sleep sound is lowered during speech, then goes back to how it was.
 
 ### Crying alerts
@@ -403,6 +403,7 @@ Source files:
 - `esphome/Noise.java`: ESPHome encryption (Noise_NNpsk0_25519_ChaChaPoly_SHA256) written fully in Java, because Android 6 doesn't provide X25519 or ChaCha20.
 - `WebSettingsServer`, `AppSettings` and `assets/web.html`: the web settings page (port 8080).
 - `Backup`: saves the settings to a file and restores them.
+- `Updater`: looks for a newer GitHub release, checks the file's SHA-256 and passes it to Android to install.
 - `EntityList`: fetches the suitable entities from HA and sorts them.
 - `Compat`: differences between Android versions and devices.
 - `BootReceiver`: starts the app after the phone boots.
@@ -419,7 +420,7 @@ Source files:
 | Web page: "Too many attempts" | After 5 wrong tries it locks for one minute. Sign in with the app password. |
 | Another app on the phone uses port 6053 | The app takes the next free port (6054…) and announces it, so HA finds it automatically. The actual port shows in the settings and in the wizard's ESPHome step. |
 | The device becomes "Unavailable" after hours | Battery saving: go through the wizard's battery step, and see [dontkillmyapp.com](https://dontkillmyapp.com) for your brand. |
-| The adhan or TTS doesn't play, but a direct URL does | Check the local network URL in step 2. |
+| TTS doesn't play, but a direct URL does | Check the local network URL in step 2. |
 | I changed the "device name" and it disappeared from HA | HA knows the device by its name. Delete it from ESPHome and add it again, or set the old name back. |
 | The panel shows "Offline" or "Not found" | Pick the right entity in Settings > Panel entities. |
 | An entity button says "Sign in again" or error 401 | Sign out, then sign in again from the same screen. |

@@ -112,7 +112,7 @@ final class Prefs {
             "Lavender", "Lemon", "Ocean", "Sand", "Dark Blue", "Dark Green"};
     /** Background, ink and title colours of the native screens, per theme. */
     private static final int[][] THEME_COLORS = {
-            {0xFFFFF1F6, 0xFF6B2D4A, 0xFF7A1F47, 0xFF8A4566},
+            {0xFFFFEDF4, 0xFF5E2340, 0xFFA81E58, 0xFF8A3F63},
             {0xFFEEF7FF, 0xFF24466B, 0xFF1D3F73, 0xFF4C6A8C},
             {0xFFEEFBF5, 0xFF1F5A48, 0xFF17644D, 0xFF3F7564},
             {0xFFFFF4EA, 0xFF6B3B22, 0xFF8A3F14, 0xFF8A5A3F},
