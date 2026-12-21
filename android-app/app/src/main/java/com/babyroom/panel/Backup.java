@@ -27,7 +27,7 @@ final class Backup {
     static final int FORMAT = 1;
     static final int MAX_BYTES = 64 * 1024;
     private static final String APP = "com.babyroom.panel";
-    private static final String[] FLAGS = {"saver", "pickup", "cry_on", "cry_soothe", "hijri"};
+    private static final String[] FLAGS = {"saver", "pickup", "cry_on", "cry_soothe", "hijri", "night_auto"};
 
     static String fileName() {
         return "baby-room-backup-" + new SimpleDateFormat("yyyy-MM-dd", Locale.US).format(new Date()) + ".json";
@@ -44,6 +44,7 @@ final class Backup {
         s.put("saver", Prefs.saver(c)).put("pickup", Prefs.wakeOnPickup(c)).put("hijri", Prefs.hijri(c));
         s.put("cry_on", Prefs.cryOn(c)).put("cry_soothe", Prefs.autoSoothe(c)).put("cry_sens", Prefs.crySensitivity(c));
         s.put("saver_min", (double) Prefs.saverMinutes(c)).put("brightness", (double) Prefs.brightness(c)).put("volume", (double) Prefs.volume(c));
+        s.put("night_auto", Prefs.nightAuto(c)).put("night_from", Prefs.nightFrom(c)).put("night_to", Prefs.nightTo(c));
         s.put("sound_last", Prefs.lastSound(c));
         for (String k : Prefs.ELEMENTS) s.put("show_" + k, Prefs.shown(c, k));
         for (String[] r : Prefs.ROLES) s.put("ent_" + r[0], p.getString("ent_" + r[0], ""));   // "" = not chosen
@@ -110,6 +111,8 @@ final class Backup {
         number(e, s, "brightness", 0, 100);
         number(e, s, "volume", 0, 1);
         if (s.opt("cry_sens") instanceof Number) e.putInt("cry_sens", Math.max(1, Math.min(10, s.optInt("cry_sens"))));
+        for (String k : new String[]{"night_from", "night_to"})
+            if (s.opt(k) instanceof Number) e.putInt(k, Math.max(0, Math.min(1439, s.optInt(k))));
         String sound = text(s, "sound_last");
         if (sound != null && sound.matches("(gen|app|file):.{1,200}")) e.putString("sound_last", sound);
         for (String[] r : Prefs.ROLES) {

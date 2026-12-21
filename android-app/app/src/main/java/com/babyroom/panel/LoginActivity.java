@@ -62,6 +62,9 @@ public class LoginActivity extends Activity {
         View root = buildScreen();
         setContentView(root);
         h.post(refreshInfo);
+        if (getIntent().getBooleanExtra("ha", false) && savedInstanceState == null) h.postDelayed(new Runnable() {
+            public void run() { if (selSection == 0) paneScroll.smoothScrollTo(0, ((LinearLayout) secViews.get(0)).getChildAt(1).getTop()); }
+        }, 400);
         if (previewAt != 0) {
             if (System.currentTimeMillis() - previewAt > 5 * 60000L) sessionOpen = false;
             previewAt = 0;
@@ -179,8 +182,12 @@ public class LoginActivity extends Activity {
         // ---- the sections (all built now, so every field exists for "Save")
         addSection("🏠", 0xFF4F7CC9, "Home Assistant", tr("العنوان، الدخول، اسم الجهاز", "Address, sign-in, device name"), new Part() {
             public void build(LinearLayout l) { accountSettings(l); }
+        }, new Part() {
+            public void build(LinearLayout l) { haSettings(l); }
         });
         addSection("👶", 0xFFE0709E, tr("الطفل والكيانات", "Baby & entities"), tr("الاسم، الميلاد، الحساسات", "Name, birth date, sensors"), new Part() {
+            public void build(LinearLayout l) { photoSettings(l); }
+        }, new Part() {
             public void build(LinearLayout l) {
                 entitySettings(l);
                 go2(l);
@@ -190,6 +197,8 @@ public class LoginActivity extends Activity {
         });
         addSection("🖥️", 0xFF3E9E8A, tr("الشاشة", "Screen"), tr("ما يظهر، شاشة التوقف", "What shows, screensaver"), new Part() {
             public void build(LinearLayout l) { displaySettings(l); }
+        }, new Part() {
+            public void build(LinearLayout l) { nightSettings(l); }
         }, new Part() {
             public void build(LinearLayout l) { dateSettings(l); }
         });
@@ -332,6 +341,155 @@ public class LoginActivity extends Activity {
         });
     }
 
+    // ------------------------------------------------------------------ setting Home Assistant up
+    private TextView haText;
+    private boolean haBusy;
+
+    private void haSettings(LinearLayout l) {
+        section(l, tr("إعداد Home Assistant بضغطة", "Set up Home Assistant in one tap"));
+        text(l, tr("ينشئ التطبيق ما يحتاجه في Home Assistant بنفسه، بلا نسخ ملفات ولا إعادة تشغيل. ما هو موجود يبقى كما هو.",
+                "The app creates what it needs in Home Assistant by itself, with no files to copy and no restart. What is already there is kept."), 14);
+        button(l, tr("📒 إنشاء السجلات (الرضاعة والحفاض، اللقاحات، الوزن والطول)", "📒 Create the logs (feeding and diapers, vaccines, weight and height)"), new View.OnClickListener() {
+            public void onClick(View v) { haRun(null, false, null); }
+        });
+        button(l, tr("🔔 إضافة تنبيه البكاء وحرارة البطارية", "🔔 Add the crying and hot battery alerts"), new View.OnClickListener() {
+            public void onClick(View v) { haRun(null, true, null); }
+        });
+        haText = text(l, "", 15);
+        haText.setVisibility(View.GONE);
+        text(l, tr("يحتاج حساب مدير في Home Assistant. إن كان حساب اللوحة عادياً، يطلب التطبيق دخول المدير لهذه المرة فقط ولا يحفظه.",
+                "Needs an admin account in Home Assistant. If the panel's account is an ordinary one, the app asks for the admin's sign-in for this time only and does not keep it."), 13)
+                .setTextColor(MUTED);
+    }
+
+    private void haSay(String s) {
+        haText.setVisibility(s.length() > 0 ? View.VISIBLE : View.GONE);
+        haText.setText(s);
+    }
+
+    /** @param admin {user, password} for this time only, or null = the panel's own sign-in; phone: null = ask which one. */
+    private void haRun(final String[] admin, final boolean alerts, final String phone) {
+        if (haBusy) return;
+        if (!Prefs.loggedIn(this)) { haSay("⚠️ " + tr("سجّل الدخول إلى Home Assistant أولاً", "Sign in to Home Assistant first")); return; }
+        haBusy = true;
+        haSay(tr("⏳ لحظة…", "⏳ One moment…"));
+        final String origin = Prefs.origin(Prefs.baseUrl(this)), slug = Prefs.slug(Prefs.deviceName(this)).replace('-', '_');
+        new Thread(new Runnable() {
+            public void run() {
+                String msg, auth = null;
+                boolean ask = false;
+                List<String> phones = null;
+                try {
+                    if (admin != null) auth = HaAuth.login(origin, admin[0], admin[1]);
+                    String token = auth == null ? HaAuth.accessToken(LoginActivity.this) : new JSONObject(auth).getString("access_token");
+                    if (!alerts) {
+                        msg = HaSetup.createLogs(origin, token) > 0
+                                ? tr("✓ أُنشئت السجلات. يمكنك التسجيل من اللوحة الآن", "✓ The logs were created. You can use them on the panel now")
+                                : tr("✓ السجلات موجودة من قبل", "✓ The logs are already there");
+                    } else if (phone == null) {
+                        phones = HaSetup.phones(origin, token);
+                        msg = "";
+                    } else {
+                        msg = HaSetup.createAlerts(origin, token, slug, phone);
+                    }
+                } catch (HaSetup.NeedAdmin e) {
+                    ask = true;
+                    msg = admin == null ? "" : "⚠️ " + e.getMessage();
+                } catch (HaAuth.AuthException e) {
+                    msg = "⚠️ " + e.getMessage();
+                } catch (Exception e) {
+                    msg = "⚠️ " + tr("تعذّر الاتصال بـ Home Assistant", "Could not reach Home Assistant");
+                } finally {
+                    if (auth != null) HaSetup.revoke(origin, auth);
+                }
+                final String fMsg = msg;
+                final boolean fAsk = ask;
+                final List<String> fPhones = phones;
+                h.post(new Runnable() {
+                    public void run() {
+                        haBusy = false;
+                        if (isFinishing()) return;
+                        haSay(fMsg);
+                        if (fAsk) askAdmin(alerts, phone);
+                        else if (fPhones != null) askPhone(admin, fPhones);
+                    }
+                });
+            }
+        }).start();
+    }
+
+    private void askAdmin(final boolean alerts, final String phone) {
+        LinearLayout box = new LinearLayout(this);
+        box.setOrientation(LinearLayout.VERTICAL);
+        box.setPadding(dp(20), 0, dp(20), 0);
+        final EditText u = field(box, tr("اسم المستخدم", "Username"), "", InputType.TYPE_TEXT_VARIATION_NORMAL);
+        final EditText p = field(box, tr("كلمة المرور", "Password"), "", InputType.TYPE_TEXT_VARIATION_PASSWORD);
+        new Dlg().setTitle(tr("دخول المدير", "Admin sign-in"))
+                .setMessage(tr("حساب اللوحة ليس مديراً. اكتب حساب مدير في Home Assistant؛ يُستعمل الآن فقط ولا يُحفظ.",
+                        "The panel's account is not an admin. Enter an admin account of Home Assistant; it is used now only and not kept."))
+                .setView(box)
+                .setPositiveButton(tr("متابعة", "Continue"), new DialogInterface.OnClickListener() {
+                    public void onClick(DialogInterface d, int w) {
+                        haRun(new String[]{u.getText().toString().trim(), p.getText().toString()}, alerts, phone);
+                    }
+                })
+                .setNegativeButton(tr("إلغاء", "Cancel"), null).show();
+    }
+
+    /** Where the alert should ring: a phone with the Home Assistant app, or only inside Home Assistant. */
+    private void askPhone(final String[] admin, final List<String> phones) {
+        final String[] names = new String[phones.size() + 1];
+        for (int i = 0; i < phones.size(); i++) names[i] = "📱 " + phones.get(i).substring("mobile_app_".length()).replace('_', ' ');
+        names[phones.size()] = tr("داخل Home Assistant فقط", "Only inside Home Assistant");
+        new Dlg().setTitle(tr("أين يصل التنبيه؟", "Where should the alert go?"))
+                .setItems(names, new DialogInterface.OnClickListener() {
+                    public void onClick(DialogInterface d, int w) { haRun(admin, true, w < phones.size() ? phones.get(w) : ""); }
+                })
+                .setNegativeButton(tr("إلغاء", "Cancel"), null).show();
+    }
+
+    // ------------------------------------------------------------------ night mode by the clock
+    private void nightSettings(LinearLayout l) {
+        section(l, tr("🌙 وضع الليل", "🌙 Night mode"));
+        check(l, tr("شاشة سوداء تلقائياً في الليل", "Black screen at night, automatically"), Prefs.nightAuto(this), new CompoundButton.OnCheckedChangeListener() {
+            public void onCheckedChanged(CompoundButton b, boolean on) {
+                Prefs.sp(LoginActivity.this).edit().putBoolean("night_auto", on).remove("night_last").apply();
+                nightChanged();
+            }
+        });
+        nightTime(l, tr("تبدأ الساعة", "Starts at"), true);
+        nightTime(l, tr("تنتهي الساعة", "Ends at"), false);
+        text(l, tr("يعمل على هذا الجهاز حتى لو انقطع Home Assistant. لمسة على الشاشة السوداء تُظهر اللوحة 30 ثانية.",
+                "Works on this device even when Home Assistant is offline. A tap on the black screen shows the panel for 30 seconds."), 13).setTextColor(MUTED);
+    }
+
+    private void nightTime(LinearLayout l, String label, final boolean from) {
+        final TextView[] v = new TextView[1];
+        final Runnable show = new Runnable() {
+            public void run() {
+                int m = from ? Prefs.nightFrom(LoginActivity.this) : Prefs.nightTo(LoginActivity.this);
+                v[0].setText(String.format(Locale.US, "%02d:%02d", m / 60, m % 60));
+            }
+        };
+        v[0] = valueRow(l, label, new View.OnClickListener() {
+            public void onClick(View x) {
+                int m = from ? Prefs.nightFrom(LoginActivity.this) : Prefs.nightTo(LoginActivity.this);
+                new android.app.TimePickerDialog(LoginActivity.this, new android.app.TimePickerDialog.OnTimeSetListener() {
+                    public void onTimeSet(android.widget.TimePicker p, int hour, int min) {
+                        Prefs.sp(LoginActivity.this).edit().putInt(from ? "night_from" : "night_to", hour * 60 + min).apply();
+                        show.run();
+                        nightChanged();
+                    }
+                }, m / 60, m % 60, true).show();
+            }
+        });
+        show.run();
+    }
+
+    private void nightChanged() {
+        if (RoomService.instance != null) RoomService.instance.nightClock();
+    }
+
     /** The baby's name and birth date are saved with the same button as the address. */
     private void go2(LinearLayout l) {
         style(button(l, tr("حفظ وفتح اللوحة", "Save and open the panel"), new View.OnClickListener() {
@@ -465,7 +623,67 @@ public class LoginActivity extends Activity {
     }
 
     // ------------------------------------------------------------------ backup
-    private static final int REQ_SAVE = 41, REQ_OPEN = 42;
+    private static final int REQ_SAVE = 41, REQ_OPEN = 42, REQ_PHOTO = 43;
+    private android.widget.ImageView photoView;
+    private View photoDel;
+
+    private void photoSettings(LinearLayout l) {
+        section(l, tr("🖼️ صورة الطفل", "🖼️ Baby photo"));
+        photoView = new android.widget.ImageView(this);
+        photoView.setScaleType(android.widget.ImageView.ScaleType.CENTER_CROP);
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(dp(110), dp(110));
+        lp.topMargin = dp(6);
+        lp.bottomMargin = dp(6);
+        l.addView(photoView, lp);
+        button(l, tr("📷 اختيار صورة", "📷 Choose a photo"), new View.OnClickListener() {
+            public void onClick(View v) { pickFile(BabyPhoto.openIntent(), REQ_PHOTO); }
+        });
+        photoDel = button(l, tr("🗑 إزالة الصورة", "🗑 Remove the photo"), new View.OnClickListener() {
+            public void onClick(View v) {
+                BabyPhoto.remove(LoginActivity.this);
+                showPhoto();
+                layoutChanged();
+            }
+        });
+        text(l, tr("صورة عادية أو متحركة (GIF). تظهر على بطاقة الطفل وفي شاشة التوقف «صورة الطفل»، وتُحفظ على هذا الجهاز فقط.", "A still or an animated (GIF) picture. It shows on the baby card and on the Baby Photo screensaver, and stays on this device only."), 13).setTextColor(MUTED);
+        showPhoto();
+    }
+
+    private void showPhoto() {
+        android.graphics.Bitmap b = BabyPhoto.version(this) == 0 ? null : BabyPhoto.thumb(this, dp(110));
+        photoView.setImageBitmap(b);
+        photoView.setVisibility(b == null ? View.GONE : View.VISIBLE);
+        photoDel.setVisibility(BabyPhoto.version(this) == 0 ? View.GONE : View.VISIBLE);
+    }
+
+    private void savePhoto(final Uri uri) {
+        status.setText(tr("⏳ لحظة…", "⏳ One moment…"));
+        new Thread(new Runnable() {
+            public void run() {
+                String err = null;
+                try {
+                    java.io.InputStream in = getContentResolver().openInputStream(uri);
+                    if (in == null) throw new java.io.IOException();
+                    try { BabyPhoto.save(LoginActivity.this, in, -1); } finally { in.close(); }
+                } catch (BabyPhoto.Bad e) {
+                    err = e.getMessage();
+                } catch (Exception e) {
+                    err = tr("تعذّرت قراءة الملف", "Could not read the file");
+                }
+                final String fErr = err;
+                h.post(new Runnable() {
+                    public void run() {
+                        if (fErr == null) layoutChanged();
+                        if (isFinishing()) return;
+                        status.setText(fErr == null ? "" : fErr);
+                        if (fErr != null) return;
+                        showPhoto();
+                        toast(tr("حُفظت الصورة ✓", "Photo saved ✓"));
+                    }
+                });
+            }
+        }).start();
+    }
 
     private void backupSettings(LinearLayout l) {
         section(l, tr("حفظ نسخة", "Save a backup"));
@@ -478,30 +696,31 @@ public class LoginActivity extends Activity {
         button(l, tr("📂 اختيار ملف النسخة", "📂 Choose the backup file"), new View.OnClickListener() {
             public void onClick(View v) { pickFile(Backup.openIntent(), REQ_OPEN); }
         });
-        text(l, tr("لا يشمل الملف: الدخول إلى Home Assistant، وكلمة سر التطبيق، ومفتاح تشفير ESPHome، وملفات الأصوات التي أضفتها. أما سجل الرضاعة والوزن واللقاحات فمحفوظ في Home Assistant نفسه.",
-                "Not in the file: the Home Assistant sign-in, the app password, the ESPHome encryption key and the sound files you added. The feeding log, weight and vaccines are kept in Home Assistant itself."), 13)
+        text(l, tr("لا يشمل الملف: الدخول إلى Home Assistant، وكلمة سر التطبيق، ومفتاح تشفير ESPHome، وصورة الطفل، وملفات الأصوات التي أضفتها. أما سجل الرضاعة والوزن واللقاحات فمحفوظ في Home Assistant نفسه.",
+                "Not in the file: the Home Assistant sign-in, the app password, the ESPHome encryption key, the baby photo and the sound files you added. The feeding log, weight and vaccines are kept in Home Assistant itself."), 13)
                 .setTextColor(MUTED);
     }
 
     private void pickFile(Intent i, int req) {
         if (Kiosk.inLockTask(this)) {
-            status.setText(tr("الهاتف مقفل: استعمل النسخ الاحتياطي من صفحة الويب، أو \"خروج مؤقت إلى أندرويد\" في قسم كلمة السر والقفل",
-                    "The phone is locked: use the backup on the web page, or \"Leave to Android for a while\" in Password & lock"));
+            status.setText(tr("الهاتف مقفل: استعمل صفحة الويب لهذا، أو \"خروج مؤقت إلى أندرويد\" في قسم كلمة السر والقفل",
+                    "The phone is locked: do this on the web page, or \"Leave to Android for a while\" in Password & lock"));
             return;
         }
         try {
             startActivityForResult(i, req);
         } catch (Exception e) {
-            status.setText(tr("لا يوجد تطبيق ملفات على هذا الجهاز. استعمل النسخ الاحتياطي من صفحة الويب", "This device has no files app. Use the backup on the web page"));
+            status.setText(tr("لا يوجد تطبيق ملفات على هذا الجهاز. استعمل صفحة الويب لهذا", "This device has no files app. Do this on the web page"));
         }
     }
 
     @Override
     protected void onActivityResult(final int req, int result, Intent data) {
         super.onActivityResult(req, result, data);
-        if (result != RESULT_OK || data == null || data.getData() == null || (req != REQ_SAVE && req != REQ_OPEN)) return;
+        if (result != RESULT_OK || data == null || data.getData() == null || (req != REQ_SAVE && req != REQ_OPEN && req != REQ_PHOTO)) return;
         if (!sessionOpen) { toast(tr("أُغلقت الإعدادات. افتحها وحاول مرة أخرى", "The settings were closed. Open them and try again")); return; }
         final Uri uri = data.getData();
+        if (req == REQ_PHOTO) { savePhoto(uri); return; }
         new Thread(new Runnable() {
             public void run() {
                 String err = null;
@@ -578,6 +797,14 @@ public class LoginActivity extends Activity {
 
     /** Unlocked with the password until this screen is closed (survives recreate()). */
     private static boolean sessionOpen;
+
+    /** From the wizard's last page: the settings at the "Set up Home Assistant" card.
+     *  @param unlocked the app password was chosen a moment ago in the same wizard, so it is not asked for again */
+    static void openHaSetup(Activity from, boolean unlocked) {
+        selSection = 0;
+        if (unlocked) sessionOpen = true;
+        from.startActivity(new Intent(from, LoginActivity.class).putExtra("settings", true).putExtra("ha", true));
+    }
     /** When the screensaver preview was opened: coming back from it within 5 minutes needs no password. */
     private static long previewAt;
 
@@ -1413,8 +1640,8 @@ public class LoginActivity extends Activity {
                 finish();
             }
         });
-        text(l, tr("صورة الطفل تُقرأ من /config/www/baby_photo.jpg في Home Assistant؛ إن لم توجد يظهر وجه الطفل.",
-                "The baby photo is read from /config/www/baby_photo.jpg in Home Assistant; without it the baby face is shown."), 13)
+        text(l, tr("صورة الطفل تختارها من قسم الطفل والكيانات. بدونها يظهر وجه الطفل.",
+                "Choose the baby photo in the Baby & entities section. Without it the baby face is shown."), 13)
                 .setTextColor(MUTED);
     }
 

@@ -125,6 +125,8 @@
   .styles span { font-size: 12px; padding: 5px 11px; }
   .styles { margin: 4px 0 2px; }
   ol { margin: 4px 0; padding-right: 20px; font-size: 13px; line-height: 1.6; }
+  /* the last page on a small phone: the button must show without scrolling */
+  @media (max-height: 480px) { [data-k=st8] .face { zoom: .55; } [data-k=st8] .sub { margin-top: 2px; margin-bottom: 4px; } }
 </style>
 </head>
 <body>
@@ -173,6 +175,7 @@
           <div><label data-i="l_bname"></label><input id="bName" type="text"></div>
           <div><label data-i="l_bdate"></label><input id="bDate" type="date" class="ltr"></div>
         </div>
+        <div id="photoBox" style="margin-top:10px"><span class="btn" id="bPhoto" data-i="b_photo"></span> <span class="msg" id="photoMsg" style="display:inline-block"></span></div>
         <div id="passBox">
           <h1 style="font-size:19px;margin-top:14px" data-i="p_h"></h1>
           <p class="sub" data-i="p_p"></p>
@@ -253,6 +256,7 @@
         <div class="face">👶<span class="bow">🎀</span></div>
         <h1 style="margin-top:8px" data-i="d_h"></h1>
         <p class="sub" data-i="d_p"></p>
+        <div id="haBox"><p class="sub" data-i="d_ha"></p><span class="btn" id="bHa" data-i="b_ha"></span></div>
       </div>
     </div>
     <div id="foot">
@@ -290,6 +294,7 @@ var L = {
     ha_p: "استعمل مستخدماً خاصاً بالهاتف (مثلاً <code>baby-panel</code>)، ليس مسؤولاً، وبلا مصادقة ثنائية.",
     l_url: "عنوان Home Assistant", l_dev: "اسم الجهاز (بالإنجليزية)", l_user: "اسم المستخدم", l_pass: "كلمة المرور", b_login: "دخول",
     b_h: "بطاقة الطفل", b_p: "يظهر الاسم والعمر وأيام الحب في أعلى اللوحة، ومنهما تُحسب مراحل النمو.",
+    b_photo: "📷 صورة الطفل (اختياري، تقبل GIF)", ph_ok: "حُفظت الصورة ✓",
     l_bname: "اسم الطفل", l_bdate: "تاريخ الميلاد",
     p_h: "🔑 كلمة سر التطبيق", p_p: "اخترها بنفسك (4 أحرف أو أرقام على الأقل). تحمي إعدادات الهاتف، وتدخل بها إلى صفحة الإعدادات على الويب.",
     l_p1: "كلمة السر", l_p2: "أعد كتابتها", p_short: "كلمة السر 4 أحرف أو أرقام على الأقل", p_diff: "الكلمتان غير متطابقتين",
@@ -318,7 +323,8 @@ var L = {
     l_pin: "كلمة سر التطبيق", l_pin2: "أعد كتابتها", b_pin: "حفظ",
     k_forgot: "نسيت كلمة السر؟ أطفئ <code>switch.baby_room_kiosk_lock</code> من Home Assistant، فتُفتح الإعدادات مرة واحدة بلا كلمة سر.",
     d_h: "كل شيء جاهز 🎉",
-    d_p: "الإعدادات لاحقاً: اضغط مطوّلاً (ثانية) على الزاوية العليا اليسرى، أو اضغط على الساعة 5 مرات، ثم اكتب كلمة سر التطبيق.<br>اختياري: انسخ حزمة <code>baby_room.yaml</code> إلى Home Assistant لسجل الرضاعة والحفاض، ووضع الليل التلقائي، وإشعار البكاء.",
+    d_p: "الإعدادات لاحقاً: اضغط مطوّلاً (ثانية) على الزاوية العليا اليسرى، أو اضغط على الساعة 5 مرات، ثم اكتب كلمة سر التطبيق.",
+    d_ha: "بقي اختيار أخير: أنشئ في Home Assistant سجل الرضاعة واللقاحات والوزن وتنبيه البكاء.", b_ha: "🏠 إعداد Home Assistant",
     b_back: "السابق", b_skip: "تخطَّ", b_next: "التالي", b_start: "ابدأ", b_open: "افتح لوحة طفلي", b_close: "إغلاق", search: "بحث…",
     r_temp: "حساس الحرارة", r_hum: "حساس الرطوبة", r_light: "ضوء غرفة طفلي (اختياري)",
     connected: "متصل ✓ (يمكنك المتابعة، أو الدخول بمستخدم آخر)", bad_url: "العنوان يبدأ بـ http:// مثل http://homeassistant.local:8123",
@@ -339,6 +345,7 @@ var L = {
     ha_p: "Use a user just for this phone (for example <code>baby-panel</code>): not an administrator, and without two-factor authentication.",
     l_url: "Home Assistant address", l_dev: "Device name (English letters)", l_user: "Username", l_pass: "Password", b_login: "Sign in",
     b_h: "Baby card", b_p: "The name, age and days of love show at the top of the panel; the growth stages come from them too.",
+    b_photo: "📷 Baby photo (optional, GIF works too)", ph_ok: "Photo saved ✓",
     l_bname: "Baby's name", l_bdate: "Birth date",
     p_h: "🔑 App password", p_p: "Choose it yourself (at least 4 characters). It protects the phone's settings and signs you in to the web settings page.",
     l_p1: "Password", l_p2: "Type it again", p_short: "The password needs at least 4 characters", p_diff: "The two passwords differ",
@@ -367,7 +374,8 @@ var L = {
     l_pin: "App password", l_pin2: "Type it again", b_pin: "Save",
     k_forgot: "Forgot the password? Turn off <code>switch.baby_room_kiosk_lock</code> in Home Assistant; the settings then open once without it.",
     d_h: "All set 🎉",
-    d_p: "Settings later: long-press (1 s) the top-left corner, or tap the clock 5 times, then type the app password.<br>Optional: copy the <code>baby_room.yaml</code> package to Home Assistant for the feeding and diaper log, automatic night mode and crying alerts.",
+    d_p: "Settings later: long-press (1 s) the top-left corner, or tap the clock 5 times, then type the app password.",
+    d_ha: "One last choice: create the feeding, vaccine and weight logs and the crying alert in Home Assistant.", b_ha: "🏠 Set up Home Assistant",
     b_back: "Back", b_skip: "Skip", b_next: "Next", b_start: "Start", b_open: "Open the baby's panel", b_close: "Close", search: "Search…",
     r_temp: "Temperature sensor", r_hum: "Humidity sensor", r_light: "Baby's room light (optional)",
     connected: "Connected ✓ (you can go on, or sign in with another user)", bad_url: "The address starts with http://, like http://homeassistant.local:8123",
@@ -589,6 +597,7 @@ window.onSetup = function (kind, ok, data) {
     $("body").scrollTop = 0;
     return;
   }
+  if (kind === "photo") { msg("photoMsg", ok ? t("ph_ok") : data, ok ? "good" : "err"); return; }
   if (kind === "login") {
     if (ok) { $("pass").value = ""; state(); msg("loginMsg", t("logged"), "good"); renderFoot(); setTimeout(function () { show(2); }, 600); }
     else msg("loginMsg", data, "err");
@@ -624,6 +633,9 @@ function init() {
     show(step + 1);
   });
   tap($("bBack"), function () { show(step - 1); });
+  if (APP.pickPhoto) tap($("bPhoto"), function () { msg("photoMsg", ""); APP.pickPhoto(); }); else $("photoBox").style.display = "none";
+  if (S.photo) msg("photoMsg", t("ph_ok"), "good");
+  if (APP.haSetup) tap($("bHa"), function () { APP.haSetup(); }); else $("haBox").style.display = "none";
   tap($("bSkip"), function () { show(step + 1); });
   tap($("bLogin"), doLogin);
   $("pass").addEventListener("keydown", function (e) { if (e.keyCode === 13) doLogin(); });

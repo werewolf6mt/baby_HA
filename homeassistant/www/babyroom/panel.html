@@ -894,7 +894,7 @@ var CONFIG = {
   theme: "pink",                           // pink | blue | mint | peach | dark | lavender | lemon | ocean | sand | navy | forest (في المتصفح: ‎?theme=blue)
   babyName: "",
   birth: "",                               // تاريخ الميلاد "YYYY-MM-DD" (فارغ = لا يظهر العمر)
-  photo: "/local/baby_photo.jpg",          // صورة الطفل (لبطاقته ولشاشة التوقف "صورة الطفل")
+  photo: "/local/baby_photo.jpg",          // صورة الطفل من HA، تُستعمل إن لم تُختر صورة في التطبيق
   temp: "sensor.baby_room_temperature",    // حساس الحرارة في غرفة الطفل
   hum: "sensor.baby_room_humidity",
   tMin: 20, tMax: 22, hMin: 40, hMax: 60,  // المدى المريح
@@ -908,11 +908,9 @@ var CONFIG = {
   timerSelect: "select.baby_room_sleep_timer",
   timerLeft: "sensor.baby_room_sleep_timer_remaining",
   crying: "binary_sensor.baby_room_crying",
-  /* سجل الرضاعة والحفاض (من حزمة baby_room.yaml) */
+  /* سجل الرضاعة والحفاض (ينشئه زر "إنشاء السجل" على البطاقة) */
   feedLast: "input_datetime.baby_room_last_feeding", feedCount: "counter.baby_room_feedings_today",
-  feedLog: "script.baby_room_log_feeding",
   diaperLast: "input_datetime.baby_room_last_diaper", diaperCount: "counter.baby_room_diapers_today",
-  diaperLog: "script.baby_room_log_diaper",
   /* جدول اللقاحات: قائمة مهام (Local To-do) في HA اسمها "Baby Vaccines" */
   vaccines: "todo.baby_vaccines",
   /* الوزن والطول: قائمة مهام (Local To-do) في HA اسمها "Baby Measurements"، وكل قياس بند مثل "6.4 kg · 62 cm" بتاريخه */
@@ -1142,7 +1140,8 @@ var I18N = {
     vx_nolist: "لا توجد قائمة لقاحات في Home Assistant بعد. اضغط الزر لإنشائها، ثم اختر جدول تركيا أو منظمة الصحة.",
     vx_nolist_web: "لا توجد قائمة لقاحات في Home Assistant. أضف تكامل Local To-do باسم Baby Vaccines.",
     care_offline: "يُقرأ سجل الرضاعة والحفاض من Home Assistant، والجهاز غير متصل به الآن. تأكد أنه على نفس شبكة الواي فاي.",
-    care_missing: "لم يُعثر على سجل الرضاعة والحفاض في Home Assistant. أضف الحزمة baby_room.yaml (مجلد packages) ثم أعد تشغيل Home Assistant.",
+    care_missing: "لا يوجد سجل للرضاعة والحفاض في Home Assistant بعد. اضغط الزر لإنشائه.",
+    care_missing_web: "لا يوجد سجل للرضاعة والحفاض في Home Assistant بعد. أنشئه من التطبيق على الجهاز.", c_fail: "لم يُسجَّل، حاول ثانية",
     care_loading: "جارٍ قراءة السجل…",
     vx_offline: "تُقرأ اللقاحات من Home Assistant، والجهاز غير متصل به الآن. تأكد أنه على نفس شبكة الواي فاي.", vx_loading: "جارٍ قراءة اللقاحات…",
     vx_make: "➕ إنشاء قائمة اللقاحات", vx_making: "⏳ جارٍ الإنشاء…", vx_make_err: "تعذّر إنشاء القائمة",
@@ -1205,7 +1204,8 @@ var I18N = {
     vx_nolist: "There is no vaccine list in Home Assistant yet. Tap the button to create it, then pick the Türkiye or WHO schedule.",
     vx_nolist_web: "There is no vaccine list in Home Assistant. Add the Local To-do integration named Baby Vaccines.",
     care_offline: "The feeding and diaper log is read from Home Assistant, and this device is not connected to it now. Check that it is on the same Wi-Fi.",
-    care_missing: "No feeding and diaper log found in Home Assistant. Add the baby_room.yaml package (packages folder), then restart Home Assistant.",
+    care_missing: "There is no feeding and diaper log in Home Assistant yet. Tap the button to create it.",
+    care_missing_web: "There is no feeding and diaper log in Home Assistant yet. Create it from the app on the device.", c_fail: "Not logged, try again",
     care_loading: "Reading the log…",
     vx_offline: "The vaccines are read from Home Assistant, and this device is not connected to it now. Check that it is on the same Wi-Fi.", vx_loading: "Reading the vaccines…",
     vx_make: "➕ Create the vaccine list", vx_making: "⏳ Creating…", vx_make_err: "Could not create the list",
@@ -1709,12 +1709,16 @@ function dateText(d) {
 }
 
 /* ------------------- feeding & diapers (time only) ------------------- */
-var careAsk = { feed: 0, diaper: 0 }, careDone = { feed: 0, diaper: 0 }, careWasReady = false;
+var careAsk = { feed: 0, diaper: 0 }, careDone = { feed: 0, diaper: 0 }, careBad = { feed: 0, diaper: 0 }, careWasReady = false;
+var careMade = "";   /* "" | "busy" | an error message, for the create button */
+/* a new log holds the first day of 2000: nothing was logged yet */
+function careReal(ms) { return ms > Date.UTC(2001, 0, 1) ? ms : null; }
+function careToday(ms) { return ms !== null && new Date(ms).toDateString() === new Date().toDateString(); }
 function careTime(id) {
   var s = states[id]; if (!s || s.s === "unknown" || s.s === "unavailable") return null;
-  if (s.a.timestamp) return s.a.timestamp * 1000;
+  if (s.a.timestamp) return careReal(s.a.timestamp * 1000);
   var m = /^(\d{4})-(\d\d)-(\d\d) (\d\d):(\d\d)/.exec(s.s);
-  return m ? new Date(+m[1], +m[2] - 1, +m[3], +m[4], +m[5]).getTime() : null;
+  return m ? careReal(new Date(+m[1], +m[2] - 1, +m[3], +m[4], +m[5]).getTime()) : null;
 }
 function careAgo(ms) {
   if (ms === null) return t("c_never");
@@ -1727,12 +1731,13 @@ function careAgo(ms) {
 function careChip(kind, icon, lastId, countId) {
   var now = Date.now(), c = states[countId], txt;
   if (now - careDone[kind] < 2500) txt = t("c_done");
+  else if (now - careBad[kind] < 4000) txt = t("c_fail");
   else if (now - careAsk[kind] < 3000) txt = t("c_again");
   else txt = careAgo(careTime(lastId));
   var el = $(kind === "feed" ? "cFeed" : "cDiaper");
   el.className = "chip tapable" + (now - careAsk[kind] < 3000 ? " ask on" : "");
   el.innerHTML = '<span class="e">' + icon + "</span>" + esc(t(kind === "feed" ? "c_feed" : "c_diaper")) +
-    '<div class="ago">' + esc(txt) + '</div><div class="cnt">' + (c && /^\d+$/.test(c.s) ? esc(t("c_today") + c.s) : "&nbsp;") + "</div>";
+    '<div class="ago">' + esc(txt) + '</div><div class="cnt">' + (c && /^\d+$/.test(c.s) ? esc(t("c_today") + (careToday(careTime(lastId)) ? c.s : 0)) : "&nbsp;") + "</div>";
 }
 function renderCare() {
   var ready = careReady();
@@ -1741,11 +1746,29 @@ function renderCare() {
   $("careChips").style.display = ready ? "" : "none";
   $("careNote").style.display = ready ? "none" : "";
   if (!ready) {
-    $("careNote").textContent = t(!connected ? "care_offline" : statesIn ? "care_missing" : "care_loading");
+    var can = !!(APP && APP.createCareLog), none = connected && statesIn;
+    $("careNote").innerHTML = esc(t(!connected ? "care_offline" : !statesIn ? "care_loading" : can ? "care_missing" : "care_missing_web")) +
+      (none && can ? '<br><div class="chip on vx-make">' + esc(careMade === "busy" ? t("vx_making") : t("ms_make")) + "</div>" : "") +
+      (none && careMade && careMade !== "busy" ? '<div class="vx-hint err">' + esc(careMade) + "</div>" : "");
     return;
   }
   careChip("feed", "🍼", CONFIG.feedLast, CONFIG.feedCount);
   careChip("diaper", "🧷", CONFIG.diaperLast, CONFIG.diaperCount);
+}
+/* the time now, and one more today (the count starts again with the first one of a new day) */
+function careSave(kind) {
+  var last = kind === "feed" ? CONFIG.feedLast : CONFIG.diaperLast, count = kind === "feed" ? CONFIG.feedCount : CONFIG.diaperCount;
+  var fresh = !careToday(careTime(last));
+  careBad[kind] = 0;
+  callBack("input_datetime", "set_datetime", { entity_id: last, timestamp: Math.floor(Date.now() / 1000) }, function (ok) {
+    if (ok) {
+      careDone[kind] = Date.now();
+      if (fresh) call("counter", "reset", { entity_id: count });
+      call("counter", "increment", { entity_id: count });
+      setTimeout(renderCare, 2600);
+    } else { careBad[kind] = Date.now(); setTimeout(renderCare, 4100); }
+    renderCare();
+  });
 }
 /* two taps (within 3 s) log it, so a brush against the screen does not */
 function careTap(kind) {
@@ -1753,9 +1776,7 @@ function careTap(kind) {
   if (now - careAsk[kind] < 3000) {
     careAsk[kind] = 0;
     if (!connected) { renderCare(); return; }
-    call("script", "turn_on", { entity_id: kind === "feed" ? CONFIG.feedLog : CONFIG.diaperLog });
-    careDone[kind] = now;
-    setTimeout(renderCare, 2600);
+    careSave(kind);
   } else {
     careAsk[kind] = now;
     setTimeout(renderCare, 3100);
@@ -1797,6 +1818,7 @@ function vaxMessage(m) {
 /* without a live subscription: read the list again whenever its entity changes (its state = how many are left) */
 /* answer from the app after "Create the list" */
 window.vaxCreated = function (ok, msg, name) {
+  if (name === "care") { careMade = ok ? "busy" : (msg || t("vx_make_err")); renderCare(); return; }
   if (name === "Baby Measurements") { msMade = ok ? "busy" : (msg || t("vx_make_err")); if (!ok) msOpenWhenReady = false; renderMs(); return; }
   vaxMade = ok ? "busy" : (msg || t("vx_make_err"));   /* on success, wait for the new entity to arrive */
   if (!ok) vaxOpenWhenReady = false;
@@ -2416,7 +2438,6 @@ function renderClock() {
 
 /* --------------------- visibility (layout) --------------------- */
 var ELEMENTS = ["clock", "hero", "comfort", "temp", "hum", "co2", "noise", "lux", "light", "sounds", "growth", "extras", "care", "measure", "vaccines"];
-/* the care card shows only once Home Assistant has its helpers (the baby_room.yaml package) */
 function careReady() { return !!(states[CONFIG.feedLast] || states[CONFIG.diaperLast]); }
 function isShown(k) {
   if (CONFIG.show[k] === false) return false;
@@ -2474,7 +2495,7 @@ function fitToScreen() {
 
 /* ------------------------ شاشات التوقف / screensavers ------------------------ */
 var SAVERS = ["baby", "night", "clock", "balloons", "photo"];
-var photoOk = false, saverStyle = "", decorDone = false;
+var photoOk = false, photoVer = 0, saverStyle = "", decorDone = false;
 
 function decorate() {
   if (decorDone) return;
@@ -2553,10 +2574,23 @@ var saverPreview = false;   /* opened from the app's settings: a tap goes back t
 window.roomShowSaver = function (preview) { saverPreview = !!preview; lastTouch = 0; if (saverOn) setSaverStyle(pickStyle()); else showSaver(true); };
 
 /* يستدعيه التطبيق عند تغيير العناصر أو شاشة التوقف من Home Assistant أو من الهاتف */
+/* the photo chosen in the app (still or GIF), else the one in Home Assistant, else the baby face */
+function showPhoto() {
+  var src = photoVer ? "/babyroom-photo?v=" + photoVer : CONFIG.photo;
+  var img = $("photo"), sImg = $("sPhoto");
+  if (img.getAttribute("src") === src) return;
+  img.onload = function () { img.style.display = ""; };
+  img.onerror = function () { img.style.display = "none"; };
+  sImg.onload = function () { photoOk = true; };
+  sImg.onerror = function () { photoOk = false; if (saverOn && saverStyle === "photo") setSaverStyle(pickStyle()); };
+  img.src = src;
+  sImg.src = src;
+}
 window.roomApplyLayout = function (json) {
   try {
     var c = typeof json === "string" ? JSON.parse(json) : json;
     if (c.show) for (var k in c.show) CONFIG.show[k] = !!c.show[k];
+    if (c.photo !== undefined && c.photo !== photoVer) { photoVer = c.photo; showPhoto(); }
     if (c.theme && c.theme !== CONFIG.theme) { CONFIG.theme = c.theme; applyTheme(); }
     if (c.date) {
       if (c.date.fmt) CONFIG.date.fmt = c.date.fmt;
@@ -2625,12 +2659,7 @@ function init() {
   applyTheme();
   if (APP && APP.getLayout) { try { window.roomApplyLayout(APP.getLayout()); } catch (e) {} }
 
-  var img = $("photo"), sImg = $("sPhoto");
-  img.onerror = function () { img.style.display = "none"; };
-  sImg.onload = function () { photoOk = true; };
-  sImg.onerror = function () { photoOk = false; };
-  img.src = CONFIG.photo;
-  sImg.src = CONFIG.photo;
+  showPhoto();
 
   tap($("sounds"), function (e) {
     var el = e.target; while (el && el.getAttribute && el.getAttribute("data-o") === null) el = el.parentNode;
@@ -2677,6 +2706,10 @@ function init() {
   render();
   setInterval(renderClock, 15000);
   setInterval(renderCare, 30000);   /* "… min ago" */
+  $("careNote").addEventListener("click", function (e) {
+    if (String(e.target.className).indexOf("vx-make") < 0 || careMade === "busy") return;
+    careMade = "busy"; renderCare(); APP.createCareLog();
+  });
   tap($("cFeed"), function () { careTap("feed"); });
   tap($("cDiaper"), function () { careTap("diaper"); });
   tap($("el-vaccines"), function () { vaxOpen(true); });

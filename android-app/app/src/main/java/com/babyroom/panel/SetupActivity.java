@@ -31,9 +31,11 @@ import java.util.Locale;
  * Shown after the first install, and again from the settings ("إعادة معالج الإعداد").
  */
 public class SetupActivity extends Activity {
+    /** The app password was chosen in this run of the wizard. */
+    private volatile boolean passwordChosen;
     private final Handler h = new Handler(Looper.getMainLooper());
     private WebView web;
-    private static final int REQ_OPEN = 42;
+    private static final int REQ_OPEN = 42, REQ_PHOTO = 43;
 
     @SuppressLint({"SetJavaScriptEnabled", "AddJavascriptInterface"})
     @Override
@@ -96,8 +98,26 @@ public class SetupActivity extends Activity {
     @Override
     protected void onActivityResult(int req, int result, Intent data) {
         super.onActivityResult(req, result, data);
-        if (req != REQ_OPEN || result != RESULT_OK || data == null || data.getData() == null) return;
+        if ((req != REQ_OPEN && req != REQ_PHOTO) || result != RESULT_OK || data == null || data.getData() == null) return;
         final Uri uri = data.getData();
+        if (req == REQ_PHOTO) {
+            new Thread(new Runnable() {
+                public void run() {
+                    try {
+                        java.io.InputStream in = getContentResolver().openInputStream(uri);
+                        if (in == null) throw new java.io.IOException();
+                        try { BabyPhoto.save(SetupActivity.this, in, -1); } finally { in.close(); }
+                        callback("photo", true, "");
+                        h.post(new Runnable() { public void run() { layoutChanged(); } });
+                    } catch (BabyPhoto.Bad e) {
+                        callback("photo", false, e.getMessage());
+                    } catch (Exception e) {
+                        callback("photo", false, Prefs.tr(SetupActivity.this, "تعذّرت قراءة الملف", "Could not read the file"));
+                    }
+                }
+            }).start();
+            return;
+        }
         new Thread(new Runnable() {
             public void run() {
                 try {
@@ -142,6 +162,7 @@ public class SetupActivity extends Activity {
                 o.put("loggedIn", Prefs.loggedIn(c));
                 o.put("babyName", Prefs.babyName(c));
                 o.put("birth", Prefs.birth(c));
+                o.put("photo", BabyPhoto.version(c));
                 JSONObject ent = new JSONObject();
                 for (String[] r : Prefs.ROLES) ent.put(r[0], Prefs.entity(c, r[0]));
                 o.put("ent", ent);
@@ -279,6 +300,20 @@ public class SetupActivity extends Activity {
             });
         }
 
+        /** The baby's photo, on the wizard's baby page. Answers with onSetup("photo", …). */
+        @JavascriptInterface
+        public void pickPhoto() {
+            h.post(new Runnable() {
+                public void run() {
+                    try {
+                        startActivityForResult(BabyPhoto.openIntent(), REQ_PHOTO);
+                    } catch (Exception e) {
+                        callback("photo", false, Prefs.tr(SetupActivity.this, "لا يوجد تطبيق ملفات على هذا الجهاز. استعمل صفحة الويب لهذا", "This device has no files app. Do this on the web page"));
+                    }
+                }
+            });
+        }
+
         @JavascriptInterface
         public void copyKey() {
             android.content.ClipboardManager cm = (android.content.ClipboardManager) getSystemService(CLIPBOARD_SERVICE);
@@ -315,6 +350,7 @@ public class SetupActivity extends Activity {
             if (pass == null || pass.length() < Prefs.MIN_PASSWORD) return Prefs.tr(SetupActivity.this,
                     "كلمة السر " + Prefs.MIN_PASSWORD + " أحرف أو أرقام على الأقل", "The password needs at least " + Prefs.MIN_PASSWORD + " characters");
             Prefs.setPinHash(SetupActivity.this, Kiosk.hash(pass));
+            passwordChosen = true;
             Prefs.setPinBypass(SetupActivity.this, false);
             Prefs.setTempUnlockUntil(SetupActivity.this, 0);
             h.post(new Runnable() {
@@ -334,6 +370,18 @@ public class SetupActivity extends Activity {
             if (err.length() > 0) return err;
             Prefs.setKiosk(SetupActivity.this, true);
             return "";
+        }
+
+        /** The last page's button: opens the settings where Home Assistant is set up. Back returns to the wizard. */
+        @JavascriptInterface
+        public void haSetup() {
+            h.post(new Runnable() {
+                public void run() {
+                    if (!Prefs.loggedIn(SetupActivity.this)) return;
+                    Prefs.setSetupDone(SetupActivity.this, true);
+                    LoginActivity.openHaSetup(SetupActivity.this, passwordChosen);
+                }
+            });
         }
 
         @JavascriptInterface

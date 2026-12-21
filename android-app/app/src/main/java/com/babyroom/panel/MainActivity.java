@@ -75,6 +75,19 @@ public class MainActivity extends Activity implements RoomService.Ui {
                 if (pendingSaver) { pendingSaver = false; h.postDelayed(new Runnable() { public void run() { showScreensaver(pendingPreview); } }, 1500); }
             }
 
+            /** The baby's photo is a file in the app; nothing is asked from Home Assistant for it. */
+            @SuppressWarnings("deprecation")
+            @Override
+            public android.webkit.WebResourceResponse shouldInterceptRequest(WebView v, String url) {
+                if (url == null || !url.startsWith(origin + BabyPhoto.PATH + "?")) return null;
+                try {
+                    return new android.webkit.WebResourceResponse(BabyPhoto.type(MainActivity.this), null,
+                            new java.io.FileInputStream(BabyPhoto.file(MainActivity.this)));
+                } catch (Exception e) {
+                    return new android.webkit.WebResourceResponse("text/plain", "UTF-8", new java.io.ByteArrayInputStream(new byte[0]));
+                }
+            }
+
             @SuppressWarnings("deprecation")
             @Override
             public boolean shouldOverrideUrlLoading(WebView v, String url) {
@@ -450,10 +463,39 @@ public class MainActivity extends Activity implements RoomService.Ui {
                 public void run() {
                     String msg = "";
                     boolean ok = false;
-                    try { HaAuth.createTodoList(MainActivity.this, name.trim()); ok = true; }
+                    try { HaAuth.createTodoList(Prefs.origin(Prefs.baseUrl(MainActivity.this)), HaAuth.accessToken(MainActivity.this), name.trim()); ok = true; }
+                    catch (HaSetup.NeedAdmin e) { msg = needAdmin(); }
                     catch (HaAuth.AuthException e) { msg = e.getMessage(); }
                     catch (Exception e) { msg = Prefs.tr(MainActivity.this, "تعذّر الاتصال بـ Home Assistant", "Could not reach Home Assistant"); }
                     js("window.vaxCreated && window.vaxCreated(" + ok + "," + JSONObject.quote(msg) + "," + JSONObject.quote(name.trim()) + ")");
+                }
+            }).start();
+        }
+
+        private String needAdmin() {
+            return Prefs.tr(MainActivity.this, "يحتاج الإنشاء حساب مدير مرة واحدة: افتح إعدادات التطبيق ← Home Assistant ← إنشاء السجلات",
+                    "Creating it needs an admin account once: open the app's settings > Home Assistant > Create the logs");
+        }
+
+        /** "Create the log" on the feeding card. Answers with window.vaxCreated(ok, message, "care"). */
+        @JavascriptInterface
+        public void createCareLog() {
+            if (!trusted()) return;
+            new Thread(new Runnable() {
+                public void run() {
+                    String msg = "";
+                    boolean ok = false;
+                    try {
+                        HaSetup.createLog(Prefs.origin(Prefs.baseUrl(MainActivity.this)), HaAuth.accessToken(MainActivity.this));
+                        ok = true;
+                    } catch (HaSetup.NeedAdmin e) {
+                        msg = needAdmin();
+                    } catch (HaAuth.AuthException e) {
+                        msg = e.getMessage();
+                    } catch (Exception e) {
+                        msg = Prefs.tr(MainActivity.this, "تعذّر الاتصال بـ Home Assistant", "Could not reach Home Assistant");
+                    }
+                    js("window.vaxCreated && window.vaxCreated(" + ok + "," + JSONObject.quote(msg) + ",\"care\")");
                 }
             }).start();
         }

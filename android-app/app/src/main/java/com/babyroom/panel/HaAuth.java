@@ -18,7 +18,7 @@ import java.net.URLEncoder;
 final class HaAuth {
     private HaAuth() {}
 
-    static final class AuthException extends Exception {
+    static class AuthException extends Exception {
         AuthException(String msg) { super(msg); }
     }
 
@@ -98,8 +98,8 @@ final class HaAuth {
 
     /** Adds a "Local To-do" list to Home Assistant (as the signed-in user, who must be an admin).
      *  The list "Baby Vaccines" becomes todo.baby_vaccines. Background thread. */
-    static void createTodoList(android.content.Context c, String name) throws Exception {
-        String token = accessToken(c), base = Prefs.origin(Prefs.baseUrl(c)) + "api/config/config_entries/flow";
+    static void createTodoList(String origin, String token, String name) throws Exception {
+        String base = origin + "api/config/config_entries/flow";
         JSONObject f = post(base, new JSONObject().put("handler", "local_todo").put("show_advanced_options", false).toString(),
                 "application/json", token);
         String id = f.optString("flow_id");
@@ -139,7 +139,7 @@ final class HaAuth {
                 is.close();
             }
             String txt = bo.toString("UTF-8");
-            if (code == 401 || code == 403) throw new AuthException(Prefs.trs("هذا يحتاج حساب مدير (admin) في Home Assistant", "This needs an admin account in Home Assistant"));
+            if (code == 401 || code == 403) throw new HaSetup.NeedAdmin();
             if (code >= 400) throw new AuthException(Prefs.trs("خطأ من Home Assistant (", "Home Assistant error (") + code + ")");
             return txt.length() == 0 ? new JSONObject() : new JSONObject(txt);
         } finally {

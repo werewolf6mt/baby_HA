@@ -21,12 +21,12 @@ What it does:
   - The phone's microphone listens to the room, and the app recognizes crying by its pitch: a high sound (330 Hz or more, above grown-ups' speech) that comes as long cries, half a second or more, on a steady pitch.
   - White noise, rain, waves, shushing and talking are not counted as crying. Crying is only reported once it has gone on for 10 seconds, so a short squeal or laugh does not raise an alarm. In testing the alert came about 14 seconds after the crying started, even under noise louder than the cry.
   - **Privacy:** the sound is analysed in the phone's memory 100 milliseconds at a time, then discarded. It is never recorded, saved or sent. HA only gets "crying / not crying" and a sound level.
-  - The panel shows a **"😢 Crying now"** badge, and HA sends you an alert (an automation in the package; see [Crying alerts](#crying-alerts)).
+  - The panel shows a **"😢 Crying now"** badge, and HA sends you an alert, also on your phone if you choose one (see [Crying alerts](#crying-alerts)).
   - **Auto-soothe** (optional): when the baby cries, the last sleep sound plays for 30 minutes, if no sound is already playing.
   - The detector pauses while music, the heartbeat or speech plays from the phone, because those sounds have a pitch like crying.
   - Turn it on from the phone's settings, the web page or `switch.baby_room_cry_detection`. The microphone permission is asked for on the phone's screen.
   - On Android 12 or newer, the green microphone dot shows at the top of the screen while the detector runs.
-- **🍼 Feeding and diaper log**: two buttons on the panel, **Feeding** and **Diaper**. Each shows how long since the last time ("2 h 15 min ago") and today's count. Logging takes two taps in a row (the first asks "Tap again"), so a passing touch doesn't log anything. The log lives in Home Assistant (`input_datetime.baby_room_last_feeding` and `counter.baby_room_feedings_today`, and the same for diapers), and the counts reset at midnight. The card shows only after you copy the `baby_room.yaml` package.
+- **🍼 Feeding and diaper log**: two buttons on the panel, **Feeding** and **Diaper**. Each shows how long since the last time ("2 h 15 min ago") and today's count. Logging takes two taps in a row (the first asks "Tap again"), so a passing touch doesn't log anything. The log lives in Home Assistant (`input_datetime.baby_room_last_feeding` and `counter.baby_room_feedings_today`, and the same for diapers), and the counts start again every day. The first time, tap **Create the log** on the card; there is no file to copy.
 - **💉 Vaccine calendar**: a card with the next vaccine, its date, the baby's age then, and how long until it ("In 4 days", "Today", or "late" in red), plus a colored dot for every vaccine (green = given). Tapping the card opens the whole schedule, grouped by the baby's age. The vaccines live in Home Assistant in a to-do list named **Baby Vaccines**: each vaccine is an item with a due date, and you check it off once it's given (see step 2). The card shows only once the list exists.
   - **Mark a vaccine as given from the panel**: missed vaccines and today's have a **✓ Given** button; tap it, then tap again to confirm. For any other vaccine, tap its row first. If you added a schedule for an older baby, **✓ All were given** marks every missed one at once. Tap a given vaccine to take it back.
   - **Fill the list from the app**: open the vaccine schedule and pick **🇹🇷 Türkiye schedule** (the Ministry of Health's basic schedule, 21 vaccines) or **🌍 World Health Organization** (the general schedule for children, 22 vaccines), and tap twice. The dates are counted from the baby's date of birth and added to the list. Or pick **✍️ My own list** and write it yourself in HA. The **➕ Add a vaccine schedule** button at the bottom adds only what's missing, never a vaccine twice.
@@ -61,7 +61,7 @@ The whole panel with everything connected: comfort from five sensors, the light 
 | Night sky | Big clock |
 |---|---|
 | ![](screenshots/en/saver-night.png) | ![](screenshots/en/saver-clock.png) |
-| **Balloons** | **Baby photo** (from `/config/www/baby_photo.jpg`; without it, the baby face shows) |
+| **Balloons** | **Baby photo** (chosen in the app, still or animated GIF; without it, the baby face shows) |
 | ![](screenshots/en/saver-balloons.png) | ![](screenshots/en/saver-photo.png) |
 
 Weight & Height (tap the card):
@@ -138,7 +138,7 @@ The backup card on the web page:
 | `number.baby_room_screen_brightness` | Screen brightness, 0–100% |
 | `button.baby_room_reload_panel` | Reloads the panel |
 | `sensor.baby_room_battery` | Battery level |
-| `sensor.baby_room_battery_temperature` | Battery temperature, for safety; the package has an alert on it |
+| `sensor.baby_room_battery_temperature` | Battery temperature, for safety; you can add an alert on it from the app's settings |
 | `sensor.baby_room_wifi_signal` | Wi-Fi signal strength |
 | `switch.baby_room_show_clock`, `_show_baby_card`, `_show_room_comfort`, `_show_temperature`, `_show_humidity`, `_show_light`, `_show_sleep_sounds`, `_show_baby_growth`, `_show_extra_entities`, `_show_feeding_diapers`, `_show_vaccines`, `_show_weight_height` | Show or hide each part of the panel (in the ESPHome device's "Configuration" section) |
 | `switch.baby_room_screensaver` and `number.baby_room_screensaver_timeout` | Turn the screensaver on, and after how many minutes (1–30) |
@@ -168,7 +168,7 @@ android-app/                                   ← the app's source code (Java, 
 android-app/app/src/main/assets/sounds/        ← the bundled nature sounds (public domain)
 homeassistant/www/babyroom/panel.html          ← the panel (bundled into the app; here for editing or opening in a browser)
 homeassistant/www/babyroom/lang.js             ← the app's translations (keep it next to panel.html if you open that in a browser)
-homeassistant/packages/baby_room.yaml          ← HA package: automatic night mode, crying and battery-temperature alerts, feeding and diaper log
+homeassistant/packages/baby_room.yaml          ← optional HA package for those who prefer YAML; the app creates all of this by itself
 homeassistant/dashboard_card_sleep_sounds.yaml ← a "Sleep sounds" card for your dashboard
 homeassistant/test_actions.yaml                ← ready-made tests for Developer tools
 tools/phone-setup-adb.ps1                      ← (optional) battery settings over a USB cable
@@ -207,7 +207,7 @@ The ready-to-install `BabyRoomPanel.apk` is on the GitHub **Releases** page, or 
    - Use an original charger.
    - Place the phone away from the baby's bed, somewhere open with airflow.
    - The J7's battery is removable: check it every two months, and replace it if it swells.
-   - The package sends an alert in HA if the battery goes above 45°C.
+   - The **Add the crying and hot battery alerts** button (Step 2) sends an alert if the battery goes above 45°C.
 
 ## Step 2: Set up Home Assistant
 
@@ -217,21 +217,26 @@ The ready-to-install `BabyRoomPanel.apk` is on the GitHub **Releases** page, or 
    - **Not an administrator**.
    - Turn on **"Can only log in from the local network"**.
    - **No two-factor authentication**.
-3. **The package (optional)**: the app works without it. It adds the feeding and diaper log, automatic night mode, and crying and battery-temperature alerts.
-   - Copy `homeassistant/packages/baby_room.yaml` to `/config/packages/`.
+3. **Logs and alerts (one tap, from version 1.9)**: after adding the device to HA, tap **Set up Home Assistant** on the setup wizard's last page, or open the app's settings > **Home Assistant** > **Set up Home Assistant in one tap**:
+   - **📒 Create the logs**: feeding and diapers, vaccines, weight and height.
+   - **🔔 Add the crying and hot battery alerts**, then choose the phone that gets them.
+   - This needs an admin account. If the panel's user is an ordinary one, the app asks for the admin's sign-in for this time only and does not keep it.
+   - **Automatic night mode** is in the app's settings > **Screen** and doesn't need HA.
+
+   No file is needed. If you prefer YAML, the package `homeassistant/packages/baby_room.yaml` still works: copy it to `/config/packages/`.
    - Add to `configuration.yaml`:
      ```yaml
      homeassistant:
        packages: !include_dir_named packages
      ```
 4. **Vaccine calendar (optional)**:
-   - **Settings > Devices & services > Add integration > Local To-do**, and name it **Baby Vaccines** (so the entity is `todo.baby_vaccines`).
+   - The **Create the logs** button above makes it. Or add it yourself: **Settings > Devices & services > Add integration > Local To-do**, named **Baby Vaccines** (so the entity is `todo.baby_vaccines`).
    - Fill it from the app (tap the vaccines card and pick the Türkiye or WHO schedule), or on HA's **To-do lists** page: each vaccine is an item with its name, **due date**, and a note if you like.
    - Once it's given, tap **✓ Given** on the panel, or check it off in HA. Both stay in step.
-5. **Weight & Height (optional)**: tap the card on the panel, then **Create the log** (needs an admin account in HA), or add the **Local To-do** integration yourself with the name **Baby Measurements**. `baby_room.yaml` doesn't need to change.
+5. **Weight & Height (optional)**: the **Create the logs** button above makes it, or add the **Local To-do** integration yourself with the name **Baby Measurements**.
    Each measurement is an item such as `6.4 kg · 62 cm`, and its due date is the day it was taken, so you can also add or correct one on the **To-do lists** page.
 6. **The panel needs nothing on the server**: it's built into the app, and the entities are picked in the app itself (step 4).
-   The baby photo is optional; it's read from `/local/baby_photo.jpg` (put it at `/config/www/baby_photo.jpg`).
+   The baby photo is optional: choose it in the setup wizard, in the app's settings > **Baby & entities**, or on the web page. Still and animated (GIF) pictures up to 15 MB work, and they stay on the device. If you choose none and HA has `/config/www/baby_photo.jpg`, that one is used.
 7. **Check configuration**, then **restart** HA.
 
 ## Step 3: Install the app on the phone
@@ -263,7 +268,7 @@ Open the **غرفة طفلي** app (its icon name is Arabic, "Baby's Room"), and
 | 🔋 Battery | The **Stop battery optimization** button (then **Allow**), and the indicator turns green. Then turn off power saving by hand, e.g. **Smart Manager > Battery > App power saving > غرفة طفلي: Disabled**. |
 | 🔌 ESPHome | Add the phone in Home Assistant (step 5 below). The indicator turns green when HA connects to the phone. You can skip it. |
 | 🔒 Lock | Optional: the computer command for kiosk mode (step 7); it uses the app password. You can skip it. |
-| 🎉 Ready | **Open the baby's panel**. |
+| 🎉 Ready | Optional: **Set up Home Assistant** to create the logs and the crying alert. Then **Open the baby's panel**. |
 
 | Wizard | Picking entities |
 |---|---|
@@ -359,15 +364,15 @@ This makes the app the **"Device Owner"**, an official Android feature for dedic
 - **From the panel**: tap a sleep sound to play it at once, and tap it again to stop. "30 min" and "60 min" play the sound (or the last sound), then fade it out and stop after that time.
 - **From the web page** (`http://<phone address>:8080`): the "Sleep sounds" card has play, stop, volume and the timer, a **"Choose files"** button to upload audio files from a computer or phone to the device, and a 🗑 button to delete a file. − and + for the volume. Light buttons: Night 5%, Calm 30%, Full, Off.
 - **Night mode** (black screen): a touch or picking up the phone shows the panel for 30 seconds.
-- **From HA**: the package turns the screen black at 19:30 and back on at 07:00. You can change both times in `baby_room.yaml`.
+- **Automatic night mode**: turn it on in the app's settings > **Screen** and choose the two times (19:30 and 07:00 at first). From HA: `switch.baby_room_night_mode`.
 - **TTS** (for example `tts.speak`): the sleep sound is lowered during speech, then goes back to how it was.
 
 ### Crying alerts
 
-The app only reports "crying / not crying" to Home Assistant; **Home Assistant decides how to alert you**. The package's `baby_room_crying_alert` automation:
+The app only reports "crying / not crying" to Home Assistant; **Home Assistant decides how to alert you**. The **Add the crying and hot battery alerts** button in the app's settings creates an automation that:
 
 - shows a **notification in Home Assistant** (on by default);
-- has a ready, commented-out **push notification to your phone** through the Home Assistant Companion app. Remove the `#` from the `notify.mobile_app_...` lines and put your phone's service name (find it in Developer tools > Actions, search for `notify.mobile_app_`);
+- sends a **push notification to the phone you choose**, through the Home Assistant Companion app. Tap the button again to change the phone;
 - waits 2 minutes before alerting again, and clears the alert after a minute of quiet.
 
 You can add anything else Home Assistant can do: a critical alert that rings on silent, an announcement on another speaker (TTS), flashing a light, or a call or SMS through an integration such as Twilio.
@@ -403,6 +408,8 @@ Source files:
 - `esphome/Noise.java`: ESPHome encryption (Noise_NNpsk0_25519_ChaChaPoly_SHA256) written fully in Java, because Android 6 doesn't provide X25519 or ChaCha20.
 - `WebSettingsServer`, `AppSettings` and `assets/web.html`: the web settings page (port 8080).
 - `Backup`: saves the settings to a file and restores them.
+- `HaSetup`: creates the logs and the alerts in HA.
+- `BabyPhoto`: the baby photo kept on the device.
 - `Updater`: looks for a newer GitHub release, checks the file's SHA-256 and passes it to Android to install.
 - `EntityList`: fetches the suitable entities from HA and sorts them.
 - `Compat`: differences between Android versions and devices.

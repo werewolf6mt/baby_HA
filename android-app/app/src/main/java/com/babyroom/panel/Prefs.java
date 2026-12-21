@@ -37,6 +37,11 @@ final class Prefs {
     static void setBrightness(Context c, float v) { sp(c).edit().putFloat("brightness", v).apply(); }
     static boolean night(Context c) { return sp(c).getBoolean("night", false); }
     static void setNight(Context c, boolean v) { sp(c).edit().putBoolean("night", v).apply(); }
+    /** Night mode by the clock (off until turned on). Times are minutes after midnight. */
+    static boolean nightAuto(Context c) { return sp(c).getBoolean("night_auto", false); }
+    static int nightFrom(Context c) { return sp(c).getInt("night_from", 19 * 60 + 30); }
+    static int nightTo(Context c) { return sp(c).getInt("night_to", 7 * 60); }
+    static boolean within(int m, int from, int to) { return from < to ? m >= from && m < to : from > to && (m >= from || m < to); }
     static float volume(Context c) { return sp(c).getFloat("volume", 0.3f); }
     static void setVolume(Context c, float v) { sp(c).edit().putFloat("volume", v).apply(); }
 
@@ -212,6 +217,7 @@ final class Prefs {
                 .append(",\"date\":{\"fmt\":\"").append(dateFmt(c)).append("\",\"months\":\"").append(monthSet(c))
                 .append("\",\"hijri\":").append(hijri(c))
                 .append("},\"units\":{\"size\":\"").append(sizeUnit(c)).append("\",\"temp\":\"").append(tempUnit(c)).append("\"}}");
+        sb.insert(sb.length() - 1, ",\"photo\":" + BabyPhoto.version(c));
         return sb.toString();
     }
 

@@ -114,6 +114,10 @@ final class WebSettingsServer {
                 upload(in, out, target.substring(target.indexOf('?') + 1), headers.get("x-token"), len);
                 return;
             }
+            if ("POST".equals(method) && "/api/photo/upload".equals(target)) {
+                uploadPhoto(in, out, headers.get("x-token"), len);
+                return;
+            }
             if (len < 0 || len > MAX_BODY) { send(out, 413, "text/plain", "too large".getBytes(UTF8)); return; }
             byte[] body = new byte[(int) len];
             int off = 0;
@@ -177,6 +181,14 @@ final class WebSettingsServer {
             } catch (Exception e) {
                 json(out, 200, new JSONObject().put("error", Prefs.tr(ctx, "تعذّر جلب القائمة من Home Assistant", "Could not get the list from Home Assistant")));
             }
+        } else if ("GET".equals(method) && "/api/photo".equals(path)) {
+            if (BabyPhoto.version(ctx) == 0) { send(out, 404, "text/plain", "not found".getBytes(UTF8)); return; }
+            InputStream in = new java.io.FileInputStream(BabyPhoto.file(ctx));
+            try { send(out, 200, BabyPhoto.type(ctx), all(in)); } finally { in.close(); }
+        } else if ("POST".equals(method) && "/api/photo/delete".equals(path)) {
+            BabyPhoto.remove(ctx);
+            photoChanged();
+            json(out, 200, new JSONObject().put("photo", 0));
         } else if ("GET".equals(method) && "/api/sounds".equals(path)) {
             json(out, 200, soundState());
         } else if ("POST".equals(method) && path.startsWith("/api/sounds/")) {
@@ -289,6 +301,23 @@ final class WebSettingsServer {
         return n;
     }
 
+    /** POST /api/photo/upload with the picture as the raw body. */
+    private void uploadPhoto(InputStream in, OutputStream out, String token, long len) throws Exception {
+        if (!valid(token)) { json(out, 401, new JSONObject().put("error", "login")); return; }
+        JSONObject r = new JSONObject();
+        try {
+            BabyPhoto.save(ctx, in, Math.max(0, len));
+            photoChanged();
+        } catch (BabyPhoto.Bad e) {
+            r.put("error", e.getMessage());
+        }
+        json(out, 200, r.put("photo", BabyPhoto.version(ctx)));
+    }
+
+    private static void photoChanged() {
+        onMain(new Runnable() { public void run() { RoomService.Ui u = RoomService.ui; if (u != null) u.applyLayout(); } });
+    }
+
     /** POST /api/sounds/upload?name=rain.mp3 with the file as the raw body. */
     private void upload(InputStream in, OutputStream out, String query, String token, long len) throws Exception {
         if (!valid(token)) { json(out, 401, new JSONObject().put("error", "login")); return; }
@@ -341,15 +370,15 @@ final class WebSettingsServer {
 
     private byte[] asset(String name) throws IOException {
         InputStream in = ctx.getAssets().open(name);
-        try {
-            ByteArrayOutputStream o = new ByteArrayOutputStream();
-            byte[] b = new byte[8192];
-            int r;
-            while ((r = in.read(b)) > 0) o.write(b, 0, r);
-            return o.toByteArray();
-        } finally {
-            in.close();
-        }
+        try { return all(in); } finally { in.close(); }
+    }
+
+    private static byte[] all(InputStream in) throws IOException {
+        ByteArrayOutputStream o = new ByteArrayOutputStream();
+        byte[] b = new byte[8192];
+        int r;
+        while ((r = in.read(b)) > 0) o.write(b, 0, r);
+        return o.toByteArray();
     }
 
     private static String param(String query, String name) throws Exception {

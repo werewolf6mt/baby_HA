@@ -738,9 +738,25 @@ public class RoomService extends Service implements EspApiServer.Handler, Player
             } catch (Exception e) {
                 log("sensor poll: " + e);
             }
+            nightClock();
             h.postDelayed(this, 60000);
         }
     };
+
+    /** Turns night mode on and off at the chosen times. Only at the change, so it can still be switched by hand in between. */
+    void nightClock() {
+        android.content.SharedPreferences p = Prefs.sp(this);
+        boolean known = p.contains("night_last");
+        if (!Prefs.nightAuto(this)) {
+            if (known) p.edit().remove("night_last").apply();
+            return;
+        }
+        java.util.Calendar c = java.util.Calendar.getInstance();
+        boolean in = Prefs.within(c.get(java.util.Calendar.HOUR_OF_DAY) * 60 + c.get(java.util.Calendar.MINUTE), Prefs.nightFrom(this), Prefs.nightTo(this));
+        if (known && p.getBoolean("night_last", false) == in) return;
+        p.edit().putBoolean("night_last", in).apply();
+        if (in || known) onSwitchCommand(night, in);
+    }
 
     // ------------------------------------------------------------------ discovery
     private void registerMdns(EspApiServer.DeviceInfo info) {

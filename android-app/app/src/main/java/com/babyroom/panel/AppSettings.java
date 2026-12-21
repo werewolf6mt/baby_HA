@@ -68,6 +68,7 @@ final class AppSettings {
         o.put("maxExtras", Prefs.MAX_EXTRAS);
         o.put("babyName", Prefs.babyName(c));
         o.put("birth", Prefs.birth(c));
+        o.put("photo", BabyPhoto.version(c));
         o.put("encryption", Prefs.encryption(c));
         o.put("key", Prefs.apiKey(c));
         o.put("loggedIn", Prefs.loggedIn(c));
