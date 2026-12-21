@@ -27,7 +27,7 @@ What it does:
   - Turn it on from the phone's settings, the web page or `switch.baby_room_cry_detection`. The microphone permission is asked for on the phone's screen.
   - On Android 12 or newer, the green microphone dot shows at the top of the screen while the detector runs.
 - **🍼 Feeding and diaper log**: two buttons on the panel, **Feeding** and **Diaper**. Each shows how long since the last time ("2 h 15 min ago") and today's count. Logging takes two taps in a row (the first asks "Tap again"), so a passing touch doesn't log anything. The log lives in Home Assistant (`input_datetime.baby_room_last_feeding` and `counter.baby_room_feedings_today`, and the same for diapers), and the counts start again every day. The first time, tap **Create the log** on the card; there is no file to copy.
-- **💉 Vaccine calendar**: a card with the next vaccine, its date, the baby's age then, and how long until it ("In 4 days", "Today", or "late" in red), plus a colored dot for every vaccine (green = given). Tapping the card opens the whole schedule, grouped by the baby's age. The vaccines live in Home Assistant in a to-do list named **Baby Vaccines**: each vaccine is an item with a due date, and you check it off once it's given (see step 2). The card shows only once the list exists.
+- **💉 Vaccine calendar**: a card with the next vaccine, its date, the baby's age then, and how long until it ("In 4 days", "Today", or "late" in red), plus a colored dot for every vaccine (green = given). Tapping the card opens the whole schedule, grouped by the baby's age. The vaccines live in Home Assistant in a to-do list named **Baby Vaccines**: each vaccine is an item with a due date, and you check it off once it's given (see step 2). The first time, tap **Create the vaccine list** on the card.
   - **Mark a vaccine as given from the panel**: missed vaccines and today's have a **✓ Given** button; tap it, then tap again to confirm. For any other vaccine, tap its row first. If you added a schedule for an older baby, **✓ All were given** marks every missed one at once. Tap a given vaccine to take it back.
   - **Fill the list from the app**: open the vaccine schedule and pick **🇹🇷 Türkiye schedule** (the Ministry of Health's basic schedule, 21 vaccines) or **🌍 World Health Organization** (the general schedule for children, 22 vaccines), and tap twice. The dates are counted from the baby's date of birth and added to the list. Or pick **✍️ My own list** and write it yourself in HA. The **➕ Add a vaccine schedule** button at the bottom adds only what's missing, never a vaccine twice.
   - The dates are approximate; check them with the baby's doctor, and change any date on HA's To-do lists page.
@@ -38,6 +38,9 @@ What it does:
 - **⚖️ Units**: in the app's settings or on the web page, pick the units for weight and height (kg/cm, or lb and oz/in) and for temperature (as the sensor sends it, °C or °F). Each device has its own choice; what's saved in HA stays in kilograms and centimeters.
 - **Extra entities you add yourself** (up to 8): any Home Assistant entity, such as a switch, light, fan, sensor, door or script. They show in a **"More devices"** card with an icon and their state. Tapping a switch, light or fan toggles it, and scripts and scenes run. **Locks are shown only; they can't be opened from the panel.**
 - **You choose what shows on screen**: from the app's settings, or from HA (the `switch.baby_room_show_*` switches). The panel scales up to fill the screen with what's left.
+- **🖼️ A baby photo, still or animated (GIF)** (from version 1.9): choose it in the app, on the web page or in the setup wizard; it shows on the baby card and on the screensaver, and stays on the device only.
+- **🏠 Home Assistant set up in one tap** (from version 1.9): the app creates the feeding, vaccine and weight logs and the crying and hot battery alerts, with no files and no restart (see step 2).
+- **🌙 Night mode by the clock** (from version 1.9): a black screen between two times you choose, even when Home Assistant is offline.
 - **5 screensaver designs** that appear after 2 minutes without a touch (adjustable), all with the clock, date, temperature and humidity, at lower brightness:
   an animated baby face, a night sky (dark, with twinkling stars and a moon), a big clock, floating balloons, and the baby's photo. Or **Random** (a different design each time).
   Pick one in the phone's settings, the setup wizard or HA (`select.baby_room_screensaver_style`).
@@ -87,6 +90,12 @@ The vaccine list (tap the Vaccines card) and the panel on a 10-inch tablet:
 | ![](screenshots/en/vaccines.png) | ![](screenshots/en/panel-tablet.png) |
 |---|---|
 
+Marking missed vaccines from the panel, and creating the feeding and diaper log with one tap:
+
+| Missed vaccines | The first time: create the log |
+|---|---|
+| ![](screenshots/en/vaccines-late.png) | ![](screenshots/en/care-create.png) |
+
 The themes (Pink, the original, is in the pictures above):
 
 | Sky Blue | Mint |
@@ -115,15 +124,11 @@ The web settings page:
 
 The app's settings on the tablet (behind the app password: long-press the top-left corner, or tap the clock 5 times). Sections on the left, the chosen section's settings on the right:
 
-| What shows on the screen | Screensaver and date format |
+| What shows on the screen | Choosing the date format |
 |---|---|
-| ![](screenshots/en/settings-screen.png) | ![](screenshots/en/settings-saver.png) |
-| **Choosing the date format** | **Cry detector** |
-| ![](screenshots/en/settings-date.png) | ![](screenshots/en/settings-cry.png) |
-
-| Language, theme and units | Choosing a theme |
-|---|---|
-| ![](screenshots/en/settings-look.png) | ![](screenshots/en/settings-themes.png) |
+| ![](screenshots/en/settings-screen.png) | ![](screenshots/en/settings-date.png) |
+| **Cry detector** | **Language, theme and units** |
+| ![](screenshots/en/settings-cry.png) | ![](screenshots/en/settings-look.png) |
 
 The backup card on the web page:
 
@@ -273,6 +278,8 @@ Open the **غرفة طفلي** app (its icon name is Arabic, "Baby's Room"), and
 | Wizard | Picking entities |
 |---|---|
 | ![](screenshots/en/setup-welcome.png) | ![](screenshots/en/setup-entities.png) |
+| **The last page: set up Home Assistant** | |
+| ![](screenshots/en/setup-done.png) | |
 
 - The phone's back button goes back one step in the wizard.
 - Everything in the wizard can be changed later in the settings, which also have a **"Run the setup wizard again"** button.
